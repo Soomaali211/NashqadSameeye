@@ -209,6 +209,39 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42
 #hoverBlk{fill:rgba(15,118,110,.10);stroke:#0f766e;stroke-width:2.4;vector-effect:non-scaling-stroke;pointer-events:none}
 .blbl{font-weight:800;fill:#1f2937;opacity:.7;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
 
+/* ---------- Split (qaybaha) ---------- */
+.splitcard{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--panel-2)}
+.splitcard .tools{grid-template-columns:1fr 1fr}
+.secnames{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin-top:10px}
+.secnames input[type=text]{width:100%;min-height:38px;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 9px;background:#fff;font-weight:650}
+.secnames input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+.secnames input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.secnames input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42,.2);border-radius:8px}
+.splitcard .row{margin-top:10px}
+.splitcard .row .btn{flex:1 1 auto;justify-content:center}
+#secLimit{margin-top:4px}
+#secLimit button{font-size:12.5px}
+.secst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.secst div{background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;border-left-width:4px}
+.secst b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.secst span{font-size:11px;color:var(--muted)}
+table.sectab{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+table.sectab th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:6px 8px;font-weight:700;background:var(--panel-2)}
+table.sectab th:first-child{text-align:left}
+table.sectab td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.sectab td:first-child{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+table.sectab td .sw{width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
+.cuthint{display:none;margin-top:8px;padding:8px 10px;border-radius:var(--r-sm);background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px}
+.cuthint.on{display:block}
+.secline{fill:none;stroke:#0f172a;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.secline-halo{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.85}
+.cutdraft{fill:none;stroke:#dc2626;stroke-width:2.4;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
+.cutpt{fill:#fff;stroke:#dc2626;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+.seclbl{font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;vector-effect:non-scaling-stroke;letter-spacing:.04em}
+.secedge{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
+#map.cut{cursor:copy}
+
 /* ---------- Modal (bottom sheet on mobile) ---------- */
 #modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
 #modal .card{background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;max-width:480px;width:100%;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--sh-3);animation:up .18s ease-out}
@@ -331,6 +364,32 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42
     </div>
     <p class="note" style="margin:6px 0 0">G = Plot ↔ Block. Shift + jiid = sanduuq. Space + jiid = dhaqaaji. Ctrl+Z = ka noqo, Ctrl+Y = soo celi.</p>
 
+    <h3>Qaybaha – kala jar khariirada</h3>
+    <div class="splitcard" id="splitCard">
+      <div class="tools">
+        <div class="tool" data-tool="cut"><svg viewBox="0 0 24 24"><path d="M4 20L9 13l4 3 7-12"/><circle cx="4" cy="20" r="1.6"/><circle cx="9" cy="13" r="1.6"/><circle cx="13" cy="16" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg>Xariiq qaybi<small>guji dhibcaha xadka</small></div>
+        <div class="tool" data-tool="sec"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Beddel qayb<small>plot / block u wareeji</small></div>
+      </div>
+      <div class="cuthint" id="cutHint">Khariirada ku guji dhibcaha xariiqda (xadka u dhexeeya labada qaybood) – ka bilow hal dhinac ilaa dhinaca kale. Jiid = dhaqaaji. Laba-guji ama <b>Dhammee</b> si aad u xirto.</div>
+      <div class="row">
+        <button class="btn small primary" id="btnCutDone">✓ Dhammee xariiqda</button>
+        <button class="btn small" id="btnCutBack">⌫ Dhibic ka noqo</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn small" id="btnSecSwap">⇄ Rog qaybaha</button>
+        <button class="btn small" id="btnCutClear">Tirtir xariiqda</button>
+      </div>
+      <div class="secnames">
+        <input type="color" id="secColA" value="#0f766e" title="Midabka calaamadda qaybta 1"><input type="text" id="secNameA" value="Qaybta Hore">
+        <input type="color" id="secColB" value="#c2410c" title="Midabka calaamadda qaybta 2"><input type="text" id="secNameB" value="Qaybta Dambe">
+      </div>
+      <h3 style="margin-top:14px">Midabee kaliya</h3>
+      <div class="seg" id="secLimit"><button data-sec="-1" class="on">Labada qayb</button><button data-sec="0">Qaybta Hore</button><button data-sec="1">Qaybta Dambe</button></div>
+      <label class="chk"><input type="checkbox" id="optSecTint" checked> Calaamadee qaybaha (midab khafiif ah + magac)</label>
+      <div class="secst" id="secStats"></div>
+      <table class="sectab" id="secTable"></table>
+    </div>
+
     <h3>Midabada / Dhaxlayaasha</h3>
     <table class="pal">
       <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Tiro</th><th>Sheets</th><th style="text-align:right">Farqi</th><th></th></tr></thead>
@@ -383,6 +442,7 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42
       <li>Tab 2: midab dooro (fure 1–9), plots-ka guji ama jiid. <b>Block dhan</b> dooro si hal guji uu block oo dhan u midabeeyo.</li>
       <li>Plot la wada leeyahay: <b>Wadaag ½</b>, labada midab mid-mid u guji. Mar labaad guji si aad u rogto xariiqda kala qaybisa.</li>
       <li>Ku qor tirada Sheets-ka si farqiga loo arko.</li>
+      <li>Qaybaha: <b>Xariiq qaybi</b> dooro, xadka u dhexeeya labada qaybood dhibco ku guji, kadib <b>Dhammee</b>. Qayb kasta tiradeeda gooni ayaa loo tiriyaa, export-kana waa lagu calaamadeeyaa.</li>
       <li>Tab 3: export samee.</li>
     </ol></div>
   </div>
@@ -395,7 +455,7 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42
         <rect width="6" height="6" fill="#f1f3f6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c3cad3" stroke-width="2"/>
       </pattern>
     </defs>
-    <g id="world"><image id="bg" x="0" y="0" opacity=".9"/><g id="plots"></g><g id="blocks"></g><polygon id="hoverBlk" style="display:none"/><g id="labels"></g><rect id="box" style="display:none"/></g>
+    <g id="world"><image id="bg" x="0" y="0" opacity=".9"/><g id="plots"></g><g id="blocks"></g><g id="secLayer"></g><polygon id="hoverBlk" style="display:none"/><g id="labels"></g><rect id="box" style="display:none"/></g>
   </svg>
   <div class="topbar">
     <div class="chip" id="activeChip"><span class="sw" id="activeSw"></span><span id="activeName">—</span></div>
@@ -425,7 +485,8 @@ const DEFAULT_PALETTE = [
 const S = {
   pdf:null, fileName:'', pageNum:1, W:0, H:0, bgURL:'',
   polys:[], groups:[], plots:[], palette:JSON.parse(JSON.stringify(DEFAULT_PALETTE)),
-  active:0, tool:'paint', level:'plot', blocks:[], blockSrc:'', undo:[], redo:[], vb:null
+  active:0, tool:'paint', level:'plot', blocks:[], blockSrc:'', undo:[], redo:[], vb:null,
+  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#0f766e','#c2410c'], flip:false, poly:null}, cutDraft:[], secLimit:-1
 };
 
 /* ---------------- tabs ---------------- */
@@ -462,11 +523,12 @@ function ask(title, text, buttons, showKeep){
   });
 }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { const last = $('#mActs').lastChild; last && last.click(); } });
-const hasWork = () => S.plots.some(p => p.owners.length || p.ex);
+const hasWork = () => S.plots.some(p => p.owners.length || p.ex) || !!S.split.line;
 function resetProject(keepPalette){
   S.pdf = null; S.fileName = ''; S.pageNum = 1; S.W = 0; S.H = 0; S.bgURL = '';
   S.polys = []; S.groups = []; S.plots = []; S.blocks = []; S.blockSrc = '';
   S.undo = []; S.redo = []; S.vb = null;
+  S.split.line = null; S.split.poly = null; S.split.flip = false; S.cutDraft = []; $('#secLayer').innerHTML = '';
   if (!keepPalette) S.palette = JSON.parse(JSON.stringify(DEFAULT_PALETTE));
   else S.palette.forEach(pc => pc.target = '');
   S.active = 0;
@@ -866,8 +928,11 @@ function renderPlot(i){
   } else if (p.owners.length === 1) {
     shape(p.pts, vis(p.owners[0]) ? colorOf(p.owners[0]) : '#f6f7f9');
   } else {
-    shape(p.pts, $('#optBg').checked ? 'rgba(255,255,255,0.55)' : '#ffffff');
+    const sk = $('#optSecTint').checked ? secOf(p) : null;
+    const e = shape(p.pts, sk === null || sk === undefined ? ($('#optBg').checked ? 'rgba(255,255,255,0.55)' : '#ffffff') : S.split.colors[sk]);
+    if (sk !== null && sk !== undefined) e.setAttribute('fill-opacity', '.16');
   }
+  if (!p.ex && S.split.line && (p.secOv === 0 || p.secOv === 1) && $('#optSecTint').checked) { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(shrink(p.pts, 0.86))); e.setAttribute('class','secedge'); e.setAttribute('stroke', S.split.colors[p.secOv]); g.appendChild(e); }
   if (p.half && !p.ex) { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(shrink(p.pts, 0.72))); e.setAttribute('class','halfmark'); g.appendChild(e); }
 }
 function shrink(pts, f){ const c = [pts.reduce((s,p)=>s+p[0],0)/pts.length, pts.reduce((s,p)=>s+p[1],0)/pts.length]; return pts.map(p => [c[0]+(p[0]-c[0])*f, c[1]+(p[1]-c[1])*f]); }
@@ -902,25 +967,144 @@ function renderBlocks(){
   g.appendChild(frag);
 }
 function renderAll(){
+  computeSections();
   gPlots.innerHTML = '';
   S.plots.forEach((_, i) => renderPlot(i));
-  renderBlocks(); renderLabels(); renderPalette(); updateStats();
+  renderBlocks(); renderSections(); renderLabels(); renderPalette(); updateStats();
   $('#bg').style.display = $('#optBg').checked && S.bgURL ? '' : 'none';
 }
 ['#optBg','#optLabels','#optFocus','#optBlocks','#optBlockLabels'].forEach(s => $(s).onchange = renderAll);
 $('#optHalfCount').onchange = () => { renderPalette(); save(); };
 
+/* ---------------- sections (split line) ---------------- */
+function sectionPoly(line){
+  // close the (extended) polyline around a big rectangle -> polygon of side A
+  if (!line || line.length < 2) return null;
+  const xs = S.plots.flatMap(p => p.pts.map(q => q[0])).concat(line.map(q => q[0]), [0, S.W]);
+  const ys = S.plots.flatMap(p => p.pts.map(q => q[1])).concat(line.map(q => q[1]), [0, S.H]);
+  const M = (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys)) || 1000;
+  const R = [Math.min(...xs) - M, Math.min(...ys) - M, Math.max(...xs) + M, Math.max(...ys) + M];
+  const ray = (o, d) => {
+    const L = Math.hypot(d[0], d[1]) || 1, dx = d[0]/L, dy = d[1]/L; let t = Infinity;
+    if (dx > 1e-9) t = Math.min(t, (R[2]-o[0])/dx); if (dx < -1e-9) t = Math.min(t, (R[0]-o[0])/dx);
+    if (dy > 1e-9) t = Math.min(t, (R[3]-o[1])/dy); if (dy < -1e-9) t = Math.min(t, (R[1]-o[1])/dy);
+    return [o[0] + dx*t, o[1] + dy*t];
+  };
+  const n = line.length;
+  const a = ray(line[0], [line[0][0]-line[1][0], line[0][1]-line[1][1]]);
+  const b = ray(line[n-1], [line[n-1][0]-line[n-2][0], line[n-1][1]-line[n-2][1]]);
+  const per = q => { // perimeter parameter 0..4, clockwise from top-left (y down)
+    const e = 1e-6*M;
+    if (Math.abs(q[1]-R[1]) < e) return (q[0]-R[0])/(R[2]-R[0]);
+    if (Math.abs(q[0]-R[2]) < e) return 1 + (q[1]-R[1])/(R[3]-R[1]);
+    if (Math.abs(q[1]-R[3]) < e) return 2 + (R[2]-q[0])/(R[2]-R[0]);
+    return 3 + (R[3]-q[1])/(R[3]-R[1]);
+  };
+  const corners = [[R[0],R[1]],[R[2],R[1]],[R[2],R[3]],[R[0],R[3]]];
+  const tb = per(b); let ta = per(a); if (ta <= tb) ta += 4;
+  const poly = [a, ...line, b];
+  for (let k = Math.ceil(tb + 1e-9); k < ta; k++) poly.push(corners[k % 4]);
+  return poly;
+}
+function computeSections(){
+  const ln = S.split.line;
+  S.split.poly = ln ? sectionPoly(ln) : null;
+  S.plots.forEach(p => { p.secAuto = S.split.poly ? ((pip([p.cx, p.cy], S.split.poly) ? 0 : 1) ^ (S.split.flip ? 1 : 0)) : null; });
+}
+function autoOrient(){
+  // section 0 ("Hore") = the side whose plots lie more to the left / top
+  S.split.flip = false; computeSections();
+  const m = [[0,0,0],[0,0,0]];
+  S.plots.forEach(p => { if (p.ex || p.secAuto === null) return; const k = p.secAuto; m[k][0] += p.cx; m[k][1] += p.cy; m[k][2]++; });
+  if (m[0][2] && m[1][2]) {
+    const ax = m[0][0]/m[0][2], bx = m[1][0]/m[1][2], ay = m[0][1]/m[0][2], by = m[1][1]/m[1][2];
+    const swap = Math.abs(ax-bx) >= Math.abs(ay-by) ? ax > bx : ay > by;
+    if (swap) { S.split.flip = true; computeSections(); }
+  }
+}
+function secOf(p){ if (!S.split.line) return null; return (p.secOv === 0 || p.secOv === 1) ? p.secOv : p.secAuto; }
+const secName = k => S.split.names[k] || (k ? 'Qaybta 2' : 'Qaybta 1');
+const secShort = k => secName(k).replace(/^qaybta\s+/i, '').slice(0, 10);
+function secLabelPos(k){
+  const ps = S.plots.filter(p => !p.ex && secOf(p) === k); if (!ps.length) return null;
+  const ys = ps.flatMap(p => p.pts.map(q => q[1])), xs = ps.map(p => p.cx);
+  const top = Math.min(...ys), fa = median(S.plots.map(p => p.area)) || 1;
+  const near = ps.filter(p => p.cy < top + Math.sqrt(fa)*4);
+  return [near.reduce((s,p) => s+p.cx, 0)/near.length, top - Math.sqrt(fa)*1.1, xs.length];
+}
+function renderSections(){
+  const g = $('#secLayer'); g.innerHTML = '';
+  const add = (tag, attrs, txt) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; g.appendChild(e); return e; };
+  const fa = median(S.plots.map(p => p.area)) || 1;
+  if (S.split.line) {
+    const pts = ptsStr(S.split.line);
+    add('polyline', {points: pts, class: 'secline-halo'}); add('polyline', {points: pts, class: 'secline'});
+    if ($('#optSecTint').checked) [0,1].forEach(k => {
+      const L = secLabelPos(k); if (!L) return;
+      add('text', {x: L[0], y: L[1], class: 'seclbl', fill: S.split.colors[k], 'font-size': (Math.sqrt(fa)*0.85).toFixed(2)}, secName(k).toUpperCase());
+    });
+  }
+  if (S.cutDraft.length) {
+    if (S.cutDraft.length > 1) add('polyline', {points: ptsStr(S.cutDraft), class: 'cutdraft'});
+    const r = (S.vb ? S.vb[2] : S.W) / 160;
+    S.cutDraft.forEach(q => add('circle', {cx: q[0], cy: q[1], r: r.toFixed(2), class: 'cutpt'}));
+  }
+}
+function renderSecPanel(){
+  const has = !!S.split.line;
+  $$('#secLimit button').forEach(b => { const k = +b.dataset.sec; if (k >= 0) b.textContent = secName(k); b.classList.toggle('on', k === S.secLimit); });
+  $('#btnCutDone').disabled = S.cutDraft.length < 2; $('#btnCutBack').disabled = !S.cutDraft.length;
+  $('#btnSecSwap').disabled = !has; $('#btnCutClear').disabled = !has && !S.cutDraft.length;
+  $('#cutHint').classList.toggle('on', S.tool === 'cut');
+  const st = $('#secStats'), tb = $('#secTable');
+  if (!has) { st.innerHTML = '<div style="grid-column:1/-1;border-left-width:1px"><span>Weli xariiq qaybin lama sawirin. “Xariiq qaybi” dooro oo khariirada xadka ku guji.</span></div>'; tb.innerHTML = ''; return; }
+  const {c, un, sec} = counts();
+  st.innerHTML = [0,1].map(k => `<div style="border-left-color:${S.split.colors[k]}"><b>${fmt(sec.tot[k])}</b><span>${secName(k).replace(/</g,'&lt;')} · plot</span></div>`).join('');
+  let h = `<tr><th>Magac</th><th>${secShort(0).replace(/</g,'&lt;')}</th><th>${secShort(1).replace(/</g,'&lt;')}</th><th>Wadar</th></tr>`;
+  const T = [0,0,0];
+  S.palette.forEach((pc, i) => { const a = c[i].s[0], b = c[i].s[1]; T[0] += a; T[1] += b; T[2] += c[i].n;
+    h += `<tr><td><span class="sw" style="background:${pc.color}"></span>${pc.name.replace(/</g,'&lt;')}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td><b>${fmt(c[i].n)}</b></td></tr>`; });
+  h += `<tr><td>Aan la qorin</td><td>${fmt(sec.un[0])}</td><td>${fmt(sec.un[1])}</td><td>${fmt(un)}</td></tr>`;
+  h += `<tr class="tot"><td>Wadar</td><td>${fmt(T[0] + sec.un[0])}</td><td>${fmt(T[1] + sec.un[1])}</td><td>${fmt(T[2] + un)}</td></tr>`;
+  tb.innerHTML = h;
+}
+function setSplitLine(line, orient){
+  const before = S.split.line ? JSON.parse(JSON.stringify({line: S.split.line, flip: S.split.flip})) : {line: null, flip: false};
+  S.split.line = line;
+  if (orient && line) autoOrient(); else computeSections();
+  pushUndo([{split: true, before, after: JSON.parse(JSON.stringify({line: S.split.line, flip: S.split.flip}))}]);
+  renderAll(); save();
+}
+function finishCut(){
+  const d = S.cutDraft.filter((q, k, a) => !k || Math.hypot(q[0]-a[k-1][0], q[1]-a[k-1][1]) > (S.vb ? S.vb[2]/400 : 0.5));
+  S.cutDraft = [];
+  if (d.length >= 2) setSplitLine(d, true); else { renderSections(); renderSecPanel(); }
+}
+$('#btnCutDone').onclick = finishCut;
+$('#btnCutBack').onclick = () => { S.cutDraft.pop(); renderSections(); renderSecPanel(); };
+$('#btnCutClear').onclick = () => { if (S.cutDraft.length) { S.cutDraft = []; renderSections(); renderSecPanel(); return; } if (S.split.line) setSplitLine(null, false); };
+$('#btnSecSwap').onclick = () => { if (!S.split.line) return; const before = {line: S.split.line, flip: S.split.flip}; S.split.flip = !S.split.flip;
+  S.plots.forEach(p => { if (p.secOv === 0 || p.secOv === 1) p.secOv = 1 - p.secOv; });
+  computeSections(); pushUndo([{split: true, swapOv: true, before: JSON.parse(JSON.stringify(before)), after: JSON.parse(JSON.stringify({line: S.split.line, flip: S.split.flip}))}]); renderAll(); save(); };
+$$('#secLimit button').forEach(b => b.onclick = () => { S.secLimit = +b.dataset.sec; renderSecPanel(); updateChip(); });
+[['#secNameA',0],['#secNameB',1]].forEach(([sel,k]) => $(sel).onchange = () => { S.split.names[k] = $(sel).value || (k ? 'Qaybta 2' : 'Qaybta 1'); renderAll(); save(); });
+[['#secColA',0],['#secColB',1]].forEach(([sel,k]) => { $(sel).oninput = () => { S.split.colors[k] = $(sel).value; renderAll(); }; $(sel).onchange = save; });
+$('#optSecTint').onchange = () => { renderAll(); save(); };
+function syncSecInputs(){ $('#secNameA').value = S.split.names[0]; $('#secNameB').value = S.split.names[1]; $('#secColA').value = S.split.colors[0]; $('#secColB').value = S.split.colors[1]; }
+
 /* ---------------- palette & counts ---------------- */
 function weight(p){ return (p.half && $('#optHalfCount').checked) ? 0.5 : 1; }
 function counts(){
-  const c = S.palette.map(() => ({n:0, full:0, shared:0}));
-  let un = 0;
+  const c = S.palette.map(() => ({n:0, full:0, shared:0, s:[0,0]}));
+  let un = 0; const sec = {un:[0,0], tot:[0,0]};
   S.plots.forEach(p => {
     if (p.ex) return;
-    if (!p.owners.length) { un += weight(p); return; }
-    p.owners.forEach(ci => { if (!c[ci]) return; c[ci].n += weight(p) / p.owners.length; if (p.owners.length > 1) c[ci].shared++; else c[ci].full++; });
+    const k = secOf(p), hasK = k === 0 || k === 1;
+    if (hasK) sec.tot[k] += weight(p);
+    if (!p.owners.length) { un += weight(p); if (hasK) sec.un[k] += weight(p); return; }
+    p.owners.forEach(ci => { if (!c[ci]) return; c[ci].n += weight(p) / p.owners.length; if (hasK) c[ci].s[k] += weight(p) / p.owners.length; if (p.owners.length > 1) c[ci].shared++; else c[ci].full++; });
   });
-  return {c, un};
+  return {c, un, sec};
 }
 const fmt = x => Number.isInteger(x) ? String(x) : (Math.round(x*100)/100).toString();
 function renderPalette(){
@@ -951,13 +1135,13 @@ function renderPalette(){
   });
   $('#unassigned').textContent = fmt(un);
   $('#assignedTotal').textContent = fmt(tot);
-  updateChip();
+  updateChip(); renderSecPanel();
 }
 function updateChip(){
   const pc = S.palette[S.active];
   $('#activeSw').style.background = pc ? pc.color : 'transparent';
-  const toolName = {paint:'Rinji', share:'Wadaag ½', erase:'Tirtir', half:'Nus ↔ Buuxa', exclude:'Ka saar', pan:'Gacan'}[S.tool];
-  $('#activeName').textContent = (pc ? pc.name : '—') + ' · ' + toolName + (S.level === 'block' && ['paint','erase','exclude'].includes(S.tool) ? ' · Block dhan' : '');
+  const toolName = {paint:'Rinji', share:'Wadaag ½', erase:'Tirtir', half:'Nus ↔ Buuxa', exclude:'Ka saar', pan:'Gacan', cut:'Xariiq qaybi', sec:'Beddel qayb'}[S.tool];
+  $('#activeName').textContent = (pc ? pc.name : '—') + ' · ' + toolName + (S.level === 'block' && ['paint','erase','exclude','sec'].includes(S.tool) ? ' · Block dhan' : '') + (S.split.line && S.secLimit >= 0 && ['paint','erase','share'].includes(S.tool) ? ' · ' + secName(S.secLimit) : '');
 }
 function setActive(i, quiet){
   S.active = i;
@@ -993,22 +1177,27 @@ $$('#levelSeg button').forEach(b => b.onclick = () => setLevel(b.dataset.level))
 function setLevel(l){ S.level = l; $$('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === l)); updateChip(); }
 function applyAt(i, dragging){
   const p = S.plots[i]; if (!p) return;
-  if (S.level === 'block' && p.block !== null && p.block !== undefined && ['paint','erase','exclude'].includes(S.tool)) {
+  if (S.level === 'block' && p.block !== null && p.block !== undefined && ['paint','erase','exclude','sec'].includes(S.tool)) {
+    if (S.tool === 'sec') { const to = 1 - secOf(p); S.blocks[p.block].members.forEach(m => applyTool(m, false, to)); return; }
     S.blocks[p.block].members.forEach(m => applyTool(m, false));
   } else applyTool(i, dragging);
 }
 function setTool(t){
   S.tool = t; $$('.tool').forEach(x => x.classList.toggle('on', x.dataset.tool === t));
-  $('#map').classList.toggle('pan', t === 'pan'); updateChip();
+  $('#map').classList.toggle('pan', t === 'pan'); $('#map').classList.toggle('cut', t === 'cut');
+  if (t !== 'cut' && S.cutDraft.length) { if (S.cutDraft.length >= 2) finishCut(); else { S.cutDraft = []; renderSections(); } }
+  updateChip(); renderSecPanel();
 }
-const snap = p => ({owners: p.owners.slice(), axis: p.axis, half: p.half, ex: p.ex});
+const snap = p => ({owners: p.owners.slice(), axis: p.axis, half: p.half, ex: p.ex, secOv: p.secOv ?? null});
 let action = null;
-function applyTool(i, dragging){
+function applyTool(i, dragging, secTo){
   const p = S.plots[i]; if (!p) return;
   if (action && action.done.has(i)) return;
+  if (S.split.line && S.secLimit >= 0 && ['paint','erase','share'].includes(S.tool) && secOf(p) !== S.secLimit) return;
   const before = snap(p);
   const a = S.active;
   switch (S.tool) {
+    case 'sec': { if (!S.split.line || p.ex) return; if (dragging) return; const to = secTo === 0 || secTo === 1 ? secTo : 1 - secOf(p); p.secOv = to === p.secAuto ? null : to; break; }
     case 'paint': if (p.ex || !S.palette.length) return; p.owners = [a]; p.axis = null; break;
     case 'erase': if (p.ex) return; p.owners = []; p.axis = null; break;
     case 'share':
@@ -1036,7 +1225,10 @@ function updateUndoUI(){
   $('#tbUndo').title = `Ka noqo (Ctrl+Z) · ${S.undo.length}`; $('#tbRedo').title = `Soo celi (Ctrl+Y) · ${S.redo.length}`;
 }
 function restore(list, key){
-  list.forEach(a => Object.assign(S.plots[a.i], JSON.parse(JSON.stringify(a[key]))));
+  list.forEach(a => {
+    if (a.split) { const v = JSON.parse(JSON.stringify(a[key])); S.split.line = v.line; S.split.flip = v.flip; if (a.swapOv) S.plots.forEach(p => { if (p.secOv === 0 || p.secOv === 1) p.secOv = 1 - p.secOv; }); return; }
+    Object.assign(S.plots[a.i], JSON.parse(JSON.stringify(a[key])));
+  });
   renderAll(); save();
 }
 function doUndo(){ const l = S.undo.pop(); if (l) { restore(l, 'before'); S.redo.push(l); } updateUndoUI(); }
@@ -1069,6 +1261,11 @@ window.addEventListener('keydown', e => {
   if ($('#modal').style.display === 'flex') { if (e.key === 'Escape') { const last = $('#mActs').lastChild; last && last.click(); } return; }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.code === 'Space') { space = true; svg.classList.add('pan'); e.preventDefault(); }
+  if (S.tool === 'cut' && S.cutDraft.length) {
+    if (e.key === 'Enter') { e.preventDefault(); finishCut(); return; }
+    if (e.key === 'Escape') { S.cutDraft = []; renderSections(); renderSecPanel(); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); S.cutDraft.pop(); renderSections(); renderSecPanel(); return; }
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); }
   if (/^[1-9]$/.test(e.key) && !e.ctrlKey && S.palette[+e.key-1]) setActive(+e.key-1);
@@ -1080,6 +1277,7 @@ window.addEventListener('keyup', e => { if (e.code === 'Space') { space = false;
 
 const plotAt = (x, y) => { const el = document.elementFromPoint(x, y); const g = el && el.closest && el.closest('[data-i]'); return g ? +g.dataset.i : -1; };
 svg.addEventListener('contextmenu', e => e.preventDefault());
+svg.addEventListener('dblclick', e => { if (S.tool === 'cut' && S.cutDraft.length >= 2) { e.preventDefault(); finishCut(); } });
 svg.addEventListener('pointerdown', e => {
   if (!S.plots.length && !S.W) return;
   svg.setPointerCapture(e.pointerId);
@@ -1087,6 +1285,7 @@ svg.addEventListener('pointerdown', e => {
   if (space || S.tool === 'pan' || e.button === 1 || e.button === 2) {
     drag = {mode:'pan', sx:e.clientX, sy:e.clientY, vb:S.vb.slice()}; svg.classList.add('panning'); return;
   }
+  if (S.tool === 'cut') { drag = {mode:'cut', sx:e.clientX, sy:e.clientY, vb:S.vb.slice(), moved:false, w:[w.x, w.y]}; return; }
   if (e.shiftKey) { drag = {mode:'box', x0:w.x, y0:w.y}; const b = $('#box'); b.style.display=''; setBox(w.x,w.y,w.x,w.y); return; }
   action = {done:new Set(), list:[]};
   drag = {mode:'paint'};
@@ -1100,7 +1299,7 @@ svg.addEventListener('pointermove', e => {
       const p = S.plots[i], r = $('main').getBoundingClientRect();
       const own = p.ex ? 'ka saaran' : p.owners.length ? p.owners.map(o => S.palette[o] ? S.palette[o].name : '?').join(' + ') : 'aan la qorin';
       const b = p.block !== null && p.block !== undefined ? S.blocks[p.block] : null;
-      tip.textContent = `Plot ${p.id}${p.half ? ' (nus)' : p.filled ? ' (la buuxiyay)' : ''}${b ? ' · Block B' + b.id + ' (' + b.members.length + ')' : ''} · ${own}`;
+      tip.textContent = `Plot ${p.id}${p.half ? ' (nus)' : p.filled ? ' (la buuxiyay)' : ''}${b ? ' · Block B' + b.id + ' (' + b.members.length + ')' : ''} · ${own}${secOf(p) === 0 || secOf(p) === 1 ? ' · ' + secName(secOf(p)) : ''}`;
       const hb = $('#hoverBlk');
       if (S.level === 'block' && b && b.poly) { hb.setAttribute('points', ptsStr(b.poly)); hb.style.display = ''; } else hb.style.display = 'none';
       tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; tip.style.display = 'block';
@@ -1108,6 +1307,11 @@ svg.addEventListener('pointermove', e => {
     return;
   }
   tip.style.display = 'none';
+  if (drag.mode === 'cut') {
+    if (!drag.moved && Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy) > 7) { drag.moved = true; svg.classList.add('panning'); }
+    if (drag.moved) { const r = svg.getBoundingClientRect(), k = drag.vb[2] / r.width; setVB([drag.vb[0] - (e.clientX-drag.sx)*k, drag.vb[1] - (e.clientY-drag.sy)*k, drag.vb[2], drag.vb[3]]); }
+    return;
+  }
   if (drag.mode === 'pan') {
     const r = svg.getBoundingClientRect(), k = drag.vb[2] / r.width;
     setVB([drag.vb[0] - (e.clientX-drag.sx)*k, drag.vb[1] - (e.clientY-drag.sy)*k, drag.vb[2], drag.vb[3]]);
@@ -1118,6 +1322,7 @@ svg.addEventListener('pointermove', e => {
 });
 function endDrag(e){
   if (!drag) return;
+  if (drag.mode === 'cut') { if (!drag.moved && e.type === 'pointerup') { S.cutDraft.push(drag.w); renderSections(); renderSecPanel(); } svg.classList.remove('panning'); drag = null; return; }
   if (drag.mode === 'box') {
     const w = toWorld(e), x1 = Math.min(drag.x0,w.x), x2 = Math.max(drag.x0,w.x), y1 = Math.min(drag.y0,w.y), y2 = Math.max(drag.y0,w.y);
     $('#box').style.display = 'none';
@@ -1138,7 +1343,8 @@ function setBox(x0,y0,x1,y1){ const b = $('#box'); b.setAttribute('x', Math.min(
 function projectData(){
   return {app:'midabeeye-plots', version:1, fileName:S.fileName, page:S.pageNum, W:S.W, H:S.H,
     halfCount: $('#optHalfCount').checked, title: $('#title').value, subtitle: $('#subtitle').value,
-    palette:S.palette, plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, axis:p.axis, ex:p.ex, block:p.block})),
+    palette:S.palette, plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, axis:p.axis, ex:p.ex, block:p.block, secOv:p.secOv ?? null})),
+    split:{line:S.split.line, names:S.split.names, colors:S.split.colors, flip:S.split.flip, tint: $('#optSecTint').checked},
     blocks:S.blocks.map(b => ({id:b.id, poly:b.poly, members:b.members, src:b.src}))};
 }
 let saveT = null;
@@ -1152,6 +1358,12 @@ function loadProject(d, silent){
     S.blocks = d.blocks.map(b => { const xs = b.members.map(i => S.plots[i].cx), ys = b.members.map(i => S.plots[i].cy); return {...b, cx: xs.reduce((s,v)=>s+v,0)/xs.length, cy: ys.reduce((s,v)=>s+v,0)/ys.length}; });
     const nPdf = S.blocks.filter(b => b.src === 'pdf').length; S.blockSrc = nPdf ? `${nPdf} PDF · ${S.blocks.length - nPdf} auto` : 'auto';
   } else computeBlocks([], null);
+  S.split.line = d.split && Array.isArray(d.split.line) && d.split.line.length > 1 ? d.split.line : null;
+  S.split.flip = !!(d.split && d.split.flip); S.cutDraft = [];
+  if (d.split && Array.isArray(d.split.names)) S.split.names = d.split.names.slice(0, 2);
+  if (d.split && Array.isArray(d.split.colors)) S.split.colors = d.split.colors.slice(0, 2);
+  if (d.split && d.split.tint === false) $('#optSecTint').checked = false;
+  syncSecInputs();
   $('#optHalfCount').checked = d.halfCount !== false;
   if (d.title) $('#title').value = d.title; if (d.subtitle) $('#subtitle').value = d.subtitle;
   S.undo = []; S.redo = []; updateUndoUI();
@@ -1173,14 +1385,16 @@ function download(blob, name){ const a = document.createElement('a'); a.href = U
 const baseName = () => ($('#title').value || 'Qaybinta').replace(/[^\w\-]+/g,'_');
 $('#btnJson').onclick = () => download(new Blob([JSON.stringify(projectData())], {type:'application/json'}), baseName() + '.json');
 $('#btnCsv').onclick = () => {
-  const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Qayb','Xaalad']];
+  const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Qayb','Xaalad','Qaybta khariirada']];
   S.plots.forEach(p => {
     const n = p.owners.map(o => S.palette[o] ? S.palette[o].name : '');
-    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin']);
+    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', secOf(p) === 0 || secOf(p) === 1 ? secName(secOf(p)) : '']);
   });
-  rows.push([]); rows.push(['Magac','Tiro','Blocks dhan','Sheets','Farqi']);
-  const {c} = counts();
-  S.palette.forEach((pc, i) => { const t = parseFloat(pc.target); rows.push([pc.name, fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)]); });
+  const SL = !!S.split.line;
+  rows.push([]); rows.push(['Magac','Tiro','Blocks dhan','Sheets','Farqi'].concat(SL ? [secName(0), secName(1)] : []));
+  const {c, un, sec} = counts();
+  S.palette.forEach((pc, i) => { const t = parseFloat(pc.target); rows.push([pc.name, fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)].concat(SL ? [fmt(c[i].s[0]), fmt(c[i].s[1])] : [])); });
+  if (SL) rows.push(['Aan la qorin', fmt(un), '', '', '', fmt(sec.un[0]), fmt(sec.un[1])]);
   const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
   download(new Blob([csv], {type:'text/csv'}), baseName() + '.csv');
 };
@@ -1189,7 +1403,7 @@ $('#btnSvg').onclick = () => {
   clone.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); clone.setAttribute('width', S.W); clone.setAttribute('height', S.H);
   clone.querySelector('#box').remove();
   const st = document.createElementNS(SVGNS, 'style');
-  st.textContent = '.plot{stroke:#5b6573;stroke-width:.35}.split{stroke:#111827;stroke-width:.6;stroke-dasharray:1.5 1;fill:none}.halfmark{fill:none;stroke:#111827;stroke-width:.4;stroke-dasharray:1 1}.lbl{font:700 4px sans-serif;text-anchor:middle;dominant-baseline:central}.blk{fill:none;stroke:#1f2937;stroke-width:.7;opacity:.6}.blbl{font:800 7px sans-serif;fill:#1f2937;text-anchor:middle;dominant-baseline:central}';
+  st.textContent = '.plot{stroke:#5b6573;stroke-width:.35}.split{stroke:#111827;stroke-width:.6;stroke-dasharray:1.5 1;fill:none}.halfmark{fill:none;stroke:#111827;stroke-width:.4;stroke-dasharray:1 1}.lbl{font:700 4px sans-serif;text-anchor:middle;dominant-baseline:central}.blk{fill:none;stroke:#1f2937;stroke-width:.7;opacity:.6}.blbl{font:800 7px sans-serif;fill:#1f2937;text-anchor:middle;dominant-baseline:central}.secline{fill:none;stroke:#0f172a;stroke-width:2;stroke-linejoin:round}.secline-halo{fill:none;stroke:#fff;stroke-width:4;opacity:.85}.seclbl{font-family:sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:2px}.secedge{fill:none;stroke-width:.8}.cutdraft,.cutpt{display:none}';
   const hb = clone.querySelector('#hoverBlk'); if (hb) hb.remove();
   clone.insertBefore(st, clone.firstChild);
   const bg = clone.querySelector('#bg'); if (!$('#optBg').checked || !S.bgURL) bg.remove();
@@ -1210,11 +1424,18 @@ $('#btnPng').onclick = async () => {
     const hv = p.owners.length === 2 ? halves(p) : null;
     if (hv) p.owners.forEach((o,k) => { pathOf(ctx, hv[k]); ctx.fillStyle = colorOf(o); ctx.fill(); });
     else { pathOf(ctx, p.pts); ctx.fillStyle = p.owners.length ? colorOf(p.owners[0]) : 'rgba(255,255,255,.6)'; ctx.fill(); }
+    if (!p.owners.length && S.split.line && $('#optSecTint').checked) { const sk = secOf(p); if (sk === 0 || sk === 1) { pathOf(ctx, p.pts); ctx.globalAlpha = 0.16; ctx.fillStyle = S.split.colors[sk]; ctx.fill(); ctx.globalAlpha = 1; } }
     pathOf(ctx, p.pts); ctx.strokeStyle = '#5b6573'; ctx.lineWidth = 0.35; ctx.stroke();
     if (hv) { ctx.setLineDash([1.2,0.8]); ctx.strokeStyle = '#111827'; ctx.lineWidth = 0.6; hv.forEach(h => { pathOf(ctx,h); ctx.stroke(); }); ctx.setLineDash([]); }
     if ($('#optLabels').checked) { ctx.fillStyle = textColor(p.owners.length ? colorOf(p.owners[0]) : '#ffffff'); ctx.font = `bold ${Math.sqrt(p.area)*0.32}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(p.id, p.cx, p.cy); }
   });
   if ($('#optBlocks').checked) { ctx.strokeStyle = 'rgba(31,41,55,.6)'; ctx.lineWidth = 0.8; S.blocks.forEach(b => { if (b.poly && b.poly.length > 2) { pathOf(ctx, b.poly); ctx.stroke(); } }); }
+  if (S.split.line) {
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); S.split.line.forEach((q,k) => k ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]));
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8; ctx.stroke();
+    if ($('#optSecTint').checked) { const fa = median(S.plots.map(p => p.area)) || 1; [0,1].forEach(k => { const L = secLabelPos(k); if (!L) return;
+      ctx.font = `800 ${Math.sqrt(fa)*0.85}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = Math.sqrt(fa)*0.18; ctx.strokeStyle = '#fff'; ctx.strokeText(secName(k).toUpperCase(), L[0], L[1]); ctx.fillStyle = S.split.colors[k]; ctx.fillText(secName(k).toUpperCase(), L[0], L[1]); }); }
+  }
   cv.toBlob(b => download(b, baseName() + '.png'), 'image/png');
 };
 
@@ -1285,6 +1506,16 @@ async function buildPdf(){
       if (p.half && (highlight === null || p.owners.includes(highlight))) poly(shrinkPts(p.pts), null, '#111827', 0.35, [1,1]);
     });
     if ($('#exBlocks').checked) S.blocks.forEach(b => { if (b.poly && b.poly.length > 2) poly(b.poly, null, '#374151', 0.7); });
+    if (S.split.line) {
+      const P = S.split.line.map(T); const segs = []; for (let k = 1; k < P.length; k++) segs.push([P[k][0]-P[k-1][0], P[k][1]-P[k-1][1]]);
+      doc.setLineJoin && doc.setLineJoin('round'); doc.setLineCap && doc.setLineCap('round');
+      doc.setDrawColor(255,255,255); doc.setLineWidth(3.6); doc.lines(segs, P[0][0], P[0][1], [1,1], 'S', false);
+      doc.setDrawColor(15,23,42); doc.setLineWidth(1.9); doc.lines(segs, P[0][0], P[0][1], [1,1], 'S', false);
+      doc.setLineJoin && doc.setLineJoin('miter'); doc.setLineCap && doc.setLineCap('butt');
+      [0,1].forEach(k => { const L = secLabelPos(k); if (!L) return; const Q = T([L[0], L[1]]);
+        doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...rgb(S.split.colors[k]));
+        doc.text(secName(k).toUpperCase(), Math.max(MX+30, Math.min(MX+MW-30, Q[0])), Math.max(MY+12, Q[1]), {align:'center'}); });
+    }
     if (highlight !== null) {
       numbered.forEach((it, k) => {
         const c = it.half ? centroid(it.half) : [it.p.cx, it.p.cy]; const P = T(c);
@@ -1307,7 +1538,7 @@ async function buildPdf(){
     doc.setDrawColor(209,213,219); doc.setLineWidth(0.6); doc.line(SX, 66, PW-18, 66);
     doc.setFontSize(7); doc.setTextColor(156,163,175); doc.text(pageLabel, PW-18, PH-18, {align:'right'});
   }
-  const {c, un} = counts();
+  const {c, un, sec} = counts();
   const pages = [];
   if ($('#exAll').checked) pages.push('all');
   if ($('#exEach').checked) S.palette.forEach((_, i) => { if (c[i].n > 0 || S.palette[i].target !== '') pages.push(i); });
@@ -1321,6 +1552,28 @@ async function buildPdf(){
       drawMap(null);
       header(title, sub || 'Dhammaan midabada', label);
       let y = 86;
+      if (S.split.line) {
+        const xA = SX+SW-118, xB = SX+SW-80, xW = SX+SW-40, xS = SX+SW;
+        doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39);
+        doc.text('Magac', SX+16, y); doc.text(secShort(0), xA, y, {align:'right'}); doc.text(secShort(1), xB, y, {align:'right'}); doc.text('Wadar', xW, y, {align:'right'}); doc.text('Sheets', xS, y, {align:'right'});
+        const tt = [0,0,0];
+        S.palette.forEach((pc, i) => {
+          y += 15; tt[0] += c[i].s[0]; tt[1] += c[i].s[1]; tt[2] += c[i].n;
+          doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-7, 11, 9, 'FD');
+          doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name.slice(0,22), SX+16, y);
+          doc.text(fmt(c[i].s[0]), xA, y, {align:'right'}); doc.text(fmt(c[i].s[1]), xB, y, {align:'right'});
+          doc.setFont('helvetica','bold'); doc.text(fmt(c[i].n), xW, y, {align:'right'});
+          const t = parseFloat(pc.target); doc.setFont('helvetica','normal');
+          if (!isNaN(t)) { doc.setTextColor(...(c[i].n === t ? [21,128,61] : [180,83,9])); doc.text(fmt(t), xS, y, {align:'right'}); }
+        });
+        y += 15; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal'); doc.setFillColor(255,255,255); doc.rect(SX, y-7, 11, 9, 'FD');
+        doc.text('Aan la qorin', SX+16, y); doc.text(fmt(sec.un[0]), xA, y, {align:'right'}); doc.text(fmt(sec.un[1]), xB, y, {align:'right'}); doc.text(fmt(un), xW, y, {align:'right'});
+        y += 8; doc.setDrawColor(156,163,175); doc.line(SX, y, PW-18, y); y += 12;
+        doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tt[0] + sec.un[0]), xA, y, {align:'right'}); doc.text(fmt(tt[1] + sec.un[1]), xB, y, {align:'right'}); doc.text(fmt(tt[2] + un), xW, y, {align:'right'});
+        const st = S.palette.reduce((s, pc) => s + (parseFloat(pc.target) || 0), 0); if (st) doc.text(fmt(st), xS, y, {align:'right'});
+        y += 22; doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(107,114,128);
+        doc.text('Xariiqda madow = xadka ' + secName(0) + ' iyo ' + secName(1) + '.', SX, y, {maxWidth: SW});
+      } else {
       doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39);
       doc.text('Magac', SX+16, y); doc.text('Tiro', SX+SW-70, y, {align:'right'}); doc.text('Sheets', SX+SW-30, y, {align:'right'}); doc.text('Farqi', SX+SW, y, {align:'right'});
       let tot = 0;
@@ -1338,6 +1591,7 @@ async function buildPdf(){
       y += 8; doc.setDrawColor(156,163,175); doc.line(SX, y, PW-18, y); y += 12;
       doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tot + un), SX+SW-70, y, {align:'right'});
       const st = S.palette.reduce((s, pc) => s + (parseFloat(pc.target) || 0), 0); if (st) doc.text(fmt(st), SX+SW-30, y, {align:'right'});
+      }
     } else if (pg === 'table') {
       doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(17,24,39); doc.text('Isbarbardhigga Tirada', 40, 50);
       doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(75,85,99);
@@ -1345,6 +1599,7 @@ async function buildPdf(){
       const cols = [40, 250, 320, 390, 460, 540, 620];
       let y = 100; doc.setFont('helvetica','bold'); doc.setTextColor(17,24,39);
       ['Magac','Plot buuxa','La wadaago','Tiro','Sheets','Farqi','Blocks dhan'].forEach((t, i) => doc.text(t, cols[i], y));
+      if (S.split.line) { doc.text(secShort(0), 700, y); doc.text(secShort(1), 760, y); }
       y += 6; doc.setDrawColor(156,163,175); doc.line(40, y, PW-40, y);
       S.palette.forEach((pc, i) => {
         y += 18;
@@ -1355,6 +1610,7 @@ async function buildPdf(){
         doc.setFont('helvetica','normal'); const t = parseFloat(pc.target);
         if (!isNaN(t)) { doc.text(fmt(t), cols[4], y); const d = c[i].n - t; doc.setFont('helvetica','bold'); doc.setTextColor(...(d === 0 ? [21,128,61] : [180,83,9])); doc.text(d === 0 ? '0' : (d>0?'+':'-')+fmt(Math.abs(d)), cols[5], y); }
         doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(String(blockStats(i)), cols[6], y);
+        if (S.split.line) { doc.text(fmt(c[i].s[0]), 700, y); doc.text(fmt(c[i].s[1]), 760, y); }
         doc.setDrawColor(238,240,243); doc.line(40, y+5, PW-40, y+5);
       });
       y += 18; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal'); doc.text('Aan la qorin', 58, y); doc.text(fmt(un), cols[3], y);
@@ -1369,7 +1625,9 @@ async function buildPdf(){
       doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(75,85,99); doc.text('plot', SX+58, 122);
       let y = 150; doc.setFontSize(8.5); doc.setTextColor(17,24,39);
       const t = parseFloat(pc.target);
-      const rows = [['Plot buuxa', String(c[i].full)], ['La wadaago (\u00bd)', String(c[i].shared)], ['Blocks dhan', String(blockStats(i))], ['Wadar', fmt(c[i].n)]];
+      const rows = [['Plot buuxa', String(c[i].full)], ['La wadaago (\u00bd)', String(c[i].shared)], ['Blocks dhan', String(blockStats(i))]];
+      if (S.split.line) rows.push([secName(0), fmt(c[i].s[0])], [secName(1), fmt(c[i].s[1])]);
+      rows.push(['Wadar', fmt(c[i].n)]);
       if (!isNaN(t)) rows.push(['Sheets', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
       rows.forEach(([a,b]) => { doc.setDrawColor(229,231,235); doc.line(SX, y-10, PW-18, y-10); doc.setFont('helvetica', a==='Wadar'?'bold':'normal'); doc.text(a, SX, y); doc.text(b, PW-18, y, {align:'right'}); y += 16; });
       const shared = numbered.map((it, k) => ({k:k+1, it})).filter(x => x.it.half);
