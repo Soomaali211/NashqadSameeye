@@ -2,7 +2,7 @@
 <html lang="so">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>Midabeeyaha Plots-ka</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -534,7 +534,7 @@ function resetProject(keepPalette){
   S.active = 0;
   $('#bg').removeAttribute('href');
   $('#plots').innerHTML = ''; $('#blocks').innerHTML = ''; $('#labels').innerHTML = ''; $('#hoverBlk').style.display = 'none';
-  svg.removeAttribute('viewBox');
+  svg.removeAttribute('viewBox'); FIT = null;
   $('#pageSel').innerHTML = ''; $('#pageRow').hidden = true;
   $('#title').value = 'Qaybinta Plots-ka'; $('#subtitle').value = '';
   $('#empty').style.display = 'flex';
@@ -1237,15 +1237,40 @@ $('#btnUndo').onclick = doUndo; $('#btnRedo').onclick = doRedo; $('#tbUndo').onc
 
 /* ---------------- map interaction ---------------- */
 const svg = $('#map');
-function setVB(vb){ S.vb = vb; svg.setAttribute('viewBox', vb.join(' ')); }
-function fit(){
-  if (!S.W) return;
+/* viewBox is clamped: never smaller-zoom than the fitted map, never panned off the map */
+let FIT = null;
+const MAX_ZOOM = 40;
+function clampVB(vb){
+  if (!FIT) return vb;
+  let [x, y, w, h] = vb; const k = h / w;
+  w = Math.min(FIT[2], Math.max(FIT[2] / MAX_ZOOM, w)); h = w * k;
+  x = Math.min(Math.max(x, FIT[0]), FIT[0] + FIT[2] - w);
+  y = Math.min(Math.max(y, FIT[1]), FIT[1] + FIT[3] - h);
+  return [x, y, w, h];
+}
+function setVB(vb){ vb = clampVB(vb); S.vb = vb; svg.setAttribute('viewBox', vb.join(' ')); }
+function fitBox(){
   const r = svg.getBoundingClientRect(), pad = 0.04;
+  if (!r.width || !r.height) return null;
   let w = S.W*(1+pad*2), h = S.H*(1+pad*2);
   if (w/h > r.width/r.height) h = w * r.height / r.width; else w = h * r.width / r.height;
-  setVB([S.W/2 - w/2, S.H/2 - h/2, w, h]);
+  return [S.W/2 - w/2, S.H/2 - h/2, w, h];
 }
-window.addEventListener('resize', fit);
+function fit(){
+  if (!S.W) return;
+  const f = fitBox(); if (!f) return;
+  FIT = f; setVB(f.slice());
+}
+function refit(){   // container resized: keep the current zoom & centre
+  if (!S.W) return;
+  const old = S.vb, oldFit = FIT, f = fitBox(); if (!f) return;
+  FIT = f;
+  if (!old || !oldFit || old[2] >= oldFit[2] - 1e-9) { setVB(f.slice()); return; }
+  const z = oldFit[2] / old[2], cx = old[0] + old[2]/2, cy = old[1] + old[3]/2, w = f[2]/z, h = f[3]/z;
+  setVB([cx - w/2, cy - h/2, w, h]);
+}
+window.addEventListener('resize', refit);
+if (window.ResizeObserver) new ResizeObserver(refit).observe(svg);
 function toWorld(e){ const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
 function zoomAt(f, cx, cy){
   const [x,y,w,h] = S.vb; const nw = w*f, nh = h*f;
@@ -1278,6 +1303,36 @@ window.addEventListener('keyup', e => { if (e.code === 'Space') { space = false;
 const plotAt = (x, y) => { const el = document.elementFromPoint(x, y); const g = el && el.closest && el.closest('[data-i]'); return g ? +g.dataset.i : -1; };
 svg.addEventListener('contextmenu', e => e.preventDefault());
 svg.addEventListener('dblclick', e => { if (S.tool === 'cut' && S.cutDraft.length >= 2) { e.preventDefault(); finishCut(); } });
+/* two-finger pinch zoom (registered first, capture phase, so it can take over from the paint handler) */
+const touches = new Map(); let pinch = null;
+const pinchDist = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const pinchMid = () => { const [a, b] = [...touches.values()]; return {clientX: (a.x + b.x)/2, clientY: (a.y + b.y)/2}; };
+svg.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (touches.size === 2 && S.vb) {
+    if (action) { const l = action.list; action = null; if (l.length) restore(l, 'before'); }   // undo what finger 1 painted
+    drag = null; svg.classList.remove('panning'); $('#box').style.display = 'none'; $('#tip').style.display = 'none';
+    try { svg.setPointerCapture(e.pointerId); } catch(err){}
+    pinch = {d: pinchDist()};
+    e.stopImmediatePropagation(); e.preventDefault();
+  } else if (touches.size > 2) { e.stopImmediatePropagation(); }
+}, true);
+svg.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pinch && touches.size >= 2) {
+    const d = pinchDist(); if (d > 0 && pinch.d > 0) { const m = toWorld(pinchMid()); zoomAt(pinch.d / d, m.x, m.y); }
+    pinch.d = d;
+    e.stopImmediatePropagation();
+  }
+}, true);
+['pointerup','pointercancel','lostpointercapture'].forEach(t => svg.addEventListener(t, e => {
+  if (e.pointerType !== 'touch') return;
+  touches.delete(e.pointerId);
+  if (pinch) { if (touches.size < 2) pinch = null; e.stopImmediatePropagation(); }
+}, true));
+
 svg.addEventListener('pointerdown', e => {
   if (!S.plots.length && !S.W) return;
   svg.setPointerCapture(e.pointerId);
