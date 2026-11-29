@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Midabeeyaha Plots-ka</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* =========================================================
+   Midabeeyaha Plots-ka — Mobile-first GIS editor theme
+   ========================================================= */
+:root{
+  --bg:#eef2f6; --panel:#ffffff; --panel-2:#f8fafc; --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
+  --line:#e2e8f0; --line-2:#cbd5e1;
+  --accent:#0f766e; --accent-2:#115e59; --accent-soft:#e6f4f2; --accent-ring:rgba(15,118,110,.22);
+  --warn:#b45309; --ok:#15803d; --danger:#b91c1c;
+  --map:#e8edf2; --map-dot:#d5dde6;
+  --r-sm:8px; --r:12px; --r-lg:18px;
+  --sh-1:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.05);
+  --sh-2:0 6px 20px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.06);
+  --sh-3:0 -8px 30px rgba(15,23,42,.14);
+  --tap:44px;
+  --sheet-max:56dvh;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+/* ---------- App shell (mobile: map on top, sheet below) ---------- */
+#app{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;height:100vh;height:100dvh;overflow:hidden}
+main{grid-row:1;position:relative;min-width:0;min-height:0;background-color:var(--map);
+  background-image:radial-gradient(var(--map-dot) 1px,transparent 1px);background-size:18px 18px}
+aside{grid-row:2;background:var(--panel);display:flex;flex-direction:column;min-height:0;
+  max-height:var(--sheet-max);border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--sh-3);
+  position:relative;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+
+/* sheet handle (mobile) */
+.sheet-handle{display:flex;justify-content:center;align-items:center;height:22px;cursor:pointer;flex:none;order:0}
+.sheet-handle span{width:44px;height:5px;border-radius:99px;background:var(--line-2)}
+#app:has(#sheetMin:checked) aside .brand,
+#app:has(#sheetMin:checked) aside .pane{display:none!important}
+#app:has(#sheetMin:checked) .sheet-handle span{background:var(--accent)}
+
+/* ---------- Brand / project bar ---------- */
+.brand{order:1;padding:2px 14px 10px;border-bottom:1px solid var(--line);flex:none}
+.brand h1{margin:0;font-size:15px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand h1::before{content:"";width:22px;height:22px;border-radius:7px;flex:none;
+  background:conic-gradient(from 45deg,#0f766e 0 25%,#f59e0b 0 50%,#2563eb 0 75%,#be123c 0);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.brand p{display:none;margin:2px 0 0;color:var(--muted);font-size:12px}
+.projbar{display:flex;gap:8px;margin-top:8px}
+.projbar .btn{flex:1;justify-content:center;min-height:38px}
+.projname{margin-top:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projname b{color:var(--ink-2);font-weight:650}
+@media (max-width:899px){
+  .brand{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:0 12px 8px}
+  .brand h1{font-size:14px;white-space:nowrap;overflow:hidden}
+  .projbar{margin-top:0;gap:6px}
+  .projbar .btn{min-height:34px;padding:5px 10px;font-size:12px;flex:none}
+  .projname{grid-column:1/-1;margin-top:4px;font-size:11.5px}
+}
+
+/* ---------- Tabs → bottom navigation on mobile ---------- */
+.tabs{order:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 10px 8px;border-top:1px solid var(--line);background:var(--panel);flex:none}
+.tabs button{border:0;background:none;min-height:52px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-weight:650;font-size:12px;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button .n{display:none}
+.tabs button.on{color:var(--accent);background:var(--accent-soft)}
+.tabs button:active{transform:scale(.97)}
+
+/* ---------- Panes ---------- */
+.pane{order:2;display:none;overflow:auto;padding:12px 14px 16px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.pane.on{display:block}
+h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:18px 0 8px}
+.pane > h3:first-child{margin-top:2px}
+.note{color:var(--muted);font-size:12px;line-height:1.5}
+.note b{color:var(--ink-2)}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-sm);
+  padding:9px 12px;min-height:40px;font-weight:650;font-size:13px;cursor:pointer;color:var(--ink);box-shadow:var(--sh-1);transition:border-color .15s,background .15s,transform .05s}
+.btn:hover{border-color:var(--line-2);background:var(--panel-2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(15,118,110,.3)}
+.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn.small{padding:6px 10px;min-height:36px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .btn.primary{flex:1;justify-content:center;min-height:46px;font-size:14px}
+
+/* ---------- File drop ---------- */
+.drop{border:1.5px dashed var(--line-2);border-radius:var(--r);padding:18px 14px;text-align:center;color:var(--muted);cursor:pointer;background:var(--panel-2);transition:all .15s}
+.drop::before{content:"";display:block;width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--accent-soft) no-repeat center/22px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4m0 0l-4 4m4-4l4 4'/%3E%3Cpath d='M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3'/%3E%3C/svg%3E")}
+.drop.hot{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.drop b{color:var(--ink);font-size:14px}
+#pageRow select{min-height:36px;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 8px;background:#fff}
+
+/* ---------- Stats ---------- */
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.stat b{display:block;font-size:20px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+
+/* ---------- Detection groups ---------- */
+.groups{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.grp{display:grid;grid-template-columns:78px 26px 1fr!important;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;min-height:var(--tap)}
+.grp:first-child{border-top:0}
+.grp:hover{background:var(--panel-2)}
+.grp select{font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:#fff;min-height:32px;width:100%}
+.grp .meta{font-size:11px;color:var(--muted)}
+.sw{width:24px;height:18px;border-radius:5px;border:1px solid rgba(15,23,42,.2);display:inline-block}
+
+/* ---------- Checkbox rows ---------- */
+label.chk{display:flex;gap:10px;align-items:center;margin:2px 0;padding:8px 2px;cursor:pointer;min-height:var(--tap);font-size:13.5px;color:var(--ink-2);border-bottom:1px solid #f1f5f9}
+label.chk:last-of-type{border-bottom:0}
+label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+
+/* ---------- Level segment ---------- */
+.seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:3px;gap:3px;margin-bottom:6px}
+.seg button{flex:1;border:0;background:none;padding:9px;min-height:40px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted);border-radius:9px;transition:all .15s}
+.seg button.on{background:var(--panel);color:var(--accent);box-shadow:var(--sh-1)}
+
+/* ---------- Tools ---------- */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tool{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 6px 8px;cursor:pointer;font-weight:700;font-size:12.5px;text-align:center;
+  min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .15s;box-shadow:var(--sh-1)}
+.tool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:2px;color:var(--ink-2)}
+.tool small{display:block;font-weight:500;color:var(--muted);font-size:10.5px;line-height:1.2}
+.tool:active{transform:scale(.97)}
+.tool.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.tool.on svg{color:var(--accent)}
+
+/* ---------- Palette table ---------- */
+table.pal{width:100%;border-collapse:separate;border-spacing:0}
+table.pal th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:700;padding:4px 4px 6px}
+table.pal td{padding:4px;border-top:1px solid var(--line);vertical-align:middle}
+table.pal tr{transition:background .12s}
+table.pal tr.active td{background:var(--accent-soft)}
+table.pal tr.active td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.pal input[type=text]{width:100%;min-width:0;border:1px solid transparent;background:transparent;padding:7px 6px;border-radius:7px;font-size:13.5px;font-weight:600}
+table.pal input[type=text]:focus{border-color:var(--line-2);background:#fff;outline:none}
+table.pal input[type=number]{width:58px;border:1px solid var(--line);border-radius:7px;padding:6px 5px;font-size:13px;background:#fff}
+table.pal input[type=color]{width:30px;height:28px;border:0;padding:0;background:none;cursor:pointer;border-radius:7px}
+table.pal input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42,.2);border-radius:7px}
+.cnt{font-weight:750;text-align:right;min-width:36px;font-variant-numeric:tabular-nums;font-size:14px}
+.diff{font-weight:750;font-size:12px;text-align:right;min-width:30px;font-variant-numeric:tabular-nums}
+.diff.ok{color:var(--ok)} .diff.bad{color:var(--warn)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border:1px solid var(--line);border-radius:6px;font-size:10.5px;color:var(--muted);background:var(--panel-2);font-weight:700}
+.x{border:0;background:none;color:#94a3b8;cursor:pointer;font-size:18px;width:30px;height:30px;border-radius:8px}
+.x:hover{color:var(--danger);background:#fef2f2}
+.legend-total{display:flex;justify-content:space-between;padding:10px 4px;border-top:2px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- Text inputs (export title) ---------- */
+#title,#subtitle{min-height:42px;border:1px solid var(--line)!important;border-radius:var(--r-sm)!important;background:#fff}
+#title:focus,#subtitle:focus{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-ring)}
+
+/* ---------- Hint ---------- */
+.hint{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:12.5px;color:var(--ink-2)}
+.hint li{margin:4px 0}
+
+/* ---------- Map ---------- */
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#map.pan{cursor:grab} #map.panning{cursor:grabbing}
+.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;pointer-events:none;
+  padding-top:env(safe-area-inset-top)}
+.topbar>*{pointer-events:auto}
+.chip{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(226,232,240,.9);border-radius:999px;
+  padding:0 14px 0 8px;min-height:40px;box-shadow:var(--sh-2);display:flex;gap:8px;align-items:center;font-weight:700;font-size:12.5px;max-width:calc(100% - 64px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .sw{width:24px;height:24px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,.18)}
+#activeName{overflow:hidden;text-overflow:ellipsis}
+.ur{display:flex;gap:6px;order:3}
+.ur button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(226,232,240,.9);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-weight:700;font-size:12.5px;cursor:pointer;box-shadow:var(--sh-2)}
+.ur button:disabled{opacity:.45;cursor:not-allowed}
+/* zoom controls: vertical floating stack on the right edge */
+.zoom{position:absolute;right:0;top:52px;display:flex;flex-direction:column;gap:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(226,232,240,.9);border-radius:var(--r);box-shadow:var(--sh-2);overflow:hidden;margin-left:0!important}
+.zoom button{width:var(--tap);height:var(--tap);border:0;border-top:1px solid var(--line);background:none;font-size:19px;font-weight:600;cursor:pointer;color:var(--ink-2)}
+.zoom button:first-child{border-top:0}
+.zoom button:active{background:var(--accent-soft)}
+#tip{position:absolute;pointer-events:none;background:rgba(15,23,42,.92);color:#fff;font-size:12px;padding:5px 9px;border-radius:7px;display:none;white-space:nowrap;box-shadow:var(--sh-2);z-index:4}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);gap:6px;text-align:center;padding:24px}
+#empty::before{content:"";width:64px;height:64px;border-radius:18px;margin-bottom:6px;background:#fff no-repeat center/32px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'/%3E%3Cpath d='M9 4v14M15 6v14'/%3E%3C/svg%3E");
+  box-shadow:var(--sh-2)}
+#empty b{color:var(--ink);font-size:17px}
+#busy{position:absolute;inset:0;background:rgba(238,242,246,.78);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;font-weight:700;font-size:14px;gap:10px;z-index:6}
+#busy::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SVG map styling (used by JS) */
+.plot{stroke:#5b6573;stroke-width:.35;vector-effect:non-scaling-stroke}
+.plot.ex{fill:url(#exPat)!important;stroke:#b8c0cb}
+.split{stroke:#111827;stroke-width:1.1;stroke-dasharray:3 2;vector-effect:non-scaling-stroke;fill:none;pointer-events:none}
+.lbl{font-weight:700;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.halfmark{pointer-events:none;fill:none;stroke:#111827;stroke-width:.8;stroke-dasharray:1.5 1.5;vector-effect:non-scaling-stroke}
+#box{fill:rgba(15,118,110,.12);stroke:#0f766e;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
+.blk{fill:none;stroke:#1f2937;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.55}
+#hoverBlk{fill:rgba(15,118,110,.10);stroke:#0f766e;stroke-width:2.4;vector-effect:non-scaling-stroke;pointer-events:none}
+.blbl{font-weight:800;fill:#1f2937;opacity:.7;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
+
+/* ---------- Modal (bottom sheet on mobile) ---------- */
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+#modal .card{background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;max-width:480px;width:100%;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--sh-3);animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+#modal h2{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
+#modal p{margin:0 0 12px;color:var(--ink-2)}
+#modal .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+#modal .acts .btn{justify-content:center;min-height:48px;font-size:14px}
+#modal .btn.ghost{border-color:transparent;color:var(--muted);box-shadow:none}
+
+/* ---------- Small phones ---------- */
+@media (max-width:380px){
+  .tools{grid-template-columns:repeat(3,1fr);gap:6px}
+  .tool small{display:none}
+  .tool{min-height:54px}
+  table.pal input[type=number]{width:48px}
+  .stat b{font-size:17px}
+}
+/* phones in landscape: sheet to the side */
+@media (max-height:520px) and (orientation:landscape) and (max-width:1023px){
+  #app{grid-template-rows:100%;grid-template-columns:minmax(0,1fr) 320px}
+  main{grid-row:1;grid-column:1}
+  aside{grid-row:1;grid-column:2;max-height:none;border-radius:0;box-shadow:-8px 0 30px rgba(15,23,42,.12)}
+  .sheet-handle{display:none}
+  #app:has(#sheetMin:checked) aside .pane{display:block!important}
+  #app:has(#sheetMin:checked) aside .pane:not(.on){display:none!important}
+}
+
+/* ---------- Tablet & desktop ---------- */
+@media (min-width:900px){
+  #app{grid-template-rows:100%;grid-template-columns:380px minmax(0,1fr)}
+  aside{grid-row:1;grid-column:1;max-height:none;border-radius:0;box-shadow:none;border-right:1px solid var(--line);padding-bottom:0}
+  main{grid-row:1;grid-column:2}
+  .sheet-handle{display:none}
+  #app:has(#sheetMin:checked) aside .brand{display:block!important}
+  #app:has(#sheetMin:checked) aside .pane.on{display:block!important}
+  .brand{padding:16px 18px 12px}
+  .brand h1{font-size:16px}
+  .brand p{display:block}
+  .tabs{order:2;grid-template-columns:repeat(3,1fr);padding:8px 12px;border-top:0;border-bottom:1px solid var(--line);gap:6px}
+  .tabs button{flex-direction:row;min-height:40px;font-size:13px;gap:7px}
+  .tabs button svg{width:18px;height:18px}
+  .pane{order:3;padding:16px 18px 24px}
+  .topbar{top:14px;left:14px;right:14px}
+  .ur{order:0}
+  .zoom{top:0;position:static;margin-left:auto!important;flex-direction:row}
+  .zoom button{border-top:0;border-left:1px solid var(--line)}
+  .zoom button:first-child{border-left:0}
+  #modal{align-items:center;padding:16px}
+  #modal .card{border-radius:var(--r-lg);padding:22px}
+  label.chk{min-height:38px;padding:6px 2px}
+  .tool{min-height:58px}
+}
+@media (min-width:1400px){
+  #app{grid-template-columns:420px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<input type="checkbox" id="sheetMin" class="sr-only" aria-label="Qari / tus qalabka">
+<aside>
+  <label for="sheetMin" class="sheet-handle" title="Qari / tus qalabka"><span></span></label>
+  <div class="brand">
+    <h1>Midabeeyaha Plots-ka</h1>
+    <p>PDF vector ah fur → plots-ka aqoonso → midabee → export</p>
+    <div class="projbar">
+      <button class="btn" id="btnNew" title="Mashruuc cusub">＋ Mashruuc cusub</button>
+      <button class="btn" id="btnOpenMap" title="Fur khariirad PDF ama mashruuc .json">📂 Fur khariirad</button>
+    </div>
+    <div class="projname" id="projName">Mashruuc: <b>—</b></div>
+  </div>
+  <div class="tabs">
+    <button data-tab="t1" class="on"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 18v-6m0 0l-2.5 2.5M12 12l2.5 2.5"/></svg><span>Fayl</span></button>
+    <button data-tab="t2"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg><span>Midabee</span></button>
+    <button data-tab="t3"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg><span>Export</span></button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="pane on" id="t1">
+    <h3>Fur khariirada</h3>
+    <div class="drop" id="drop"><b>Halkan ku tuur PDF-ka</b><br>ama guji si aad u doorato<br><span class="note">PDF vector ah (QGIS, AutoCAD …) ama mashruuc .json</span></div>
+    <input type="file" id="file" accept=".pdf,.json,application/pdf,application/json" hidden>
+    <div class="row" style="margin-top:8px" id="pageRow" hidden>
+      <span>Bogga:</span><select id="pageSel"></select>
+    </div>
+
+    <h3>Engine-ka aqoonsiga</h3>
+    <div class="stat">
+      <div><b id="sPolys">0</b><span>qaab la helay</span></div>
+      <div><b id="sPlots">0</b><span>plots</span></div>
+      <div><b id="sHalf">0</b><span>nus-plot</span></div>
+    </div>
+    <div class="stat" style="grid-template-columns:1fr 1fr;margin-top:8px">
+      <div><b id="sBlocks">0</b><span>blocks</span></div>
+      <div><b id="sBlkSrc">–</b><span>blocks-ka laga helay</span></div>
+    </div>
+    <p class="note" id="sFilled" style="margin:6px 0 0;color:var(--accent);font-weight:600"></p>
+    <p class="note">Engine-ku wuxuu qaababka u kala saaraa midab iyo qaab. Koox kasta u dooro <b>Plot</b>, <b>Block</b> ama —. Engine-ku si toos ah ayuu u doortaa. Plot aan block PDF ku jirin, block-giisa waxaa laga sameeyaa plots isku dheggan.</p>
+    <div class="groups" id="groups"><div class="grp" style="cursor:default;color:var(--muted)"><span></span><span></span><span>Weli fayl lama furin</span><span></span></div></div>
+    <label class="chk"><input type="checkbox" id="optFillHalf" checked> Nus-plot buuxi – ku dar qaybta maqan si uu plot buuxa u noqdo</label>
+    <label class="chk"><input type="checkbox" id="optDedupe" checked> Ka saar nus-plot ku jira plot buuxa (laba jeer la sawiray)</label>
+    <label class="chk"><input type="checkbox" id="optQuadOnly"> Kaliya qaababka afarta gees leh</label>
+    <div class="row"><button class="btn primary" id="btnApply" disabled>Dib u aqoonso</button></div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="pane" id="t2">
+    <h3>Ku dabaq</h3>
+    <div class="seg" id="levelSeg"><button data-level="plot" class="on">Plot keliya</button><button data-level="block">Block dhan</button></div>
+    <h3>Qalabka</h3>
+    <div class="tools" id="tools">
+      <div class="tool on" data-tool="paint"><svg viewBox="0 0 24 24"><path d="M18.4 2.6a2 2 0 012.9 2.9L11 15.8 8 16l.2-3z"/><path d="M7 17c-2 0-3 1.3-3 3h4c1.7 0 3-1.3 3-3"/></svg>Rinji<small>guji / jiid</small></div>
+      <div class="tool" data-tool="share"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16" stroke-dasharray="2.5 2"/></svg>Wadaag ½<small>2 qof hal plot</small></div>
+      <div class="tool" data-tool="erase"><svg viewBox="0 0 24 24"><path d="M7 21h10M5.5 13.5l7-7a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L13 18H8.5l-3-3a1 1 0 010-1.5z"/></svg>Tirtir<small>midab ka qaad</small></div>
+      <div class="tool" data-tool="half"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/><path d="M8 8l8 8" opacity=".5"/></svg>Nus ↔ Buuxa<small>beddel nooca</small></div>
+      <div class="tool" data-tool="exclude"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>Ka saar<small>plot maaha</small></div>
+      <div class="tool" data-tool="pan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>Gacan<small>dhaqaaji</small></div>
+    </div>
+    <p class="note" style="margin:6px 0 0">G = Plot ↔ Block. Shift + jiid = sanduuq. Space + jiid = dhaqaaji. Ctrl+Z = ka noqo, Ctrl+Y = soo celi.</p>
+
+    <h3>Midabada / Dhaxlayaasha</h3>
+    <table class="pal">
+      <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Tiro</th><th>Sheets</th><th style="text-align:right">Farqi</th><th></th></tr></thead>
+      <tbody id="palBody"></tbody>
+    </table>
+    <div class="legend-total"><span>Aan la qorin</span><span id="unassigned">0</span></div>
+    <div class="legend-total" style="border-top:1px solid var(--line)"><span>Wadar (la qoray)</span><span id="assignedTotal">0</span></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn small" id="btnAddColor">+ Midab cusub</button>
+      <button class="btn small" id="btnUndo">↶ Ka noqo</button>
+      <button class="btn small" id="btnRedo">↷ Soo celi</button>
+      <button class="btn small" id="btnClear">Tirtir dhammaan</button>
+    </div>
+
+    <h3>Muuqaalka</h3>
+    <label class="chk"><input type="checkbox" id="optBg" checked> Tus sawirka asalka (PDF)</label>
+    <label class="chk"><input type="checkbox" id="optLabels"> Tus lambarka plot kasta</label>
+    <label class="chk"><input type="checkbox" id="optBlocks" checked> Tus xadka block-yada</label>
+    <label class="chk"><input type="checkbox" id="optBlockLabels"> Tus lambarka block kasta</label>
+    <label class="chk"><input type="checkbox" id="optHalfCount" checked> Nus-plot u tiri 0.5 (haddii kale waa 1)</label>
+    <label class="chk"><input type="checkbox" id="optFocus"> Tus kaliya midabka la doortay</label>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="pane" id="t3">
+    <h3>Cinwaanka</h3>
+    <input type="text" id="title" value="Qaybinta Plots-ka" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">
+    <input type="text" id="subtitle" placeholder="Qoraal hoose (ikhtiyaari)" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">
+
+    <h3>PDF</h3>
+    <label class="chk"><input type="checkbox" id="exAll" checked> Bog guud (dhammaan midabada)</label>
+    <label class="chk"><input type="checkbox" id="exEach" checked> Bog gaar ah midab kasta (lambaro leh)</label>
+    <label class="chk"><input type="checkbox" id="exTable" checked> Bog isbarbardhig (Tiro vs Sheets)</label>
+    <label class="chk"><input type="checkbox" id="exBlocks" checked> Ku sawir xadka block-yada</label>
+    <label class="chk"><input type="checkbox" id="exBg" checked> Ku dar sawirka asalka (xadka, waddooyinka)</label>
+    <div class="row"><button class="btn primary" id="btnPdf" disabled>⬇ Soo deji PDF</button></div>
+
+    <h3>Faylal kale</h3>
+    <div class="row">
+      <button class="btn" id="btnPng" disabled>PNG</button>
+      <button class="btn" id="btnSvg" disabled>SVG</button>
+      <button class="btn" id="btnCsv" disabled>CSV</button>
+      <button class="btn" id="btnJson" disabled>Mashruuc .json</button>
+    </div>
+    <p class="note">Mashruuca .json waxaa ku jira plots-ka, midabada iyo qaybinta. Dib u fur si aad uga sii wadato meeshii aad joogtay.</p>
+
+    <h3>Tilmaamo</h3>
+    <div class="hint"><ol style="margin:0;padding-left:18px">
+      <li>Tab 1: PDF fur, kooxda plots-ka hubi.</li>
+      <li>Tab 2: midab dooro (fure 1–9), plots-ka guji ama jiid. <b>Block dhan</b> dooro si hal guji uu block oo dhan u midabeeyo.</li>
+      <li>Plot la wada leeyahay: <b>Wadaag ½</b>, labada midab mid-mid u guji. Mar labaad guji si aad u rogto xariiqda kala qaybisa.</li>
+      <li>Ku qor tirada Sheets-ka si farqiga loo arko.</li>
+      <li>Tab 3: export samee.</li>
+    </ol></div>
+  </div>
+</aside>
+
+<main>
+  <svg id="map" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="exPat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="#f1f3f6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c3cad3" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <g id="world"><image id="bg" x="0" y="0" opacity=".9"/><g id="plots"></g><g id="blocks"></g><polygon id="hoverBlk" style="display:none"/><g id="labels"></g><rect id="box" style="display:none"/></g>
+  </svg>
+  <div class="topbar">
+    <div class="chip" id="activeChip"><span class="sw" id="activeSw"></span><span id="activeName">—</span></div>
+    <div class="ur"><button id="tbUndo" title="Ka noqo (Ctrl+Z)" disabled>↶ Ka noqo</button><button id="tbRedo" title="Soo celi (Ctrl+Y)" disabled>↷ Soo celi</button></div>
+    <div class="zoom" style="margin-left:auto"><button id="zIn" title="Soo dhawee">+</button><button id="zOut" title="Fogee">−</button><button id="zFit" title="Ku habee shaashadda">⤢</button></div>
+  </div>
+  <div id="empty"><b>Weli khariirad lama furin</b><span>Ka fur PDF vector ah Tab 1, ama halkan ku tuur.</span></div>
+  <div id="busy">Waa la akhrinayaa…</div>
+  <div id="tip"></div>
+</main>
+<div id="modal" role="dialog" aria-modal="true"><div class="card"><h2 id="mTitle"></h2><p id="mText"></p><label class="chk" id="mKeepWrap"><input type="checkbox" id="mKeep" checked> Ku hay liiska midabada iyo magacyada</label><div class="acts" id="mActs"></div></div></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const SVGNS = 'http://www.w3.org/2000/svg';
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const DEFAULT_PALETTE = [
+  ['Islaamaha','#990000'],['Cabdi','#00e5e5'],['Xasan','#ffe600'],['Maxamed','#e8bfd0'],['Yaasiin','#a9d18e'],
+  ['Nimco & Xaliimo','#9900ff'],['Cawo & Caasha','#ff9900'],['Canab & Faadumo','#1f3fff'],['Aamina','#3d8b37'],['Gray','#9e9e9e']
+].map(([name,color]) => ({name,color,target:''}));
+
+const S = {
+  pdf:null, fileName:'', pageNum:1, W:0, H:0, bgURL:'',
+  polys:[], groups:[], plots:[], palette:JSON.parse(JSON.stringify(DEFAULT_PALETTE)),
+  active:0, tool:'paint', level:'plot', blocks:[], blockSrc:'', undo:[], redo:[], vb:null
+};
+
+/* ---------------- tabs ---------------- */
+$$('.tabs button').forEach(b => b.onclick = () => {
+  $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.tab));
+});
+const gotoTab = id => $(`.tabs button[data-tab="${id}"]`).click();
+
+/* ---------------- file loading ---------------- */
+const drop = $('#drop'), fileIn = $('#file');
+drop.onclick = () => fileIn.click();
+fileIn.onchange = e => { if (e.target.files[0]) openFile(e.target.files[0]); fileIn.value=''; };
+['dragover','dragenter'].forEach(ev => { drop.addEventListener(ev, e => {e.preventDefault(); drop.classList.add('hot');}); $('main').addEventListener(ev, e => e.preventDefault()); });
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('hot')));
+drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
+$('main').addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
+
+const busy = on => $('#busy').style.display = on ? 'flex' : 'none';
+
+/* ---------------- modal & projects ---------------- */
+function ask(title, text, buttons, showKeep){
+  return new Promise(res => {
+    $('#mTitle').textContent = title; $('#mText').textContent = text;
+    $('#mKeepWrap').style.display = showKeep ? '' : 'none';
+    const acts = $('#mActs'); acts.innerHTML = '';
+    buttons.forEach(([val, label, cls]) => {
+      const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = label;
+      b.onclick = () => { $('#modal').style.display = 'none'; res(val); };
+      acts.appendChild(b);
+    });
+    $('#modal').style.display = 'flex';
+    acts.firstChild && acts.firstChild.focus();
+  });
+}
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { const last = $('#mActs').lastChild; last && last.click(); } });
+const hasWork = () => S.plots.some(p => p.owners.length || p.ex);
+function resetProject(keepPalette){
+  S.pdf = null; S.fileName = ''; S.pageNum = 1; S.W = 0; S.H = 0; S.bgURL = '';
+  S.polys = []; S.groups = []; S.plots = []; S.blocks = []; S.blockSrc = '';
+  S.undo = []; S.redo = []; S.vb = null;
+  if (!keepPalette) S.palette = JSON.parse(JSON.stringify(DEFAULT_PALETTE));
+  else S.palette.forEach(pc => pc.target = '');
+  S.active = 0;
+  $('#bg').removeAttribute('href');
+  $('#plots').innerHTML = ''; $('#blocks').innerHTML = ''; $('#labels').innerHTML = ''; $('#hoverBlk').style.display = 'none';
+  svg.removeAttribute('viewBox');
+  $('#pageSel').innerHTML = ''; $('#pageRow').hidden = true;
+  $('#title').value = 'Qaybinta Plots-ka'; $('#subtitle').value = '';
+  $('#empty').style.display = 'flex';
+  try { localStorage.removeItem('midabeeye-plots'); } catch(e){}
+  renderGroups(); renderPalette(); updateStats(); updateUndoUI(); enableUI(); updateProjName();
+  gotoTab('t1');
+}
+function updateProjName(){
+  $('#projName').innerHTML = 'Mashruuc: <b>' + (S.fileName ? S.fileName.replace(/</g,'&lt;') : (S.plots.length ? 'aan magac lahayn' : '—')) + '</b>' + (S.plots.length ? ` · ${S.plots.length} plot` : '');
+}
+async function newProject(){
+  if (hasWork()) {
+    const c = await ask('Mashruuc cusub', 'Mashruuca hadda furan midabayn ayuu leeyahay. Ma kaydisaa intaadan bilaabin mashruuc cusub?',
+      [['save','Kaydi (.json), kadib fur cusub','primary'], ['discard','Ha kaydin – fur cusub'], ['cancel','Jooji','ghost']], true);
+    if (c === 'cancel') return;
+    if (c === 'save') $('#btnJson').click();
+    resetProject($('#mKeep').checked);
+  } else if (S.plots.length) {
+    const c = await ask('Mashruuc cusub', 'Khariirada hadda furan waa la xirayaa.', [['ok','Fur mashruuc cusub','primary'], ['cancel','Jooji','ghost']], true);
+    if (c === 'cancel') return;
+    resetProject($('#mKeep').checked);
+  } else resetProject(true);
+  fileIn.click();
+}
+$('#btnNew').onclick = newProject;
+$('#btnOpenMap').onclick = () => fileIn.click();
+
+async function openFile(f){
+  if (/\.json$/i.test(f.name) || f.type === 'application/json') {
+    let d; try { d = JSON.parse(await f.text()); } catch(err){ alert('Faylka JSON lama akhriyi karo: ' + err.message); return; }
+    if (hasWork()) {
+      const c = await ask('Fur mashruuc', `"${f.name}" ayaa beddelaya mashruuca hadda furan.`, [['save','Kaydi kan hadda, kadib fur','primary'], ['open','Fur (ha kaydin)'], ['cancel','Jooji','ghost']]);
+      if (c === 'cancel') return; if (c === 'save') $('#btnJson').click();
+    }
+    S.pdf = null; S.bgURL = ''; S.polys = []; S.groups = []; renderGroups();
+    loadProject(d); return;
+  }
+  if (!window.pdfjsLib) { alert('pdf.js lama soo dejin karo – hubi internet-ka.'); return; }
+  let keepPlots = false;
+  if (S.plots.length) {
+    const c = await ask('Khariirad cusub', `Waxaad furaysaa "${f.name}". Maxaad rabtaa?`,
+      [['new','Mashruuc cusub ka bilow khariiradan','primary'], ['bg','Kaliya sawirka asalka beddel (qaybinta ha taaban)'], ['cancel','Jooji','ghost']], true);
+    if (c === 'cancel') return;
+    if (c === 'new') {
+      if (hasWork()) {
+        const c2 = await ask('Kaydi?', 'Mashruuca hadda furan ma kaydisaa?', [['save','Haa, kaydi (.json)','primary'], ['no','Maya'], ['cancel','Jooji','ghost']]);
+        if (c2 === 'cancel') return; if (c2 === 'save') $('#btnJson').click();
+      }
+      resetProject($('#mKeep').checked);
+    } else keepPlots = true;
+  }
+  busy(true);
+  try {
+    const buf = await f.arrayBuffer();
+    S.pdf = await pdfjsLib.getDocument({data:buf}).promise;
+    S.fileName = f.name;
+    const sel = $('#pageSel'); sel.innerHTML = '';
+    for (let i=1;i<=S.pdf.numPages;i++) sel.add(new Option(i, i));
+    $('#pageRow').hidden = S.pdf.numPages < 2;
+    await loadPage(1, keepPlots);
+    if (!keepPlots) $('#title').value = f.name.replace(/\.pdf$/i, '');
+    updateProjName(); save();
+  } catch(err){ console.error(err); alert('PDF-ka lama furi karo: ' + err.message); }
+  busy(false);
+}
+$('#pageSel').onchange = async e => {
+  if (hasWork()) { const c = await ask('Bog kale', 'Bog kale furitaankiisu wuxuu tirtirayaa midabaynta hadda.', [['go','Sii wad','primary'], ['cancel','Jooji','ghost']]); if (c === 'cancel') { e.target.value = S.pageNum; return; } }
+  busy(true); await loadPage(+e.target.value, false); busy(false); save();
+};
+
+async function loadPage(n, keepPlots){
+  S.pageNum = n;
+  const page = await S.pdf.getPage(n);
+  const vp = page.getViewport({scale:1});
+  S.W = vp.width; S.H = vp.height;
+  // background raster
+  const rs = Math.min(4, 7000 / Math.max(vp.width, vp.height));
+  const v2 = page.getViewport({scale:rs});
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(v2.width); cv.height = Math.ceil(v2.height);
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:ctx, viewport:v2}).promise;
+  S.bgURL = cv.toDataURL('image/jpeg', 0.9);
+  const bg = $('#bg'); bg.setAttribute('href', S.bgURL); bg.setAttribute('width', S.W); bg.setAttribute('height', S.H);
+  if (!keepPlots) {
+    S.polys = await extractPolys(page, vp);
+    buildGroups();
+    detectPlots();
+  }
+  $('#empty').style.display = 'none';
+  fit(); renderAll(); enableUI();
+}
+
+/* ---------------- vector extraction ---------------- */
+function hex(a){
+  if (typeof a[0] === 'string') return a[0].toLowerCase();
+  return '#' + [a[0],a[1],a[2]].map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
+}
+async function extractPolys(page, vp){
+  const ol = await page.getOperatorList();
+  const O = pdfjsLib.OPS, U = pdfjsLib.Util;
+  let ctm = [1,0,0,1,0,0], fill = '#000000', stroke = '#000000', lw = 1;
+  const stack = []; let pending = [];
+  const out = [];
+  const tp = (x,y) => U.applyTransform(U.applyTransform([x,y], ctm), vp.transform);
+  function build(args){
+    const ops = args[0], c = args[1]; let j = 0, cur = null; const subs = [];
+    for (const op of ops) {
+      switch(op){
+        case O.moveTo: cur = [tp(c[j],c[j+1])]; subs.push(cur); j+=2; break;
+        case O.lineTo: if(!cur){cur=[];subs.push(cur);} cur.push(tp(c[j],c[j+1])); j+=2; break;
+        case O.curveTo: if(!cur){cur=[];subs.push(cur);} cur.push(tp(c[j+4],c[j+5])); j+=6; break;
+        case O.curveTo2: case O.curveTo3: if(!cur){cur=[];subs.push(cur);} cur.push(tp(c[j+2],c[j+3])); j+=4; break;
+        case O.closePath: cur = null; break;
+        case O.rectangle: {
+          const x=c[j],y=c[j+1],w=c[j+2],h=c[j+3]; j+=4;
+          subs.push([tp(x,y),tp(x+w,y),tp(x+w,y+h),tp(x,y+h)]); cur=null; break;
+        }
+      }
+    }
+    return subs;
+  }
+  function emit(f, s){
+    for (const sp of pending) {
+      let pts = sp.slice();
+      if (pts.length > 2) { const a = pts[0], b = pts[pts.length-1]; if (Math.hypot(a[0]-b[0],a[1]-b[1]) < 0.01) pts.pop(); }
+      if (pts.length < 3) continue;
+      const g = geom(pts); if (g.area < 0.5) continue;
+      out.push({pts: pts.map(p => [+p[0].toFixed(3), +p[1].toFixed(3)]), fill: f ? fill : null, stroke: s ? stroke : null, ...g});
+    }
+    pending = [];
+  }
+  for (let k = 0; k < ol.fnArray.length; k++) {
+    const fn = ol.fnArray[k], a = ol.argsArray[k];
+    switch(fn){
+      case O.save: stack.push([ctm.slice(), fill, stroke, lw]); break;
+      case O.restore: if (stack.length) [ctm, fill, stroke, lw] = stack.pop(); break;
+      case O.transform: ctm = U.transform(ctm, a); break;
+      case O.paintFormXObjectBegin: stack.push([ctm.slice(), fill, stroke, lw]); if (a && a[0]) ctm = U.transform(ctm, a[0]); break;
+      case O.paintFormXObjectEnd: if (stack.length) [ctm, fill, stroke, lw] = stack.pop(); break;
+      case O.setFillRGBColor: fill = hex(a); break;
+      case O.setStrokeRGBColor: stroke = hex(a); break;
+      case O.setLineWidth: lw = a[0]; break;
+      case O.constructPath: pending = pending.concat(build(a)); break;
+      case O.fill: case O.eoFill: emit(true,false); break;
+      case O.stroke: case O.closeStroke: emit(false,true); break;
+      case O.fillStroke: case O.eoFillStroke: case O.closeFillStroke: case O.closeEOFillStroke: emit(true,true); break;
+      case O.endPath: pending = []; break;
+    }
+  }
+  // merge fill-only + stroke-only drawings of the same shape
+  const map = new Map(), merged = [];
+  for (const p of out) {
+    const key = p.n + '|' + p.cx.toFixed(1) + '|' + p.cy.toFixed(1) + '|' + p.area.toFixed(0);
+    const m = map.get(key);
+    if (m) { if (!m.fill && p.fill) m.fill = p.fill; if (!m.stroke && p.stroke) m.stroke = p.stroke; continue; }
+    map.set(key, p); merged.push(p);
+  }
+  return merged;
+}
+function geom(pts){
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1,y1] = pts[i], [x2,y2] = pts[(i+1)%pts.length];
+    const f = x1*y2 - x2*y1; a += f; cx += (x1+x2)*f; cy += (y1+y2)*f;
+  }
+  a /= 2;
+  if (Math.abs(a) < 1e-9) { cx = pts.reduce((s,p)=>s+p[0],0)/pts.length; cy = pts.reduce((s,p)=>s+p[1],0)/pts.length; }
+  else { cx /= (6*a); cy /= (6*a); }
+  return {area: Math.abs(a), cx, cy, n: pts.length};
+}
+const median = arr => { const s = [...arr].sort((a,b)=>a-b); return s.length ? s[Math.floor(s.length/2)] : 0; };
+
+/* ---------------- grouping & detection ---------------- */
+function buildGroups(){
+  const m = new Map();
+  S.polys.forEach((p, i) => {
+    const key = (p.fill||'—') + '|' + (p.stroke||'—') + '|' + (p.n === 4 ? '4' : 'n');
+    if (!m.has(key)) m.set(key, {key, fill:p.fill, stroke:p.stroke, quad:p.n===4, idx:[]});
+    m.get(key).idx.push(i);
+  });
+  S.groups = [...m.values()].map(g => ({...g, count:g.idx.length, area: median(g.idx.map(i => S.polys[i].area)), role:''}))
+    .sort((a,b) => b.count - a.count);
+  // auto-select plots
+  const quads = S.groups.filter(g => g.quad && g.count >= 5);
+  const base = quads.slice().sort((a,b) => b.count - a.count)[0];
+  if (base) {
+    base.role = 'plot';
+    S.groups.forEach(g => { if (g !== base && g.quad && g.area > base.area*0.4 && g.area < base.area*0.62) g.role = 'plot'; });
+    // auto-select blocks: outline-only shapes much larger than a plot
+    S.groups.forEach(g => { if (!g.role && !g.fill && g.stroke && g.quad && g.count >= 2 && g.area > base.area*3.5 && g.area < base.area*120) g.role = 'block'; });
+  }
+  renderGroups();
+}
+function renderGroups(){
+  const box = $('#groups'); box.innerHTML = '';
+  if (!S.groups.length) { box.innerHTML = '<div class="grp" style="cursor:default;color:var(--muted)"><span></span><span></span><span>Qaab la aqoonsan karo lama helin</span><span></span></div>'; return; }
+  S.groups.slice(0, 40).forEach(g => {
+    const d = document.createElement('div'); d.className = 'grp';
+    d.innerHTML = `<select><option value="">—</option><option value="plot" ${g.role==='plot'?'selected':''}>Plot</option><option value="block" ${g.role==='block'?'selected':''}>Block</option></select>
+      <span class="sw" style="background:${g.fill||'transparent'};border-color:${g.stroke||'#ccc'};${g.fill?'':'background-image:repeating-linear-gradient(45deg,#eee 0 3px,#fff 3px 6px)'}"></span>
+      <span><b>${g.count}</b> × ${g.quad ? 'afar-gees' : 'qaab kale'}<div class="meta">bed ≈ ${g.area.toFixed(0)} · ${g.fill||'midab la\'aan'}${g.stroke?' / '+g.stroke:''}</div></span>
+      `;
+    const sel = d.querySelector('select');
+    sel.onchange = () => { g.role = sel.value; };
+    d.onclick = e => { if (e.target === sel) return; const order = ['', 'plot', 'block']; g.role = order[(order.indexOf(g.role)+1) % 3]; sel.value = g.role; };
+    box.appendChild(d);
+  });
+}
+function pip(pt, poly){
+  let inside = false;
+  for (let i = 0, j = poly.length-1; i < poly.length; j = i++) {
+    const [xi,yi] = poly[i], [xj,yj] = poly[j];
+    if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function detectPlots(){
+  const quadOnly = $('#optQuadOnly').checked;
+  let cand = [];
+  S.groups.filter(g => g.role === 'plot').forEach(g => g.idx.forEach(i => { const p = S.polys[i]; if (!quadOnly || p.n === 4) cand.push(p); }));
+  // dedupe identical shapes
+  const seen = new Set();
+  cand = cand.filter(p => { const k = p.cx.toFixed(1)+'|'+p.cy.toFixed(1); if (seen.has(k)) return false; seen.add(k); return true; });
+  const full = median(cand.map(p => p.area).filter(a => a > 0)) || 1;
+  const fullA = Math.max(...[full, median(cand.filter(p => p.area > full*0.8).map(p=>p.area))].filter(Boolean));
+  cand.forEach(p => p._half = p.area < fullA * 0.7);
+  if ($('#optDedupe').checked) {
+    const fulls = cand.filter(p => !p._half);
+    cand = cand.filter(p => !p._half || !fulls.some(f => Math.abs(f.cx-p.cx) < Math.sqrt(fullA) && pip([p.cx,p.cy], f.pts)));
+  }
+  // fill half plots with their missing half (adjacent shape of same size)
+  let filled = 0;
+  if ($('#optFillHalf').checked) {
+    const candSet = new Set(cand);
+    cand = cand.map(p => ({...p}));
+    cand.forEach(p => {
+      if (!p._half || p.n !== 4) return;
+      const mate = S.polys.find(q => !candSet.has(q) && q.n === 4 && Math.abs(q.area - p.area) < p.area*0.25 &&
+        Math.hypot(q.cx-p.cx, q.cy-p.cy) < Math.sqrt(fullA) && sharedPts(p.pts, q.pts) >= 2 && sharedPts(p.pts, q.pts) < 4);
+      if (!mate) return;
+      const u = unionQuad(p.pts, mate.pts); if (!u) return;
+      p.pts = u; Object.assign(p, geom(u)); p._half = false; p._filled = true; filled++;
+    });
+  }
+  S.filled = filled;
+  // reading order: rows by y, then x
+  const rowH = Math.sqrt(fullA) * 0.9;
+  cand.sort((a,b) => (Math.round(a.cy/rowH) - Math.round(b.cy/rowH)) || (a.cx - b.cx));
+  S.plots = cand.map((p, i) => ({id: i+1, pts: p.pts, cx: p.cx, cy: p.cy, area: p.area, half: p._half, filled: !!p._filled, owners: [], axis: null, ex: false, block: null}));
+  computeBlocks(S.groups.filter(g => g.role === 'block').flatMap(g => g.idx.map(i => S.polys[i].pts)), fullA);
+  S.undo = []; S.redo = []; updateUndoUI();
+  updateStats();
+}
+$('#btnApply').onclick = () => {
+  if (S.plots.some(p => p.owners.length) && !confirm('Midabaynta hadda way baaba\'aysaa. Ma sii wadaa?')) return;
+  detectPlots(); renderAll(); save();
+};
+function sharedPts(A, B){ let n = 0; A.forEach(a => { if (B.some(b => Math.hypot(a[0]-b[0], a[1]-b[1]) < 0.3)) n++; }); return n; }
+function unionQuad(A, B){
+  const near = (p, Q) => Q.some(q => Math.hypot(p[0]-q[0], p[1]-q[1]) < 0.3);
+  const pts = A.filter(a => !near(a, B)).concat(B.filter(b => !near(b, A)));
+  if (pts.length !== 4) return null;
+  const c = [pts.reduce((s,p)=>s+p[0],0)/4, pts.reduce((s,p)=>s+p[1],0)/4];
+  return pts.sort((p, q) => Math.atan2(p[1]-c[1], p[0]-c[0]) - Math.atan2(q[1]-c[1], q[0]-c[0]));
+}
+function updateStats(){
+  $('#sPolys').textContent = S.polys.length;
+  $('#sPlots').textContent = S.plots.filter(p => !p.ex).length;
+  $('#sHalf').textContent = S.plots.filter(p => p.half && !p.ex).length;
+  $('#sBlocks').textContent = S.blocks.length; $('#sBlkSrc').textContent = S.blocks.length ? S.blockSrc : '–';
+  $('#sFilled').textContent = S.plots.filter(p => p.filled).length ? `${S.plots.filter(p => p.filled).length} nus-plot ayaa la buuxiyay.` : '';
+}
+
+
+/* ---------------- blocks ---------------- */
+function hull(points){
+  const P = points.map(p => [p[0], p[1]]).sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+  if (P.length < 3) return P;
+  const cr = (o,a,b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+  const lo = [], up = [];
+  for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of P.slice().reverse()) { while (up.length >= 2 && cr(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0,-1).concat(up.slice(0,-1));
+}
+function computeBlocks(blockPolys, fullA){
+  fullA = fullA || median(S.plots.map(p => p.area)) || 1;
+  const raw = [];             // {poly, members:[]}
+  // 1) block shapes from the PDF
+  const bp = blockPolys.map(pts => ({pts, ...geom(pts)})).sort((a,b) => a.area - b.area);
+  const owner = new Array(S.plots.length).fill(-1);
+  bp.forEach(b => {
+    const mem = [];
+    S.plots.forEach((p, i) => { if (owner[i] < 0 && pip([p.cx, p.cy], b.pts)) mem.push(i); });
+    if (mem.length) { mem.forEach(i => owner[i] = raw.length); raw.push({poly: b.pts, members: mem, src:'pdf'}); }
+  });
+  // 2) remaining plots: group plots that share an edge (2+ common corners)
+  const rest = S.plots.map((_, i) => i).filter(i => owner[i] < 0);
+  if (rest.length) {
+    const tol = Math.max(0.05, Math.sqrt(fullA) * 0.02);
+    const key = q => Math.round(q[0]/tol) + ',' + Math.round(q[1]/tol);
+    const vmap = new Map();
+    rest.forEach(i => S.plots[i].pts.forEach(q => { const k = key(q); if (!vmap.has(k)) vmap.set(k, new Set()); vmap.get(k).add(i); }));
+    const par = new Map(rest.map(i => [i, i]));
+    const find = x => { while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; };
+    const pairs = new Map();
+    vmap.forEach(set => { const a = [...set]; for (let x = 0; x < a.length; x++) for (let y = x+1; y < a.length; y++) { const k = Math.min(a[x],a[y]) + '|' + Math.max(a[x],a[y]); pairs.set(k, (pairs.get(k)||0) + 1); } });
+    pairs.forEach((n, k) => { if (n >= 2) { const [a, b] = k.split('|').map(Number); par.set(find(a), find(b)); } });
+    const comp = new Map();
+    rest.forEach(i => { const r = find(i); if (!comp.has(r)) comp.set(r, []); comp.get(r).push(i); });
+    comp.forEach(mem => raw.push({poly: hull(mem.flatMap(i => S.plots[i].pts)), members: mem, src:'auto'}));
+  }
+  // 3) small leftover groups (edge plots) join the block they touch
+  {
+    const tol = Math.max(0.05, Math.sqrt(fullA) * 0.03);
+    const key = q => Math.round(q[0]/tol) + ',' + Math.round(q[1]/tol);
+    const near = q => { const x = Math.round(q[0]/tol), y = Math.round(q[1]/tol), out = []; for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) out.push((x+dx)+','+(y+dy)); return out; };
+    for (let pass = 0; pass < 3; pass++) {
+      const bOf = new Map();
+      raw.forEach((b, k) => { if (!b.dead) b.members.forEach(i => S.plots[i].pts.forEach(q => { const kk = key(q); if (!bOf.has(kk)) bOf.set(kk, new Set()); bOf.get(kk).add(k); })); });
+      let changed = false;
+      raw.forEach((b, k) => {
+        if (b.dead || b.src !== 'auto' || b.members.length > 3) return;
+        const touch = new Map();
+        b.members.forEach(i => S.plots[i].pts.forEach(q => near(q).forEach(kk => (bOf.get(kk) || []).forEach(o => { if (o !== k && !raw[o].dead) touch.set(o, (touch.get(o)||0) + 1); }))));
+        if (!touch.size) return;
+        const tgt = [...touch.entries()].sort((a,b) => b[1]-a[1] || raw[b[0]].members.length - raw[a[0]].members.length)[0][0];
+        const T = raw[tgt];
+        T.members = T.members.concat(b.members);
+        T.poly = hull((T.poly || []).concat(b.members.flatMap(i => S.plots[i].pts)));
+        b.dead = true; changed = true;
+      });
+      if (!changed) break;
+    }
+    for (let k = raw.length - 1; k >= 0; k--) if (raw[k].dead) raw.splice(k, 1);
+  }
+  // reading order & ids
+  const rowH = Math.sqrt(fullA) * 3;
+  raw.forEach(b => { const xs = b.members.map(i => S.plots[i].cx), ys = b.members.map(i => S.plots[i].cy); b.cx = xs.reduce((s,v)=>s+v,0)/xs.length; b.cy = ys.reduce((s,v)=>s+v,0)/ys.length; });
+  raw.sort((a,b) => (Math.round(a.cy/rowH) - Math.round(b.cy/rowH)) || (a.cx - b.cx));
+  S.blocks = raw.map((b, k) => ({id: k+1, poly: b.poly, members: b.members, cx: b.cx, cy: b.cy, src: b.src}));
+  S.blocks.forEach((b, k) => b.members.forEach(i => S.plots[i].block = k));
+  const nPdf = S.blocks.filter(b => b.src === 'pdf').length;
+  S.blockSrc = nPdf ? `${nPdf} PDF · ${S.blocks.length - nPdf} auto` : 'auto';
+}
+function blockStats(ci){
+  // blocks owned fully by ci
+  return S.blocks.filter(b => { const m = b.members.filter(i => !S.plots[i].ex); return m.length && m.every(i => S.plots[i].owners.length === 1 && S.plots[i].owners[0] === ci); }).length;
+}
+
+/* ---------------- geometry for shared plots ---------------- */
+function defaultAxis(p){
+  if (p.pts.length !== 4) return 0;
+  const P = p.pts, l1 = Math.hypot(P[1][0]-P[0][0], P[1][1]-P[0][1]), l2 = Math.hypot(P[3][0]-P[0][0], P[3][1]-P[0][1]);
+  return l1 >= l2 ? 0 : 1;   // cut across the longer side
+}
+function halves(p){
+  const P = p.pts, mid = (a,b) => [(a[0]+b[0])/2, (a[1]+b[1])/2];
+  if (P.length !== 4) return null;
+  const ax = p.axis ?? defaultAxis(p);
+  if (ax === 0) { const a = mid(P[0],P[1]), b = mid(P[3],P[2]); return [[P[0],a,b,P[3]], [a,P[1],P[2],b]]; }
+  const a = mid(P[0],P[3]), b = mid(P[1],P[2]); return [[P[0],P[1],b,a], [a,b,P[2],P[3]]];
+}
+const ptsStr = pts => pts.map(p => p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+
+/* ---------------- rendering ---------------- */
+const gPlots = $('#plots'), gLabels = $('#labels');
+function colorOf(ci){ return S.palette[ci] ? S.palette[ci].color : '#ffffff'; }
+function textColor(hex){
+  const h = hex.replace('#',''); const r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16);
+  return (0.299*r + 0.587*g + 0.114*b) < 140 ? '#ffffff' : '#111111';
+}
+function renderPlot(i){
+  const p = S.plots[i];
+  let g = gPlots.querySelector(`[data-i="${i}"]`);
+  if (!g) { g = document.createElementNS(SVGNS, 'g'); g.dataset.i = i; gPlots.appendChild(g); }
+  g.innerHTML = '';
+  const focus = $('#optFocus').checked;
+  const vis = ci => !focus || ci === S.active;
+  const shape = (pts, fill, cls='plot') => { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(pts)); e.setAttribute('class', cls); if (fill) e.setAttribute('fill', fill); g.appendChild(e); return e; };
+  if (p.ex) { shape(p.pts, null, 'plot ex'); }
+  else if (p.owners.length === 2) {
+    const hv = halves(p);
+    if (hv) {
+      p.owners.forEach((ci, k) => shape(hv[k], vis(ci) ? colorOf(ci) : '#f6f7f9'));
+      const outline = shape(p.pts, 'none'); outline.setAttribute('fill-opacity','0');
+      hv.forEach(h => { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(h)); e.setAttribute('class','split'); g.appendChild(e); });
+    } else {
+      shape(p.pts, vis(p.owners[0]) ? colorOf(p.owners[0]) : '#f6f7f9');
+      const e = shape(p.pts, vis(p.owners[1]) ? colorOf(p.owners[1]) : '#f6f7f9'); e.setAttribute('fill-opacity','.5');
+    }
+  } else if (p.owners.length === 1) {
+    shape(p.pts, vis(p.owners[0]) ? colorOf(p.owners[0]) : '#f6f7f9');
+  } else {
+    shape(p.pts, $('#optBg').checked ? 'rgba(255,255,255,0.55)' : '#ffffff');
+  }
+  if (p.half && !p.ex) { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(shrink(p.pts, 0.72))); e.setAttribute('class','halfmark'); g.appendChild(e); }
+}
+function shrink(pts, f){ const c = [pts.reduce((s,p)=>s+p[0],0)/pts.length, pts.reduce((s,p)=>s+p[1],0)/pts.length]; return pts.map(p => [c[0]+(p[0]-c[0])*f, c[1]+(p[1]-c[1])*f]); }
+function renderLabels(){
+  gLabels.innerHTML = '';
+  renderBlockLabels();
+  if (!$('#optLabels').checked) return;
+  const frag = document.createDocumentFragment();
+  S.plots.forEach(p => {
+    if (p.ex) return;
+    const t = document.createElementNS(SVGNS,'text');
+    t.setAttribute('x', p.cx); t.setAttribute('y', p.cy); t.setAttribute('class','lbl');
+    t.setAttribute('font-size', Math.max(1.5, Math.sqrt(p.area)*0.32).toFixed(2));
+    const c = p.owners.length ? colorOf(p.owners[0]) : '#ffffff';
+    t.setAttribute('fill', textColor(c)); t.textContent = p.id; frag.appendChild(t);
+  });
+  gLabels.appendChild(frag);
+}
+function renderBlockLabels(){
+  if (!$('#optBlockLabels').checked) return;
+  const fa = median(S.plots.map(p => p.area)) || 1;
+  S.blocks.forEach(b => {
+    const t = document.createElementNS(SVGNS,'text'); t.setAttribute('x', b.cx); t.setAttribute('y', b.cy); t.setAttribute('class','blbl');
+    t.setAttribute('font-size', (Math.sqrt(fa)*0.55).toFixed(2)); t.textContent = 'B' + b.id; gLabels.appendChild(t);
+  });
+}
+function renderBlocks(){
+  const g = $('#blocks'); g.innerHTML = '';
+  if (!$('#optBlocks').checked) return;
+  const frag = document.createDocumentFragment();
+  S.blocks.forEach(b => { if (!b.poly || b.poly.length < 3) return; const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(b.poly)); e.setAttribute('class','blk'); frag.appendChild(e); });
+  g.appendChild(frag);
+}
+function renderAll(){
+  gPlots.innerHTML = '';
+  S.plots.forEach((_, i) => renderPlot(i));
+  renderBlocks(); renderLabels(); renderPalette(); updateStats();
+  $('#bg').style.display = $('#optBg').checked && S.bgURL ? '' : 'none';
+}
+['#optBg','#optLabels','#optFocus','#optBlocks','#optBlockLabels'].forEach(s => $(s).onchange = renderAll);
+$('#optHalfCount').onchange = () => { renderPalette(); save(); };
+
+/* ---------------- palette & counts ---------------- */
+function weight(p){ return (p.half && $('#optHalfCount').checked) ? 0.5 : 1; }
+function counts(){
+  const c = S.palette.map(() => ({n:0, full:0, shared:0}));
+  let un = 0;
+  S.plots.forEach(p => {
+    if (p.ex) return;
+    if (!p.owners.length) { un += weight(p); return; }
+    p.owners.forEach(ci => { if (!c[ci]) return; c[ci].n += weight(p) / p.owners.length; if (p.owners.length > 1) c[ci].shared++; else c[ci].full++; });
+  });
+  return {c, un};
+}
+const fmt = x => Number.isInteger(x) ? String(x) : (Math.round(x*100)/100).toString();
+function renderPalette(){
+  const {c, un} = counts();
+  const tb = $('#palBody'); tb.innerHTML = '';
+  let tot = 0;
+  S.palette.forEach((pc, i) => {
+    tot += c[i].n;
+    const tr = document.createElement('tr'); if (i === S.active) tr.className = 'active';
+    const tgt = pc.target === '' ? null : parseFloat(pc.target);
+    const d = tgt === null || isNaN(tgt) ? null : c[i].n - tgt;
+    tr.innerHTML = `<td><span class="key">${i < 9 ? i+1 : ''}</span></td>
+      <td><input type="color" value="${pc.color}"></td>
+      <td><input type="text" value="${pc.name.replace(/"/g,'&quot;')}"></td>
+      <td class="cnt">${fmt(c[i].n)}</td>
+      <td><input type="number" step="0.5" value="${pc.target}"></td>
+      <td class="diff ${d === null ? '' : d === 0 ? 'ok' : 'bad'}">${d === null ? '' : d === 0 ? '✓' : (d > 0 ? '+' : '−') + fmt(Math.abs(d))}</td>
+      <td><button class="x" title="Tirtir">×</button></td>`;
+    tr.onclick = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return; setActive(i); };
+    const [col, name, tgtIn] = tr.querySelectorAll('input');
+    col.oninput = () => { pc.color = col.value; S.plots.forEach((p, k) => { if (p.owners.includes(i)) renderPlot(k); }); updateChip(); };
+    col.onchange = () => { renderLabels(); save(); };
+    name.onfocus = () => setActive(i, true);
+    name.onchange = () => { pc.name = name.value; updateChip(); save(); };
+    tgtIn.onchange = () => { pc.target = tgtIn.value; renderPalette(); save(); };
+    tr.querySelector('.x').onclick = () => removeColor(i);
+    tb.appendChild(tr);
+  });
+  $('#unassigned').textContent = fmt(un);
+  $('#assignedTotal').textContent = fmt(tot);
+  updateChip();
+}
+function updateChip(){
+  const pc = S.palette[S.active];
+  $('#activeSw').style.background = pc ? pc.color : 'transparent';
+  const toolName = {paint:'Rinji', share:'Wadaag ½', erase:'Tirtir', half:'Nus ↔ Buuxa', exclude:'Ka saar', pan:'Gacan'}[S.tool];
+  $('#activeName').textContent = (pc ? pc.name : '—') + ' · ' + toolName + (S.level === 'block' && ['paint','erase','exclude'].includes(S.tool) ? ' · Block dhan' : '');
+}
+function setActive(i, quiet){
+  S.active = i;
+  if (!quiet) renderPalette(); else { $$('#palBody tr').forEach((tr, k) => tr.classList.toggle('active', k === i)); updateChip(); }
+  if ($('#optFocus').checked) renderAll();
+}
+function removeColor(i){
+  const used = S.plots.some(p => p.owners.includes(i));
+  if (used && !confirm(`"${S.palette[i].name}" plots ayuu leeyahay. Ma tirtirtaa? Plots-kiisu way bannaanaanayaan.`)) return;
+  S.palette.splice(i, 1);
+  S.plots.forEach(p => { p.owners = p.owners.filter(o => o !== i).map(o => o > i ? o-1 : o); });
+  if (S.active >= S.palette.length) S.active = Math.max(0, S.palette.length-1);
+  S.undo = []; S.redo = []; updateUndoUI();
+  renderAll(); save();
+}
+$('#btnAddColor').onclick = () => {
+  const hues = ['#e11d48','#7c3aed','#0891b2','#65a30d','#ea580c','#db2777','#4f46e5','#059669','#ca8a04'];
+  S.palette.push({name:'Dhaxle ' + (S.palette.length+1), color: hues[S.palette.length % hues.length], target:''});
+  S.active = S.palette.length - 1; renderPalette(); save();
+  const inputs = $$('#palBody input[type=text]'); inputs[inputs.length-1].select();
+};
+$('#btnClear').onclick = () => {
+  if (!confirm('Midabka dhammaan plots-ka ma ka qaadaa?')) return;
+  const act = S.plots.map((p, i) => ({i, before: snap(p)})).filter(a => a.before.owners.length);
+  S.plots.forEach(p => { p.owners = []; p.axis = null; });
+  act.forEach(a => a.after = snap(S.plots[a.i]));
+  pushUndo(act); renderAll(); save();
+};
+
+/* ---------------- tools ---------------- */
+$$('.tool').forEach(t => t.onclick = () => setTool(t.dataset.tool));
+$$('#levelSeg button').forEach(b => b.onclick = () => setLevel(b.dataset.level));
+function setLevel(l){ S.level = l; $$('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === l)); updateChip(); }
+function applyAt(i, dragging){
+  const p = S.plots[i]; if (!p) return;
+  if (S.level === 'block' && p.block !== null && p.block !== undefined && ['paint','erase','exclude'].includes(S.tool)) {
+    S.blocks[p.block].members.forEach(m => applyTool(m, false));
+  } else applyTool(i, dragging);
+}
+function setTool(t){
+  S.tool = t; $$('.tool').forEach(x => x.classList.toggle('on', x.dataset.tool === t));
+  $('#map').classList.toggle('pan', t === 'pan'); updateChip();
+}
+const snap = p => ({owners: p.owners.slice(), axis: p.axis, half: p.half, ex: p.ex});
+let action = null;
+function applyTool(i, dragging){
+  const p = S.plots[i]; if (!p) return;
+  if (action && action.done.has(i)) return;
+  const before = snap(p);
+  const a = S.active;
+  switch (S.tool) {
+    case 'paint': if (p.ex || !S.palette.length) return; p.owners = [a]; p.axis = null; break;
+    case 'erase': if (p.ex) return; p.owners = []; p.axis = null; break;
+    case 'share':
+      if (p.ex || !S.palette.length) return;
+      if (dragging && action && action.done.size) return;
+      if (!p.owners.length) p.owners = [a];
+      else if (p.owners.length === 1) { if (p.owners[0] !== a) { p.owners = [p.owners[0], a]; p.axis = defaultAxis(p); } }
+      else if (p.owners.includes(a)) {      // rotate split: axis0 -> axis1 -> swap sides
+        const ax = p.axis ?? defaultAxis(p);
+        if (ax === defaultAxis(p)) p.axis = 1 - ax; else { p.axis = 1 - ax; p.owners = [p.owners[1], p.owners[0]]; }
+      } else p.owners = [p.owners[0], a];
+      break;
+    case 'half': if (dragging && action && action.done.size) return; p.half = !p.half; break;
+    case 'exclude': p.ex = !p.ex; if (p.ex) p.owners = []; break;
+    default: return;
+  }
+  if (action) { action.done.add(i); action.list.push({i, before, after: snap(p)}); }
+  renderPlot(i);
+}
+function pushUndo(list){ if (list.length) { S.undo.push(list); if (S.undo.length > 300) S.undo.shift(); S.redo = []; } updateUndoUI(); }
+function updateUndoUI(){
+  const u = !S.undo.length, r = !S.redo.length;
+  ['#tbUndo','#btnUndo'].forEach(s => { const e = $(s); if (e) e.disabled = u; });
+  ['#tbRedo','#btnRedo'].forEach(s => { const e = $(s); if (e) e.disabled = r; });
+  $('#tbUndo').title = `Ka noqo (Ctrl+Z) · ${S.undo.length}`; $('#tbRedo').title = `Soo celi (Ctrl+Y) · ${S.redo.length}`;
+}
+function restore(list, key){
+  list.forEach(a => Object.assign(S.plots[a.i], JSON.parse(JSON.stringify(a[key]))));
+  renderAll(); save();
+}
+function doUndo(){ const l = S.undo.pop(); if (l) { restore(l, 'before'); S.redo.push(l); } updateUndoUI(); }
+function doRedo(){ const l = S.redo.pop(); if (l) { restore(l, 'after'); S.undo.push(l); } updateUndoUI(); }
+$('#btnUndo').onclick = doUndo; $('#btnRedo').onclick = doRedo; $('#tbUndo').onclick = doUndo; $('#tbRedo').onclick = doRedo;
+
+/* ---------------- map interaction ---------------- */
+const svg = $('#map');
+function setVB(vb){ S.vb = vb; svg.setAttribute('viewBox', vb.join(' ')); }
+function fit(){
+  if (!S.W) return;
+  const r = svg.getBoundingClientRect(), pad = 0.04;
+  let w = S.W*(1+pad*2), h = S.H*(1+pad*2);
+  if (w/h > r.width/r.height) h = w * r.height / r.width; else w = h * r.width / r.height;
+  setVB([S.W/2 - w/2, S.H/2 - h/2, w, h]);
+}
+window.addEventListener('resize', fit);
+function toWorld(e){ const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function zoomAt(f, cx, cy){
+  const [x,y,w,h] = S.vb; const nw = w*f, nh = h*f;
+  setVB([cx - (cx-x)*f, cy - (cy-y)*f, nw, nh]);
+}
+svg.addEventListener('wheel', e => { if (!S.vb) return; e.preventDefault(); const p = toWorld(e); zoomAt(e.deltaY > 0 ? 1.15 : 1/1.15, p.x, p.y); }, {passive:false});
+$('#zIn').onclick = () => S.vb && zoomAt(1/1.3, S.vb[0]+S.vb[2]/2, S.vb[1]+S.vb[3]/2);
+$('#zOut').onclick = () => S.vb && zoomAt(1.3, S.vb[0]+S.vb[2]/2, S.vb[1]+S.vb[3]/2);
+$('#zFit').onclick = fit;
+
+let space = false, drag = null;
+window.addEventListener('keydown', e => {
+  if ($('#modal').style.display === 'flex') { if (e.key === 'Escape') { const last = $('#mActs').lastChild; last && last.click(); } return; }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { space = true; svg.classList.add('pan'); e.preventDefault(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); }
+  if (/^[1-9]$/.test(e.key) && !e.ctrlKey && S.palette[+e.key-1]) setActive(+e.key-1);
+  if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey) setLevel(S.level === 'plot' ? 'block' : 'plot');
+  const tk = {b:'paint', w:'share', e:'erase', h:'half', x:'exclude'}[e.key.toLowerCase()];
+  if (tk && !e.ctrlKey && !e.metaKey) setTool(tk);
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') { space = false; svg.classList.toggle('pan', S.tool === 'pan'); } });
+
+const plotAt = (x, y) => { const el = document.elementFromPoint(x, y); const g = el && el.closest && el.closest('[data-i]'); return g ? +g.dataset.i : -1; };
+svg.addEventListener('contextmenu', e => e.preventDefault());
+svg.addEventListener('pointerdown', e => {
+  if (!S.plots.length && !S.W) return;
+  svg.setPointerCapture(e.pointerId);
+  const w = toWorld(e);
+  if (space || S.tool === 'pan' || e.button === 1 || e.button === 2) {
+    drag = {mode:'pan', sx:e.clientX, sy:e.clientY, vb:S.vb.slice()}; svg.classList.add('panning'); return;
+  }
+  if (e.shiftKey) { drag = {mode:'box', x0:w.x, y0:w.y}; const b = $('#box'); b.style.display=''; setBox(w.x,w.y,w.x,w.y); return; }
+  action = {done:new Set(), list:[]};
+  drag = {mode:'paint'};
+  const i = plotAt(e.clientX, e.clientY); if (i >= 0) applyAt(i, false);
+});
+svg.addEventListener('pointermove', e => {
+  const tip = $('#tip');
+  if (!drag) {
+    const i = plotAt(e.clientX, e.clientY);
+    if (i >= 0) {
+      const p = S.plots[i], r = $('main').getBoundingClientRect();
+      const own = p.ex ? 'ka saaran' : p.owners.length ? p.owners.map(o => S.palette[o] ? S.palette[o].name : '?').join(' + ') : 'aan la qorin';
+      const b = p.block !== null && p.block !== undefined ? S.blocks[p.block] : null;
+      tip.textContent = `Plot ${p.id}${p.half ? ' (nus)' : p.filled ? ' (la buuxiyay)' : ''}${b ? ' · Block B' + b.id + ' (' + b.members.length + ')' : ''} · ${own}`;
+      const hb = $('#hoverBlk');
+      if (S.level === 'block' && b && b.poly) { hb.setAttribute('points', ptsStr(b.poly)); hb.style.display = ''; } else hb.style.display = 'none';
+      tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; tip.style.display = 'block';
+    } else { tip.style.display = 'none'; $('#hoverBlk').style.display = 'none'; }
+    return;
+  }
+  tip.style.display = 'none';
+  if (drag.mode === 'pan') {
+    const r = svg.getBoundingClientRect(), k = drag.vb[2] / r.width;
+    setVB([drag.vb[0] - (e.clientX-drag.sx)*k, drag.vb[1] - (e.clientY-drag.sy)*k, drag.vb[2], drag.vb[3]]);
+  } else if (drag.mode === 'box') { const w = toWorld(e); setBox(drag.x0, drag.y0, w.x, w.y); }
+  else if (drag.mode === 'paint') {
+    if (S.tool === 'paint' || S.tool === 'erase') { const i = plotAt(e.clientX, e.clientY); if (i >= 0) applyAt(i, true); }
+  }
+});
+function endDrag(e){
+  if (!drag) return;
+  if (drag.mode === 'box') {
+    const w = toWorld(e), x1 = Math.min(drag.x0,w.x), x2 = Math.max(drag.x0,w.x), y1 = Math.min(drag.y0,w.y), y2 = Math.max(drag.y0,w.y);
+    $('#box').style.display = 'none';
+    if (['paint','erase','exclude','half'].includes(S.tool)) {
+      action = {done:new Set(), list:[]};
+      S.plots.forEach((p, i) => { if (p.cx >= x1 && p.cx <= x2 && p.cy >= y1 && p.cy <= y2) applyAt(i, false); });
+    }
+  }
+  if (action) { pushUndo(action.list); action = null; renderLabels(); renderPalette(); save(); }
+  svg.classList.remove('panning'); drag = null;
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+svg.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; $('#hoverBlk').style.display = 'none'; });
+function setBox(x0,y0,x1,y1){ const b = $('#box'); b.setAttribute('x', Math.min(x0,x1)); b.setAttribute('y', Math.min(y0,y1)); b.setAttribute('width', Math.abs(x1-x0)); b.setAttribute('height', Math.abs(y1-y0)); }
+
+/* ---------------- persistence ---------------- */
+function projectData(){
+  return {app:'midabeeye-plots', version:1, fileName:S.fileName, page:S.pageNum, W:S.W, H:S.H,
+    halfCount: $('#optHalfCount').checked, title: $('#title').value, subtitle: $('#subtitle').value,
+    palette:S.palette, plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, axis:p.axis, ex:p.ex, block:p.block})),
+    blocks:S.blocks.map(b => ({id:b.id, poly:b.poly, members:b.members, src:b.src}))};
+}
+let saveT = null;
+function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('midabeeye-plots', JSON.stringify(projectData())); } catch(e){} }, 400); }
+function loadProject(d, silent){
+  if (!d || !Array.isArray(d.plots)) { if (!silent) alert('Faylkani mashruuc maaha.'); return; }
+  S.W = d.W; S.H = d.H; S.fileName = d.fileName || ''; S.pageNum = d.page || 1;
+  S.palette = d.palette && d.palette.length ? d.palette : S.palette;
+  S.plots = d.plots.map(p => ({...p, ...geom(p.pts), owners: p.owners || [], axis: p.axis ?? null, ex: !!p.ex, half: !!p.half, block: p.block ?? null}));
+  if (Array.isArray(d.blocks) && d.blocks.length) {
+    S.blocks = d.blocks.map(b => { const xs = b.members.map(i => S.plots[i].cx), ys = b.members.map(i => S.plots[i].cy); return {...b, cx: xs.reduce((s,v)=>s+v,0)/xs.length, cy: ys.reduce((s,v)=>s+v,0)/ys.length}; });
+    const nPdf = S.blocks.filter(b => b.src === 'pdf').length; S.blockSrc = nPdf ? `${nPdf} PDF · ${S.blocks.length - nPdf} auto` : 'auto';
+  } else computeBlocks([], null);
+  $('#optHalfCount').checked = d.halfCount !== false;
+  if (d.title) $('#title').value = d.title; if (d.subtitle) $('#subtitle').value = d.subtitle;
+  S.undo = []; S.redo = []; updateUndoUI();
+  if (!S.bgURL) { $('#bg').removeAttribute('href'); }
+  $('#empty').style.display = 'none';
+  fit(); renderAll(); enableUI();
+  if (!silent) gotoTab('t2');
+}
+function enableUI(){
+  const on = S.plots.length > 0;
+  updateProjName();
+  ['#btnPdf','#btnPng','#btnSvg','#btnCsv','#btnJson'].forEach(s => $(s).disabled = !on);
+  $('#btnApply').disabled = !S.polys.length;
+}
+['#title','#subtitle'].forEach(s => $(s).onchange = save);
+
+/* ---------------- downloads ---------------- */
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+const baseName = () => ($('#title').value || 'Qaybinta').replace(/[^\w\-]+/g,'_');
+$('#btnJson').onclick = () => download(new Blob([JSON.stringify(projectData())], {type:'application/json'}), baseName() + '.json');
+$('#btnCsv').onclick = () => {
+  const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Qayb','Xaalad']];
+  S.plots.forEach(p => {
+    const n = p.owners.map(o => S.palette[o] ? S.palette[o].name : '');
+    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin']);
+  });
+  rows.push([]); rows.push(['Magac','Tiro','Blocks dhan','Sheets','Farqi']);
+  const {c} = counts();
+  S.palette.forEach((pc, i) => { const t = parseFloat(pc.target); rows.push([pc.name, fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)]); });
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  download(new Blob([csv], {type:'text/csv'}), baseName() + '.csv');
+};
+$('#btnSvg').onclick = () => {
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); clone.setAttribute('width', S.W); clone.setAttribute('height', S.H);
+  clone.querySelector('#box').remove();
+  const st = document.createElementNS(SVGNS, 'style');
+  st.textContent = '.plot{stroke:#5b6573;stroke-width:.35}.split{stroke:#111827;stroke-width:.6;stroke-dasharray:1.5 1;fill:none}.halfmark{fill:none;stroke:#111827;stroke-width:.4;stroke-dasharray:1 1}.lbl{font:700 4px sans-serif;text-anchor:middle;dominant-baseline:central}.blk{fill:none;stroke:#1f2937;stroke-width:.7;opacity:.6}.blbl{font:800 7px sans-serif;fill:#1f2937;text-anchor:middle;dominant-baseline:central}';
+  const hb = clone.querySelector('#hoverBlk'); if (hb) hb.remove();
+  clone.insertBefore(st, clone.firstChild);
+  const bg = clone.querySelector('#bg'); if (!$('#optBg').checked || !S.bgURL) bg.remove();
+  download(new Blob([new XMLSerializer().serializeToString(clone)], {type:'image/svg+xml'}), baseName() + '.svg');
+};
+function drawCanvas(scale, highlight){
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(S.W*scale); cv.height = Math.ceil(S.H*scale);
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.scale(scale, scale);
+  return {cv, ctx};
+}
+function pathOf(ctx, pts){ ctx.beginPath(); pts.forEach((p,k) => k ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); }
+$('#btnPng').onclick = async () => {
+  const scale = Math.min(4, 8000/Math.max(S.W,S.H));
+  const {cv, ctx} = drawCanvas(scale);
+  if ($('#optBg').checked && S.bgURL) { const img = new Image(); img.src = S.bgURL; await img.decode(); ctx.drawImage(img, 0, 0, S.W, S.H); }
+  S.plots.forEach(p => {
+    if (p.ex) return;
+    const hv = p.owners.length === 2 ? halves(p) : null;
+    if (hv) p.owners.forEach((o,k) => { pathOf(ctx, hv[k]); ctx.fillStyle = colorOf(o); ctx.fill(); });
+    else { pathOf(ctx, p.pts); ctx.fillStyle = p.owners.length ? colorOf(p.owners[0]) : 'rgba(255,255,255,.6)'; ctx.fill(); }
+    pathOf(ctx, p.pts); ctx.strokeStyle = '#5b6573'; ctx.lineWidth = 0.35; ctx.stroke();
+    if (hv) { ctx.setLineDash([1.2,0.8]); ctx.strokeStyle = '#111827'; ctx.lineWidth = 0.6; hv.forEach(h => { pathOf(ctx,h); ctx.stroke(); }); ctx.setLineDash([]); }
+    if ($('#optLabels').checked) { ctx.fillStyle = textColor(p.owners.length ? colorOf(p.owners[0]) : '#ffffff'); ctx.font = `bold ${Math.sqrt(p.area)*0.32}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(p.id, p.cx, p.cy); }
+  });
+  if ($('#optBlocks').checked) { ctx.strokeStyle = 'rgba(31,41,55,.6)'; ctx.lineWidth = 0.8; S.blocks.forEach(b => { if (b.poly && b.poly.length > 2) { pathOf(ctx, b.poly); ctx.stroke(); } }); }
+  cv.toBlob(b => download(b, baseName() + '.png'), 'image/png');
+};
+
+/* ---------------- PDF export ---------------- */
+$('#btnPdf').onclick = async () => {
+  if (!window.jspdf) { alert('jsPDF lama soo dejin karo – hubi internet-ka.'); return; }
+  busy(true); await new Promise(r => setTimeout(r, 30));
+  try { await buildPdf(); } catch(err){ console.error(err); alert('Export-ku wuu fashilmay: ' + err.message); }
+  busy(false);
+};
+async function buildPdf(){
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({orientation:'landscape', unit:'pt', format:'a4'});
+  const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
+  const title = $('#title').value || 'Qaybinta Plots-ka', sub = $('#subtitle').value;
+  const live = S.plots.filter(p => !p.ex);
+  // map extent from plots (+bg page)
+  let xs = [], ys = []; live.forEach(p => p.pts.forEach(q => { xs.push(q[0]); ys.push(q[1]); }));
+  let X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys);
+  const padX = (X1-X0)*0.04, padY = (Y1-Y0)*0.04; X0 -= padX; X1 += padX; Y0 -= padY; Y1 += padY;
+  if ($('#exBg').checked && S.bgURL) { X0 = Math.max(0, X0); Y0 = Math.max(0, Y0); X1 = Math.min(S.W, X1); Y1 = Math.min(S.H, Y1); }
+  const MX = 18, MY = 18, MW = PW*0.655, MH = PH - 36;
+  const sc = Math.min(MW/(X1-X0), MH/(Y1-Y0));
+  const ox = MX + (MW - (X1-X0)*sc)/2, oy = MY + (MH - (Y1-Y0)*sc)/2;
+  const T = q => [ox + (q[0]-X0)*sc, oy + (q[1]-Y0)*sc];
+  const SX = MX + MW + 16, SW = PW - SX - 18;
+  let bgData = null;
+  if ($('#exBg').checked && S.bgURL) {
+    const img = new Image(); img.src = S.bgURL; await img.decode();
+    const k = img.width / S.W;
+    const c = document.createElement('canvas'); c.width = Math.round((X1-X0)*k); c.height = Math.round((Y1-Y0)*k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height);
+    x.drawImage(img, -X0*k, -Y0*k); x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(0,0,c.width,c.height);
+    bgData = c.toDataURL('image/jpeg', 0.7);
+  }
+  const rgb = h => { h = h.replace('#',''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; };
+  function poly(pts, fill, stroke, lw, dash){
+    const P = pts.map(T); const segs = []; for (let k = 1; k < P.length; k++) segs.push([P[k][0]-P[k-1][0], P[k][1]-P[k-1][1]]);
+    let style = '';
+    if (fill) { doc.setFillColor(...rgb(fill)); style += 'F'; }
+    if (stroke) { doc.setDrawColor(...rgb(stroke)); doc.setLineWidth(lw || 0.35); style += 'D'; }
+    if (dash) doc.setLineDashPattern(dash, 0);
+    doc.lines(segs, P[0][0], P[0][1], [1,1], style === 'FD' ? 'FD' : style || 'S', true);
+    if (dash) doc.setLineDashPattern([], 0);
+  }
+  const order = live.slice().sort((a,b) => a.id - b.id);
+  function drawMap(highlight){
+    doc.setFillColor(255,255,255); doc.rect(MX, MY, MW, MH, 'F');
+    if (bgData) { const a = T([X0,Y0]), b = T([X1,Y1]); doc.addImage(bgData, 'JPEG', a[0], a[1], b[0]-a[0], b[1]-a[1], 'bgmap', 'FAST'); }
+    const numbered = [];
+    order.forEach(p => {
+      const on = o => highlight === null || o === highlight;
+      if (p.owners.length === 2 && halves(p)) {
+        const hv = halves(p);
+        p.owners.forEach((o,k) => poly(hv[k], on(o) ? colorOf(o) : '#f6f7f9', null));
+        const any = p.owners.some(on);
+        poly(p.pts, null, any ? '#55606e' : '#c9d0d8', 0.35);
+        if (any) hv.forEach(h => poly(h, null, '#111827', 0.6, [1.2,0.8]));
+        if (highlight !== null && p.owners.includes(highlight)) numbered.push({p, half: hv[p.owners.indexOf(highlight)]});
+      } else if (p.owners.length) {
+        const o = p.owners[0], v = on(o);
+        poly(p.pts, v ? colorOf(o) : '#f6f7f9', v ? '#55606e' : '#c9d0d8', 0.35);
+        if (p.owners.length === 2) { /* non-quad shared */ }
+        if (highlight !== null && p.owners.includes(highlight)) numbered.push({p});
+      } else {
+        poly(p.pts, bgData ? null : '#ffffff', highlight === null ? '#9aa3ae' : '#d3d9e0', 0.3);
+      }
+      if (p.half && (highlight === null || p.owners.includes(highlight))) poly(shrinkPts(p.pts), null, '#111827', 0.35, [1,1]);
+    });
+    if ($('#exBlocks').checked) S.blocks.forEach(b => { if (b.poly && b.poly.length > 2) poly(b.poly, null, '#374151', 0.7); });
+    if (highlight !== null) {
+      numbered.forEach((it, k) => {
+        const c = it.half ? centroid(it.half) : [it.p.cx, it.p.cy]; const P = T(c);
+        const fs = Math.max(3, Math.min(7, Math.sqrt(it.p.area)*sc*0.3));
+        doc.setFont('helvetica','bold'); doc.setFontSize(fs * (it.half ? 0.85 : 1));
+        doc.setTextColor(...rgb(textColor(colorOf(highlight))));
+        doc.text(String(k+1) + (it.half ? '\u00bd' : ''), P[0], P[1] + fs*0.35, {align:'center'});
+      });
+    }
+    doc.setDrawColor(31,41,55); doc.setLineWidth(0.8); doc.rect(MX, MY, MW, MH, 'S');
+    doc.setFont('helvetica','normal'); doc.setFontSize(6); doc.setTextColor(107,114,128);
+    doc.text('Xariiq dhibic leh = plot la wada leeyahay (\u00bd)   ·   sanduuq dhibic leh = nus-plot', MX+6, MY+MH-6);
+    return numbered;
+  }
+  const shrinkPts = pts => shrink(pts, 0.72);
+  const centroid = pts => [pts.reduce((s,p)=>s+p[0],0)/pts.length, pts.reduce((s,p)=>s+p[1],0)/pts.length];
+  function header(t, s, pageLabel){
+    doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(17,24,39); doc.text(t, SX, 44, {maxWidth: SW});
+    if (s) { doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(75,85,99); doc.text(s, SX, 58, {maxWidth: SW}); }
+    doc.setDrawColor(209,213,219); doc.setLineWidth(0.6); doc.line(SX, 66, PW-18, 66);
+    doc.setFontSize(7); doc.setTextColor(156,163,175); doc.text(pageLabel, PW-18, PH-18, {align:'right'});
+  }
+  const {c, un} = counts();
+  const pages = [];
+  if ($('#exAll').checked) pages.push('all');
+  if ($('#exEach').checked) S.palette.forEach((_, i) => { if (c[i].n > 0 || S.palette[i].target !== '') pages.push(i); });
+  if ($('#exTable').checked) pages.push('table');
+  if (!pages.length) { alert('Dooro ugu yaraan hal nooc oo bog ah.'); return; }
+  const total = pages.length;
+  pages.forEach((pg, k) => {
+    if (k) doc.addPage();
+    const label = `${k+1} / ${total}`;
+    if (pg === 'all') {
+      drawMap(null);
+      header(title, sub || 'Dhammaan midabada', label);
+      let y = 86;
+      doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39);
+      doc.text('Magac', SX+16, y); doc.text('Tiro', SX+SW-70, y, {align:'right'}); doc.text('Sheets', SX+SW-30, y, {align:'right'}); doc.text('Farqi', SX+SW, y, {align:'right'});
+      let tot = 0;
+      S.palette.forEach((pc, i) => {
+        y += 15; tot += c[i].n;
+        doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-7, 11, 9, 'FD');
+        doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name.slice(0,26), SX+16, y);
+        doc.setFont('helvetica','bold'); doc.text(fmt(c[i].n), SX+SW-70, y, {align:'right'});
+        const t = parseFloat(pc.target);
+        doc.setFont('helvetica','normal');
+        if (!isNaN(t)) { doc.text(fmt(t), SX+SW-30, y, {align:'right'}); const d = c[i].n - t; doc.setTextColor(...(d === 0 ? [21,128,61] : [180,83,9])); doc.text(d === 0 ? '0' : (d>0?'+':'-')+fmt(Math.abs(d)), SX+SW, y, {align:'right'}); }
+      });
+      y += 15; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal');
+      doc.setFillColor(255,255,255); doc.rect(SX, y-7, 11, 9, 'FD'); doc.text('Aan la qorin', SX+16, y); doc.text(fmt(un), SX+SW-70, y, {align:'right'});
+      y += 8; doc.setDrawColor(156,163,175); doc.line(SX, y, PW-18, y); y += 12;
+      doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tot + un), SX+SW-70, y, {align:'right'});
+      const st = S.palette.reduce((s, pc) => s + (parseFloat(pc.target) || 0), 0); if (st) doc.text(fmt(st), SX+SW-30, y, {align:'right'});
+    } else if (pg === 'table') {
+      doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(17,24,39); doc.text('Isbarbardhigga Tirada', 40, 50);
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(75,85,99);
+      doc.text(title + (sub ? ' - ' + sub : '') + ($('#optHalfCount').checked ? '   ·   nus-plot = 0.5' : '   ·   nus-plot = 1'), 40, 66);
+      const cols = [40, 250, 320, 390, 460, 540, 620];
+      let y = 100; doc.setFont('helvetica','bold'); doc.setTextColor(17,24,39);
+      ['Magac','Plot buuxa','La wadaago','Tiro','Sheets','Farqi','Blocks dhan'].forEach((t, i) => doc.text(t, cols[i], y));
+      y += 6; doc.setDrawColor(156,163,175); doc.line(40, y, PW-40, y);
+      S.palette.forEach((pc, i) => {
+        y += 18;
+        doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.rect(40, y-8, 12, 10, 'FD');
+        doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name, 58, y);
+        doc.text(String(c[i].full), cols[1], y); doc.text(String(c[i].shared), cols[2], y);
+        doc.setFont('helvetica','bold'); doc.text(fmt(c[i].n), cols[3], y);
+        doc.setFont('helvetica','normal'); const t = parseFloat(pc.target);
+        if (!isNaN(t)) { doc.text(fmt(t), cols[4], y); const d = c[i].n - t; doc.setFont('helvetica','bold'); doc.setTextColor(...(d === 0 ? [21,128,61] : [180,83,9])); doc.text(d === 0 ? '0' : (d>0?'+':'-')+fmt(Math.abs(d)), cols[5], y); }
+        doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(String(blockStats(i)), cols[6], y);
+        doc.setDrawColor(238,240,243); doc.line(40, y+5, PW-40, y+5);
+      });
+      y += 18; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal'); doc.text('Aan la qorin', 58, y); doc.text(fmt(un), cols[3], y);
+      y += 18; doc.text('Ka saaran (plot maaha)', 58, y); doc.text(String(S.plots.filter(p => p.ex).length), cols[3], y);
+      doc.setFontSize(7); doc.setTextColor(156,163,175); doc.text(`${k+1} / ${total}`, PW-18, PH-18, {align:'right'});
+    } else {
+      const i = pg, pc = S.palette[i];
+      const numbered = drawMap(i);
+      header(pc.name, title + (sub ? ' - ' + sub : ''), label);
+      doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.6); doc.rect(SX, 80, 46, 40, 'FD');
+      doc.setFont('helvetica','bold'); doc.setFontSize(30); doc.setTextColor(17,24,39); doc.text(fmt(c[i].n), SX+58, 110);
+      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(75,85,99); doc.text('plot', SX+58, 122);
+      let y = 150; doc.setFontSize(8.5); doc.setTextColor(17,24,39);
+      const t = parseFloat(pc.target);
+      const rows = [['Plot buuxa', String(c[i].full)], ['La wadaago (\u00bd)', String(c[i].shared)], ['Blocks dhan', String(blockStats(i))], ['Wadar', fmt(c[i].n)]];
+      if (!isNaN(t)) rows.push(['Sheets', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
+      rows.forEach(([a,b]) => { doc.setDrawColor(229,231,235); doc.line(SX, y-10, PW-18, y-10); doc.setFont('helvetica', a==='Wadar'?'bold':'normal'); doc.text(a, SX, y); doc.text(b, PW-18, y, {align:'right'}); y += 16; });
+      const shared = numbered.map((it, k) => ({k:k+1, it})).filter(x => x.it.half);
+      if (shared.length) {
+        y += 6; doc.setFont('helvetica','bold'); doc.text('Plots la wada leeyahay', SX, y); y += 13; doc.setFont('helvetica','normal'); doc.setFontSize(8);
+        shared.slice(0, 18).forEach(x => { const other = x.it.p.owners.find(o => o !== i); doc.text(`${x.k}\u00bd  -  la wadaaga: ${S.palette[other] ? S.palette[other].name : '?'}`, SX, y); y += 11; });
+      }
+      y += 8; doc.setFontSize(7.5); doc.setTextColor(107,114,128);
+      doc.text('Lambaradu waa tirinta plot-yada qofkan (1, 2, 3 ...).', SX, y, {maxWidth: SW});
+    }
+  });
+  doc.setProperties({title});
+  doc.save(baseName() + '.pdf');
+}
+
+/* ---------------- boot ---------------- */
+try { const d = JSON.parse(localStorage.getItem('midabeeye-plots') || 'null'); if (d && d.plots && d.plots.length) loadProject(d, true); } catch(e){}
+renderPalette(); setTool('paint'); updateUndoUI();
+window.__S = S;
+})();
+</script>
+<script>
+/* UI only: on phones, tapping a tab re-opens the collapsed tool sheet */
+(function(){var t=document.getElementById('sheetMin');document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){if(t)t.checked=false;});});})();
+</script>
+</body>
+</html>
