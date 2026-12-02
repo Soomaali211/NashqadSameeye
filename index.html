@@ -3,199 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#00796B">
 <title>Midabeeyaha Plots-ka</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* =========================================================
-   Midabeeyaha Plots-ka — Mobile-first GIS editor theme
+   Midabeeyaha Plots-ka — Material Design (M2) · teal / amber
    ========================================================= */
 :root{
-  --bg:#eef2f6; --panel:#ffffff; --panel-2:#f8fafc; --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
-  --line:#e2e8f0; --line-2:#cbd5e1;
-  --accent:#0f766e; --accent-2:#115e59; --accent-soft:#e6f4f2; --accent-ring:rgba(15,118,110,.22);
-  --warn:#b45309; --ok:#15803d; --danger:#b91c1c;
-  --map:#e8edf2; --map-dot:#d5dde6;
-  --r-sm:8px; --r:12px; --r-lg:18px;
-  --sh-1:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.05);
-  --sh-2:0 6px 20px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.06);
-  --sh-3:0 -8px 30px rgba(15,23,42,.14);
-  --tap:44px;
+  --bg:#FAFAFA; --panel:#FFFFFF; --panel-2:#F5F5F5; --ink:rgba(0,0,0,.87); --ink-2:rgba(0,0,0,.72); --muted:rgba(0,0,0,.6);
+  --line:rgba(0,0,0,.12); --line-2:rgba(0,0,0,.24);
+  --accent:#00796B; --accent-2:#004D40; --accent-soft:#E0F2F1; --accent-ring:rgba(0,121,107,.24);
+  --sec:#FFC400; --warn:#E65100; --ok:#2E7D32; --danger:#D32F2F;
+  --map:#ECEFF1; --map-dot:#CFD8DC;
+  --r-sm:4px; --r:4px; --r-lg:16px;
+  --sh-1:0 2px 1px -1px rgba(0,0,0,.2),0 1px 1px 0 rgba(0,0,0,.14),0 1px 3px 0 rgba(0,0,0,.12);
+  --sh-2:0 3px 5px -1px rgba(0,0,0,.2),0 6px 10px 0 rgba(0,0,0,.14),0 1px 18px 0 rgba(0,0,0,.12);
+  --sh-bar:0 2px 4px -1px rgba(0,0,0,.2),0 4px 5px 0 rgba(0,0,0,.14),0 1px 10px 0 rgba(0,0,0,.12);
+  --sh-3:0 -4px 16px rgba(0,0,0,.2);
+  --tap:48px;
   --sheet-max:56dvh;
+  --font:Roboto,"Noto Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
-  font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);
   -webkit-font-smoothing:antialiased;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+[hidden]{display:none!important}
+svg.i{width:24px;height:24px;flex:none;fill:currentColor}
 
-/* ---------- App shell (mobile: map on top, sheet below) ---------- */
-#app{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;height:100vh;height:100dvh;overflow:hidden}
-main{grid-row:1;position:relative;min-width:0;min-height:0;background-color:var(--map);
-  background-image:radial-gradient(var(--map-dot) 1px,transparent 1px);background-size:18px 18px}
-aside{grid-row:2;background:var(--panel);display:flex;flex-direction:column;min-height:0;
-  max-height:var(--sheet-max);border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--sh-3);
-  position:relative;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+/* ---------- App shell: app bar / map / bottom sheet ---------- */
+#app{display:grid;grid-template-rows:56px minmax(0,1fr) auto;grid-template-columns:100%;height:100vh;height:100dvh;overflow:hidden}
+.appbar{grid-row:1;grid-column:1/-1;background:var(--accent);color:#fff;display:flex;align-items:center;gap:2px;padding:0 4px 0 16px;
+  box-shadow:var(--sh-bar);position:relative;z-index:6}
+.appbar .ttl{flex:1;min-width:0}
+.appbar h1{margin:0;font-size:18px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .sub{font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .sub b{font-weight:500;color:#fff}
+.ib{width:44px;height:48px;border:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;flex:none}
+.ib:hover{background:rgba(255,255,255,.12)}
+.ib:active{background:rgba(255,255,255,.22)}
+.ib:disabled{opacity:.45;cursor:not-allowed;background:none}
 
-/* sheet handle (mobile) */
-.sheet-handle{display:flex;justify-content:center;align-items:center;height:22px;cursor:pointer;flex:none;order:0}
-.sheet-handle span{width:44px;height:5px;border-radius:99px;background:var(--line-2)}
-#app:has(#sheetMin:checked) aside .brand,
+main{grid-row:2;position:relative;min-width:0;min-height:0;background-color:var(--map);
+  background-image:radial-gradient(var(--map-dot) 1px,transparent 1px);background-size:16px 16px}
+aside{grid-row:3;background:var(--bg);display:flex;flex-direction:column;min-height:0;max-height:var(--sheet-max);
+  border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--sh-3);position:relative;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.sheet-handle{display:flex;justify-content:center;align-items:center;height:20px;cursor:pointer;flex:none;order:0}
+.sheet-handle span{width:32px;height:4px;border-radius:2px;background:var(--line-2)}
 #app:has(#sheetMin:checked) aside .pane{display:none!important}
 #app:has(#sheetMin:checked) .sheet-handle span{background:var(--accent)}
 
-/* ---------- Brand / project bar ---------- */
-.brand{order:1;padding:2px 14px 10px;border-bottom:1px solid var(--line);flex:none}
-.brand h1{margin:0;font-size:15px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.brand h1::before{content:"";width:22px;height:22px;border-radius:7px;flex:none;
-  background:conic-gradient(from 45deg,#0f766e 0 25%,#f59e0b 0 50%,#2563eb 0 75%,#be123c 0);
-  box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
-.brand p{display:none;margin:2px 0 0;color:var(--muted);font-size:12px}
-.projbar{display:flex;gap:8px;margin-top:8px}
-.projbar .btn{flex:1;justify-content:center;min-height:38px}
-.projname{margin-top:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.projname b{color:var(--ink-2);font-weight:650}
-@media (max-width:899px){
-  .brand{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:0 12px 8px}
-  .brand h1{font-size:14px;white-space:nowrap;overflow:hidden}
-  .projbar{margin-top:0;gap:6px}
-  .projbar .btn{min-height:34px;padding:5px 10px;font-size:12px;flex:none}
-  .projname{grid-column:1/-1;margin-top:4px;font-size:11.5px}
-}
-
-/* ---------- Tabs → bottom navigation on mobile ---------- */
-.tabs{order:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 10px 8px;border-top:1px solid var(--line);background:var(--panel);flex:none}
-.tabs button{border:0;background:none;min-height:52px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-weight:650;font-size:12px;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
-.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tabs button .n{display:none}
-.tabs button.on{color:var(--accent);background:var(--accent-soft)}
-.tabs button:active{transform:scale(.97)}
+/* ---------- Bottom navigation (tabs) ---------- */
+.tabs{order:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:56px;background:#fff;box-shadow:0 -1px 4px rgba(0,0,0,.12);flex:none}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:12px;color:var(--muted);cursor:pointer;position:relative;padding:0}
+.tabs button svg{width:24px;height:24px;fill:currentColor}
+.tabs button.on{color:var(--accent);font-size:13px;font-weight:500}
+.tabs button.on::before{content:"";position:absolute;top:0;left:20%;right:20%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.tabs button:active{background:var(--accent-soft)}
 
 /* ---------- Panes ---------- */
-.pane{order:2;display:none;overflow:auto;padding:12px 14px 16px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.pane{order:2;display:none;overflow:auto;padding:8px 16px 24px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
 .pane.on{display:block}
-h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:18px 0 8px}
-.pane > h3:first-child{margin-top:2px}
-.note{color:var(--muted);font-size:12px;line-height:1.5}
-.note b{color:var(--ink-2)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:500;margin:20px 0 8px}
+.pane > h3:first-child{margin-top:8px}
+.note{color:var(--muted);font-size:13px;line-height:1.5}
+.note b{color:var(--ink-2);font-weight:500}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh-1)}
 
 /* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-sm);
-  padding:9px 12px;min-height:40px;font-weight:650;font-size:13px;cursor:pointer;color:var(--ink);box-shadow:var(--sh-1);transition:border-color .15s,background .15s,transform .05s}
-.btn:hover{border-color:var(--line-2);background:var(--panel-2)}
-.btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(15,118,110,.3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-2);background:#fff;border-radius:var(--r);
+  padding:0 16px;min-height:36px;font-weight:500;font-size:14px;letter-spacing:1.25px;text-transform:uppercase;cursor:pointer;color:var(--accent);
+  transition:background .15s,box-shadow .15s}
+.btn:hover{background:var(--accent-soft)}
+.btn:active{background:#B2DFDB}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:var(--sh-1)}
 .btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
-.btn.small{padding:6px 10px;min-height:36px;font-size:12.5px}
-.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.text{border-color:transparent;background:none}
+.btn.danger{color:var(--danger)}
+.btn.small{min-height:32px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn svg.i{width:18px;height:18px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row .btn.primary{flex:1;justify-content:center;min-height:46px;font-size:14px}
+.row .btn.primary{flex:1;min-height:44px;font-size:14px}
 
 /* ---------- File drop ---------- */
-.drop{border:1.5px dashed var(--line-2);border-radius:var(--r);padding:18px 14px;text-align:center;color:var(--muted);cursor:pointer;background:var(--panel-2);transition:all .15s}
-.drop::before{content:"";display:block;width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--accent-soft) no-repeat center/22px
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4m0 0l-4 4m4-4l4 4'/%3E%3Cpath d='M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3'/%3E%3C/svg%3E")}
+.drop{border:2px dashed var(--line-2);border-radius:var(--r);padding:20px 16px;text-align:center;color:var(--muted);cursor:pointer;background:#fff;transition:all .15s}
+.drop::before{content:"";display:block;width:40px;height:40px;margin:0 auto 8px;border-radius:50%;background:var(--accent-soft) no-repeat center/24px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300796B'%3E%3Cpath d='M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z'/%3E%3C/svg%3E")}
 .drop.hot{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-.drop b{color:var(--ink);font-size:14px}
-#pageRow select{min-height:36px;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 8px;background:#fff}
+.drop b{color:var(--ink);font-size:16px;font-weight:500}
+#pageRow select{min-height:36px;border:1px solid var(--line-2);border-radius:var(--r);padding:4px 8px;background:#fff}
 
 /* ---------- Stats ---------- */
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat div{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:10px}
-.stat b{display:block;font-size:20px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:var(--muted)}
+.stat div{background:#fff;border-radius:var(--r);padding:12px;box-shadow:var(--sh-1)}
+.stat b{display:block;font-size:24px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
 
 /* ---------- Detection groups ---------- */
-.groups{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
-.grp{display:grid;grid-template-columns:78px 26px 1fr!important;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;min-height:var(--tap)}
+.groups{border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--sh-1)}
+.grp{display:grid;grid-template-columns:78px 26px 1fr!important;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line);cursor:pointer;min-height:var(--tap)}
 .grp:first-child{border-top:0}
 .grp:hover{background:var(--panel-2)}
-.grp select{font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:#fff;min-height:32px;width:100%}
-.grp .meta{font-size:11px;color:var(--muted)}
-.sw{width:24px;height:18px;border-radius:5px;border:1px solid rgba(15,23,42,.2);display:inline-block}
+.grp select{font-size:14px;border:1px solid var(--line-2);border-radius:var(--r);padding:4px 6px;background:#fff;min-height:34px;width:100%}
+.grp .meta{font-size:12px;color:var(--muted)}
+.sw{width:24px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.2);display:inline-block}
 
-/* ---------- Checkbox rows ---------- */
-label.chk{display:flex;gap:10px;align-items:center;margin:2px 0;padding:8px 2px;cursor:pointer;min-height:var(--tap);font-size:13.5px;color:var(--ink-2);border-bottom:1px solid #f1f5f9}
+/* ---------- Switch rows (layers / options) ---------- */
+label.chk{display:flex;gap:16px;align-items:center;min-height:56px;padding:6px 4px;cursor:pointer;font-size:15px;color:var(--ink);border-bottom:1px solid var(--line);line-height:1.3}
 label.chk:last-of-type{border-bottom:0}
-label.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+label.chk input[type=checkbox]{appearance:none;-webkit-appearance:none;order:2;margin:0 6px 0 auto;flex:none;width:36px;height:20px;border-radius:10px;
+  background:rgba(0,0,0,.38);position:relative;cursor:pointer;transition:background .15s}
+label.chk input[type=checkbox]::after{content:"";position:absolute;top:-3px;left:-3px;width:26px;height:26px;border-radius:50%;background:#FAFAFA;
+  box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s,background .15s}
+label.chk input[type=checkbox]:checked{background:rgba(0,121,107,.5)}
+label.chk input[type=checkbox]:checked::after{transform:translateX(16px);background:var(--accent)}
+.card label.chk{padding-left:16px}
 
-/* ---------- Level segment ---------- */
-.seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:3px;gap:3px;margin-bottom:6px}
-.seg button{flex:1;border:0;background:none;padding:9px;min-height:40px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted);border-radius:9px;transition:all .15s}
-.seg button.on{background:var(--panel);color:var(--accent);box-shadow:var(--sh-1)}
+/* ---------- Segmented toggle ---------- */
+.seg{display:flex;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;margin-bottom:6px;background:#fff}
+.seg button{flex:1;border:0;border-left:1px solid var(--line-2);background:#fff;padding:0 8px;min-height:36px;font-weight:500;font-size:13px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:var(--muted)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--accent);color:#fff}
 
 /* ---------- Tools ---------- */
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tool{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 6px 8px;cursor:pointer;font-weight:700;font-size:12.5px;text-align:center;
-  min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .15s;box-shadow:var(--sh-1)}
-.tool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:2px;color:var(--ink-2)}
-.tool small{display:block;font-weight:500;color:var(--muted);font-size:10.5px;line-height:1.2}
-.tool:active{transform:scale(.97)}
-.tool.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
-.tool.on svg{color:var(--accent)}
+.tool{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:8px 6px;cursor:pointer;font-weight:500;font-size:13px;text-align:center;
+  min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .15s;box-shadow:var(--sh-1);color:var(--ink-2)}
+.tool svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:2px}
+.tool small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.2}
+.tool:active{background:var(--accent-soft)}
+.tool.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring)}
+
+/* ---------- Heirs card ---------- */
+.heirs{padding:0;overflow:hidden}
+.heirbar{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--accent-soft)}
+.heirbar label{font-size:14px;font-weight:500;color:var(--accent-2);flex:1 1 100%}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:var(--r);background:#fff;overflow:hidden}
+.stepper button{width:40px;height:40px;border:0;background:none;color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.stepper button:active{background:var(--accent-soft)}
+.stepper input{width:56px;height:40px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:18px;font-weight:500;background:#fff;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.heirempty{padding:20px 16px;color:var(--muted);font-size:14px;line-height:1.5;text-align:center}
+.heirempty b{color:var(--ink);font-weight:500}
+.heirfoot{padding:8px 12px 12px}
 
 /* ---------- Palette table ---------- */
 table.pal{width:100%;border-collapse:separate;border-spacing:0}
-table.pal th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:700;padding:4px 4px 6px}
-table.pal td{padding:4px;border-top:1px solid var(--line);vertical-align:middle}
-table.pal tr{transition:background .12s}
-table.pal tr.active td{background:var(--accent-soft)}
-table.pal tr.active td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
-table.pal input[type=text]{width:100%;min-width:0;border:1px solid transparent;background:transparent;padding:7px 6px;border-radius:7px;font-size:13.5px;font-weight:600}
-table.pal input[type=text]:focus{border-color:var(--line-2);background:#fff;outline:none}
-table.pal input[type=number]{width:58px;border:1px solid var(--line);border-radius:7px;padding:6px 5px;font-size:13px;background:#fff}
-table.pal input[type=color]{width:30px;height:28px;border:0;padding:0;background:none;cursor:pointer;border-radius:7px}
+table.pal th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;font-weight:500;padding:8px 4px 6px}
+table.pal td{padding:2px 2px;border-top:1px solid var(--line);vertical-align:middle}
+table.pal tr.active td{background:rgba(0,121,107,.08)}
+table.pal tr.active td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+table.pal input[type=text]{width:100%;min-width:0;border:1px solid transparent;background:transparent;padding:8px 6px;border-radius:var(--r);font-size:15px}
+table.pal input[type=text]:focus{border-color:var(--accent);background:#fff;outline:none}
+table.pal input[type=number]{width:54px;border:1px solid var(--line-2);border-radius:var(--r);padding:6px 4px;font-size:14px;background:#fff}
+table.pal input[type=color]{width:32px;height:32px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
 table.pal input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42,.2);border-radius:7px}
-.cnt{font-weight:750;text-align:right;min-width:36px;font-variant-numeric:tabular-nums;font-size:14px}
-.diff{font-weight:750;font-size:12px;text-align:right;min-width:30px;font-variant-numeric:tabular-nums}
+table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2);border-radius:50%}
+.cnt{font-weight:500;text-align:right;min-width:34px;font-variant-numeric:tabular-nums;font-size:16px}
+.diff{font-weight:500;font-size:12px;text-align:right;min-width:28px;font-variant-numeric:tabular-nums}
 .diff.ok{color:var(--ok)} .diff.bad{color:var(--warn)}
-.key{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border:1px solid var(--line);border-radius:6px;font-size:10.5px;color:var(--muted);background:var(--panel-2);font-weight:700}
-.x{border:0;background:none;color:#94a3b8;cursor:pointer;font-size:18px;width:30px;height:30px;border-radius:8px}
-.x:hover{color:var(--danger);background:#fef2f2}
-.legend-total{display:flex;justify-content:space-between;padding:10px 4px;border-top:2px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 3px;border-radius:50%;font-size:11px;color:var(--muted);font-weight:500}
+.x,.sp{border:0;background:none;color:rgba(0,0,0,.54);cursor:pointer;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.x svg,.sp svg{width:20px;height:20px;fill:currentColor}
+.x:hover{color:var(--danger);background:#FFEBEE}
+.sp:hover{color:var(--accent);background:var(--accent-soft)}
+.legend-total{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line);font-weight:500;font-variant-numeric:tabular-nums}
 
-/* ---------- Text inputs (export title) ---------- */
-#title,#subtitle{min-height:42px;border:1px solid var(--line)!important;border-radius:var(--r-sm)!important;background:#fff}
-#title:focus,#subtitle:focus{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-ring)}
+/* ---------- Text inputs (outlined) ---------- */
+.field{display:block;position:relative;margin:10px 0 6px}
+.field span{position:absolute;top:-8px;left:10px;padding:0 4px;background:var(--bg);font-size:12px;color:var(--accent)}
+.field input{width:100%;min-height:52px;padding:14px 14px 8px;border:1px solid var(--line-2);border-radius:var(--r);background:#fff;font-size:16px}
+.field input:focus{outline:none;border:2px solid var(--accent);padding:13px 13px 7px}
 
 /* ---------- Hint ---------- */
-.hint{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:12.5px;color:var(--ink-2)}
+.hint{background:#fff;border-radius:var(--r);padding:12px 16px;font-size:13px;color:var(--ink-2);box-shadow:var(--sh-1)}
 .hint li{margin:4px 0}
+
+/* ---------- Export selection ---------- */
+.exhead{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.exhead .badge{flex:1;font-size:14px;color:var(--ink-2);font-weight:500;min-width:110px}
+.exrow{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 16px;cursor:pointer;border-top:1px solid var(--line);font-size:15px}
+.exrow:first-child{border-top:0}
+.exrow input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.exrow .sw{width:28px;height:28px;border-radius:50%}
+.exrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exrow .ct{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+#exList{max-height:260px;overflow:auto}
+.exempty{padding:16px;color:var(--muted);font-size:14px;text-align:center}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dl .btn{min-height:44px}
 
 /* ---------- Map ---------- */
 #map{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 #map.pan{cursor:grab} #map.panning{cursor:grabbing}
-.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;pointer-events:none;
-  padding-top:env(safe-area-inset-top)}
+.topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
 .topbar>*{pointer-events:auto}
-.chip{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(226,232,240,.9);border-radius:999px;
-  padding:0 14px 0 8px;min-height:40px;box-shadow:var(--sh-2);display:flex;gap:8px;align-items:center;font-weight:700;font-size:12.5px;max-width:calc(100% - 64px);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip .sw{width:24px;height:24px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,.18)}
+.chip{background:#fff;border-radius:20px;padding:0 14px 0 6px;min-height:40px;box-shadow:var(--sh-1);display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;max-width:calc(100% - 64px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:0}
+.chip .sw{width:28px;height:28px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 #activeName{overflow:hidden;text-overflow:ellipsis}
-.ur{display:flex;gap:6px;order:3}
-.ur button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(226,232,240,.9);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  font-weight:700;font-size:12.5px;cursor:pointer;box-shadow:var(--sh-2)}
-.ur button:disabled{opacity:.45;cursor:not-allowed}
-/* zoom controls: vertical floating stack on the right edge */
-.zoom{position:absolute;right:0;top:52px;display:flex;flex-direction:column;gap:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  border:1px solid rgba(226,232,240,.9);border-radius:var(--r);box-shadow:var(--sh-2);overflow:hidden;margin-left:0!important}
-.zoom button{width:var(--tap);height:var(--tap);border:0;border-top:1px solid var(--line);background:none;font-size:19px;font-weight:600;cursor:pointer;color:var(--ink-2)}
-.zoom button:first-child{border-top:0}
+.zoom{position:absolute;right:0;top:0;display:flex;flex-direction:column;gap:8px}
+.zoom button{width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:var(--muted);box-shadow:var(--sh-2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
 .zoom button:active{background:var(--accent-soft)}
-#tip{position:absolute;pointer-events:none;background:rgba(15,23,42,.92);color:#fff;font-size:12px;padding:5px 9px;border-radius:7px;display:none;white-space:nowrap;box-shadow:var(--sh-2);z-index:4}
+.zoom svg{width:22px;height:22px;fill:currentColor}
+.fab{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:0;background:var(--sec);color:rgba(0,0,0,.87);box-shadow:var(--sh-2);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3}
+.fab:active{filter:brightness(.92)}
+#snack{position:absolute;left:8px;right:80px;bottom:16px;min-height:48px;background:#323232;color:rgba(255,255,255,.87);border-radius:var(--r);display:none;align-items:center;gap:8px;
+  padding:6px 8px 6px 16px;font-size:14px;box-shadow:var(--sh-2);z-index:4}
+#snack.on{display:flex}
+#snack span{flex:1;line-height:1.3}
+#snack button{height:36px;padding:0 8px;border:0;background:none;color:#FFD740;font-weight:500;letter-spacing:1.25px;text-transform:uppercase;cursor:pointer}
+#tip{position:absolute;pointer-events:none;background:rgba(50,50,50,.92);color:#fff;font-size:12px;padding:5px 9px;border-radius:var(--r);display:none;white-space:nowrap;box-shadow:var(--sh-2);z-index:4}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);gap:6px;text-align:center;padding:24px}
-#empty::before{content:"";width:64px;height:64px;border-radius:18px;margin-bottom:6px;background:#fff no-repeat center/32px
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'/%3E%3Cpath d='M9 4v14M15 6v14'/%3E%3C/svg%3E");
-  box-shadow:var(--sh-2)}
-#empty b{color:var(--ink);font-size:17px}
-#busy{position:absolute;inset:0;background:rgba(238,242,246,.78);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;font-weight:700;font-size:14px;gap:10px;z-index:6}
-#busy::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
+#empty::before{content:"";width:72px;height:72px;border-radius:50%;margin-bottom:8px;background:#fff no-repeat center/36px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300796B'%3E%3Cpath d='M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z'/%3E%3C/svg%3E");
+  box-shadow:var(--sh-1)}
+#empty b{color:var(--ink);font-size:20px;font-weight:500}
+#empty .btn{margin-top:10px}
+#busy{position:absolute;inset:0;background:rgba(236,239,241,.8);display:none;align-items:center;justify-content:center;font-weight:500;font-size:14px;gap:12px;z-index:6}
+#busy::before{content:"";width:24px;height:24px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* SVG map styling (used by JS) */
@@ -204,99 +236,93 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42
 .split{stroke:#111827;stroke-width:1.1;stroke-dasharray:3 2;vector-effect:non-scaling-stroke;fill:none;pointer-events:none}
 .lbl{font-weight:700;pointer-events:none;text-anchor:middle;dominant-baseline:central}
 .halfmark{pointer-events:none;fill:none;stroke:#111827;stroke-width:.8;stroke-dasharray:1.5 1.5;vector-effect:non-scaling-stroke}
-#box{fill:rgba(15,118,110,.12);stroke:#0f766e;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
+#box{fill:rgba(0,121,107,.12);stroke:#00796B;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
 .blk{fill:none;stroke:#1f2937;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.55}
-#hoverBlk{fill:rgba(15,118,110,.10);stroke:#0f766e;stroke-width:2.4;vector-effect:non-scaling-stroke;pointer-events:none}
+#hoverBlk{fill:rgba(0,121,107,.10);stroke:#00796B;stroke-width:2.4;vector-effect:non-scaling-stroke;pointer-events:none}
 .blbl{font-weight:800;fill:#1f2937;opacity:.7;pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
 
 /* ---------- Split (qaybaha) ---------- */
-.splitcard{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--panel-2)}
+.splitcard{border-radius:var(--r);padding:12px;background:#fff;box-shadow:var(--sh-1)}
 .splitcard .tools{grid-template-columns:1fr 1fr}
-.secnames{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin-top:10px}
-.secnames input[type=text]{width:100%;min-height:38px;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 9px;background:#fff;font-weight:650}
-.secnames input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+.secnames{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin-top:12px}
+.secnames input[type=text]{width:100%;min-height:44px;border:1px solid var(--line-2);border-radius:var(--r);padding:6px 12px;background:#fff;font-size:16px}
+.secnames input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
 .secnames input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-.secnames input[type=color]::-webkit-color-swatch{border:1px solid rgba(15,23,42,.2);border-radius:8px}
+.secnames input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2);border-radius:50%}
 .splitcard .row{margin-top:10px}
-.splitcard .row .btn{flex:1 1 auto;justify-content:center}
+.splitcard .row .btn{flex:1 1 auto}
 #secLimit{margin-top:4px}
-#secLimit button{font-size:12.5px}
-.secst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.secst div{background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;border-left-width:4px}
-.secst b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
-.secst span{font-size:11px;color:var(--muted)}
-table.sectab{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
-table.sectab th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:6px 8px;font-weight:700;background:var(--panel-2)}
+.secst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.secst div{background:#fff;border-radius:var(--r);padding:10px 12px;border-top:4px solid var(--accent);box-shadow:var(--sh-1)}
+.secst b{display:block;font-size:28px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.2}
+.secst span{font-size:12px;color:var(--muted)}
+table.sectab{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-1)}
+table.sectab th{font-size:12px;color:var(--muted);text-align:right;padding:8px 10px;font-weight:500}
 table.sectab th:first-child{text-align:left}
-table.sectab td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.sectab td{padding:8px 10px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 table.sectab td:first-child{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-table.sectab td .sw{width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
-table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
-.cuthint{display:none;margin-top:8px;padding:8px 10px;border-radius:var(--r-sm);background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px}
+table.sectab td .sw{width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:8px}
+table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
+.cuthint{display:none;margin-top:10px;padding:12px 16px;border-radius:var(--r);background:#FFF8E1;color:#5D4037;font-size:13px;line-height:1.45}
 .cuthint.on{display:block}
 .secline{fill:none;stroke:#0f172a;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .secline-halo{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.85}
-.cutdraft{fill:none;stroke:#dc2626;stroke-width:2.4;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
-.cutpt{fill:#fff;stroke:#dc2626;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+.cutdraft{fill:none;stroke:#D32F2F;stroke-width:2.4;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
+.cutpt{fill:#fff;stroke:#D32F2F;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
 .seclbl{font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;vector-effect:non-scaling-stroke;letter-spacing:.04em}
 .secedge{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
 #map.cut{cursor:copy}
 
-/* ---------- Modal (bottom sheet on mobile) ---------- */
-#modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
-#modal .card{background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;max-width:480px;width:100%;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--sh-3);animation:up .18s ease-out}
+/* ---------- Dialog (bottom sheet on mobile) ---------- */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+#modal .card{background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;max-width:480px;width:100%;padding:24px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--sh-3);animation:up .18s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
-#modal h2{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
-#modal p{margin:0 0 12px;color:var(--ink-2)}
-#modal .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-#modal .acts .btn{justify-content:center;min-height:48px;font-size:14px}
-#modal .btn.ghost{border-color:transparent;color:var(--muted);box-shadow:none}
+#modal h2{margin:0 0 8px;font-size:20px;font-weight:500;padding:0 8px}
+#modal p{margin:0 0 12px;color:var(--ink-2);font-size:15px;line-height:1.5;padding:0 8px}
+#modal .acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#modal .acts .btn{min-height:48px;font-size:14px}
+#modal .btn.ghost{border-color:transparent;color:var(--muted)}
 
 /* ---------- Small phones ---------- */
 @media (max-width:380px){
-  .tools{grid-template-columns:repeat(3,1fr);gap:6px}
+  .tools{gap:6px}
   .tool small{display:none}
   .tool{min-height:54px}
-  table.pal input[type=number]{width:48px}
-  .stat b{font-size:17px}
+  table.pal input[type=number]{width:46px}
+  .stat b{font-size:20px}
 }
 /* phones in landscape: sheet to the side */
 @media (max-height:520px) and (orientation:landscape) and (max-width:1023px){
-  #app{grid-template-rows:100%;grid-template-columns:minmax(0,1fr) 320px}
-  main{grid-row:1;grid-column:1}
-  aside{grid-row:1;grid-column:2;max-height:none;border-radius:0;box-shadow:-8px 0 30px rgba(15,23,42,.12)}
+  #app{grid-template-rows:56px minmax(0,1fr);grid-template-columns:minmax(0,1fr) 340px}
+  main{grid-row:2;grid-column:1}
+  aside{grid-row:2;grid-column:2;max-height:none;border-radius:0;box-shadow:-4px 0 16px rgba(0,0,0,.14)}
   .sheet-handle{display:none}
   #app:has(#sheetMin:checked) aside .pane{display:block!important}
   #app:has(#sheetMin:checked) aside .pane:not(.on){display:none!important}
 }
 
-/* ---------- Tablet & desktop ---------- */
+/* ---------- Tablet & desktop: side sheet + wide tabs ---------- */
 @media (min-width:900px){
-  #app{grid-template-rows:100%;grid-template-columns:380px minmax(0,1fr)}
-  aside{grid-row:1;grid-column:1;max-height:none;border-radius:0;box-shadow:none;border-right:1px solid var(--line);padding-bottom:0}
-  main{grid-row:1;grid-column:2}
+  #app{grid-template-rows:64px minmax(0,1fr);grid-template-columns:400px minmax(0,1fr)}
+  .appbar{padding-left:24px}
+  .appbar h1{font-size:20px}
+  aside{grid-row:2;grid-column:1;max-height:none;border-radius:0;box-shadow:none;border-right:1px solid var(--line);padding-bottom:0}
+  main{grid-row:2;grid-column:2}
   .sheet-handle{display:none}
-  #app:has(#sheetMin:checked) aside .brand{display:block!important}
   #app:has(#sheetMin:checked) aside .pane.on{display:block!important}
-  .brand{padding:16px 18px 12px}
-  .brand h1{font-size:16px}
-  .brand p{display:block}
-  .tabs{order:2;grid-template-columns:repeat(3,1fr);padding:8px 12px;border-top:0;border-bottom:1px solid var(--line);gap:6px}
-  .tabs button{flex-direction:row;min-height:40px;font-size:13px;gap:7px}
-  .tabs button svg{width:18px;height:18px}
-  .pane{order:3;padding:16px 18px 24px}
-  .topbar{top:14px;left:14px;right:14px}
-  .ur{order:0}
-  .zoom{top:0;position:static;margin-left:auto!important;flex-direction:row}
-  .zoom button{border-top:0;border-left:1px solid var(--line)}
-  .zoom button:first-child{border-left:0}
+  .tabs{order:1;box-shadow:none;border-bottom:1px solid var(--line);height:56px}
+  .tabs button{flex-direction:row;gap:8px;font-size:13px}
+  .tabs button.on{font-size:13px}
+  .tabs button.on::before{top:auto;bottom:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}
+  .tabs button svg{width:20px;height:20px}
+  .pane{padding:8px 20px 24px}
+  .topbar{top:16px;left:16px;right:16px}
   #modal{align-items:center;padding:16px}
-  #modal .card{border-radius:var(--r-lg);padding:22px}
-  label.chk{min-height:38px;padding:6px 2px}
-  .tool{min-height:58px}
+  #modal .card{border-radius:var(--r-lg);padding:24px 16px 16px}
+  label.chk{min-height:48px}
 }
 @media (min-width:1400px){
-  #app{grid-template-columns:420px minmax(0,1fr)}
+  #app{grid-template-columns:440px minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -304,24 +330,28 @@ table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
 <body>
 <div id="app">
 <input type="checkbox" id="sheetMin" class="sr-only" aria-label="Qari / tus qalabka">
+
+<header class="appbar">
+  <div class="ttl">
+    <h1>Midabeeyaha Plots-ka</h1>
+    <div class="sub" id="projName">Mashruuc: <b>—</b></div>
+  </div>
+  <button class="ib" id="tbUndo" title="Ka noqo (Ctrl+Z)" aria-label="Ka noqo" disabled><svg class="i" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+  <button class="ib" id="tbRedo" title="Soo celi (Ctrl+Y)" aria-label="Soo celi" disabled><svg class="i" viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
+  <button class="ib" id="btnOpenMap" title="Fur khariirad PDF ama mashruuc .json" aria-label="Fur khariirad"><svg class="i" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg></button>
+  <button class="ib" id="btnNew" title="Mashruuc cusub" aria-label="Mashruuc cusub"><svg class="i" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+</header>
+
 <aside>
   <label for="sheetMin" class="sheet-handle" title="Qari / tus qalabka"><span></span></label>
-  <div class="brand">
-    <h1>Midabeeyaha Plots-ka</h1>
-    <p>PDF vector ah fur → plots-ka aqoonso → midabee → export</p>
-    <div class="projbar">
-      <button class="btn" id="btnNew" title="Mashruuc cusub">＋ Mashruuc cusub</button>
-      <button class="btn" id="btnOpenMap" title="Fur khariirad PDF ama mashruuc .json">📂 Fur khariirad</button>
-    </div>
-    <div class="projname" id="projName">Mashruuc: <b>—</b></div>
-  </div>
-  <div class="tabs">
-    <button data-tab="t1" class="on"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 18v-6m0 0l-2.5 2.5M12 12l2.5 2.5"/></svg><span>Fayl</span></button>
-    <button data-tab="t2"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg><span>Midabee</span></button>
-    <button data-tab="t3"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg><span>Export</span></button>
-  </div>
+  <nav class="tabs" aria-label="Qaybaha app-ka">
+    <button data-tab="t1" class="on"><svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span>Fayl</span></button>
+    <button data-tab="t2"><svg viewBox="0 0 24 24"><path d="M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34a.996.996 0 00-1.41 0L9 12.25 11.75 15l8.96-8.96a.996.996 0 000-1.41z"/></svg><span>Midabee</span></button>
+    <button data-tab="t4"><svg viewBox="0 0 24 24"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zM19 3l-6 6 2 2 7-7V3z"/></svg><span>Qaybaha</span></button>
+    <button data-tab="t3"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span>Export</span></button>
+  </nav>
 
-  <!-- TAB 1 -->
+  <!-- TAB 1 · FAYL -->
   <div class="pane on" id="t1">
     <h3>Fur khariirada</h3>
     <div class="drop" id="drop"><b>Halkan ku tuur PDF-ka</b><br>ama guji si aad u doorato<br><span class="note">PDF vector ah (QGIS, AutoCAD …) ama mashruuc .json</span></div>
@@ -340,16 +370,18 @@ table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
       <div><b id="sBlocks">0</b><span>blocks</span></div>
       <div><b id="sBlkSrc">–</b><span>blocks-ka laga helay</span></div>
     </div>
-    <p class="note" id="sFilled" style="margin:6px 0 0;color:var(--accent);font-weight:600"></p>
+    <p class="note" id="sFilled" style="margin:8px 0 0;color:var(--accent);font-weight:500"></p>
     <p class="note">Engine-ku wuxuu qaababka u kala saaraa midab iyo qaab. Koox kasta u dooro <b>Plot</b>, <b>Block</b> ama —. Engine-ku si toos ah ayuu u doortaa. Plot aan block PDF ku jirin, block-giisa waxaa laga sameeyaa plots isku dheggan.</p>
     <div class="groups" id="groups"><div class="grp" style="cursor:default;color:var(--muted)"><span></span><span></span><span>Weli fayl lama furin</span><span></span></div></div>
-    <label class="chk"><input type="checkbox" id="optFillHalf" checked> Nus-plot buuxi – ku dar qaybta maqan si uu plot buuxa u noqdo</label>
-    <label class="chk"><input type="checkbox" id="optDedupe" checked> Ka saar nus-plot ku jira plot buuxa (laba jeer la sawiray)</label>
-    <label class="chk"><input type="checkbox" id="optQuadOnly"> Kaliya qaababka afarta gees leh</label>
-    <div class="row"><button class="btn primary" id="btnApply" disabled>Dib u aqoonso</button></div>
+    <div class="card" style="margin-top:12px;padding:0 12px">
+      <label class="chk"><input type="checkbox" id="optFillHalf" checked> Nus-plot buuxi – ku dar qaybta maqan si uu plot buuxa u noqdo</label>
+      <label class="chk"><input type="checkbox" id="optDedupe" checked> Ka saar nus-plot ku jira plot buuxa (laba jeer la sawiray)</label>
+      <label class="chk"><input type="checkbox" id="optQuadOnly"> Kaliya qaababka afarta gees leh</label>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="btnApply" disabled>Dib u aqoonso</button></div>
   </div>
 
-  <!-- TAB 2 -->
+  <!-- TAB 2 · MIDABEE -->
   <div class="pane" id="t2">
     <h3>Ku dabaq</h3>
     <div class="seg" id="levelSeg"><button data-level="plot" class="on">Plot keliya</button><button data-level="block">Block dhan</button></div>
@@ -362,8 +394,50 @@ table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
       <div class="tool" data-tool="exclude"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>Ka saar<small>plot maaha</small></div>
       <div class="tool" data-tool="pan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>Gacan<small>dhaqaaji</small></div>
     </div>
-    <p class="note" style="margin:6px 0 0">G = Plot ↔ Block. Shift + jiid = sanduuq. Space + jiid = dhaqaaji. Ctrl+Z = ka noqo, Ctrl+Y = soo celi.</p>
+    <p class="note" style="margin:8px 0 0">G = Plot ↔ Block. Shift + jiid = sanduuq. Space + jiid = dhaqaaji. Ctrl+Z = ka noqo, Ctrl+Y = soo celi.</p>
 
+    <h3>Dhaxlayaasha / Midabada</h3>
+    <div class="card heirs" id="heirCard">
+      <div class="heirbar">
+        <label for="heirCount" id="heirLbl">Imisa dhaxle ayaa jira?</label>
+        <div class="stepper">
+          <button id="heirMinus" aria-label="Ka dhim"><svg class="i" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button>
+          <input type="number" id="heirCount" min="0" max="60" inputmode="numeric" value="0">
+          <button id="heirPlus" aria-label="Ku dar"><svg class="i" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+        </div>
+        <button class="btn primary" id="btnHeirApply" style="flex:1">Samee midabada</button>
+      </div>
+      <div class="heirempty" id="heirEmpty"><b>Weli dhaxle ma jiro.</b><br>Geli tirada dhaxlayaasha (tusaale <b>10</b>) oo taabo <b>Samee midabada</b> – mid kasta wuxuu helayaa midab kala duwan. Midab kasta waa la bedeli karaa, waana la kala jabin karaa laba (ama ka badan) si isleeg.</div>
+      <div id="palWrap" hidden>
+        <table class="pal">
+          <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Tiro</th><th>Sheets</th><th style="text-align:right">Farqi</th><th></th><th></th></tr></thead>
+          <tbody id="palBody"></tbody>
+        </table>
+      </div>
+      <div class="legend-total"><span>Aan la qorin</span><span id="unassigned">0</span></div>
+      <div class="legend-total"><span>Wadar (la qoray)</span><span id="assignedTotal">0</span></div>
+      <div class="heirfoot row">
+        <button class="btn small" id="btnAddColor">+ Midab cusub</button>
+        <button class="btn small" id="btnUndo">↶ Ka noqo</button>
+        <button class="btn small" id="btnRedo">↷ Soo celi</button>
+        <button class="btn small danger" id="btnClear">Tirtir midabka</button>
+      </div>
+    </div>
+    <p class="note" style="margin:8px 0 0"><b>Kala jab:</b> badhanka <b>⑂</b> ee safka dhaxle ayaa midabkiisa u kala jabiya laba (ama saddex, afar) midab oo kala duwan – plots-kiisa si isleeg ayaa loo qaybiyaa (tusaale 10 plot → 5 + 5; haddii tiradu fardi tahay, plot dhexe ayaa la wadaagayaa ½).</p>
+
+    <h3>Lakabyada</h3>
+    <div class="card" style="padding:0 12px">
+      <label class="chk"><input type="checkbox" id="optBg" checked> Tus sawirka asalka (PDF)</label>
+      <label class="chk"><input type="checkbox" id="optLabels"> Tus lambarka plot kasta</label>
+      <label class="chk"><input type="checkbox" id="optBlocks" checked> Tus xadka block-yada</label>
+      <label class="chk"><input type="checkbox" id="optBlockLabels"> Tus lambarka block kasta</label>
+      <label class="chk"><input type="checkbox" id="optHalfCount" checked> Nus-plot u tiri 0.5 (haddii kale waa 1)</label>
+      <label class="chk"><input type="checkbox" id="optFocus"> Tus kaliya midabka la doortay</label>
+    </div>
+  </div>
+
+  <!-- TAB 4 · QAYBAHA -->
+  <div class="pane" id="t4">
     <h3>Qaybaha – kala jar khariirada</h3>
     <div class="splitcard" id="splitCard">
       <div class="tools">
@@ -377,58 +451,50 @@ table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
       </div>
       <div class="row" style="margin-top:6px">
         <button class="btn small" id="btnSecSwap">⇄ Rog qaybaha</button>
-        <button class="btn small" id="btnCutClear">Tirtir xariiqda</button>
+        <button class="btn small danger" id="btnCutClear">Tirtir xariiqda</button>
       </div>
       <div class="secnames">
-        <input type="color" id="secColA" value="#0f766e" title="Midabka calaamadda qaybta 1"><input type="text" id="secNameA" value="Qaybta Hore">
-        <input type="color" id="secColB" value="#c2410c" title="Midabka calaamadda qaybta 2"><input type="text" id="secNameB" value="Qaybta Dambe">
+        <input type="color" id="secColA" value="#00796B" title="Midabka calaamadda qaybta 1"><input type="text" id="secNameA" value="Qaybta Hore">
+        <input type="color" id="secColB" value="#E65100" title="Midabka calaamadda qaybta 2"><input type="text" id="secNameB" value="Qaybta Dambe">
       </div>
-      <h3 style="margin-top:14px">Midabee kaliya</h3>
+      <h3 style="margin-top:16px">Midabee kaliya</h3>
       <div class="seg" id="secLimit"><button data-sec="-1" class="on">Labada qayb</button><button data-sec="0">Qaybta Hore</button><button data-sec="1">Qaybta Dambe</button></div>
       <label class="chk"><input type="checkbox" id="optSecTint" checked> Calaamadee qaybaha (midab khafiif ah + magac)</label>
       <div class="secst" id="secStats"></div>
       <table class="sectab" id="secTable"></table>
     </div>
-
-    <h3>Midabada / Dhaxlayaasha</h3>
-    <table class="pal">
-      <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Tiro</th><th>Sheets</th><th style="text-align:right">Farqi</th><th></th></tr></thead>
-      <tbody id="palBody"></tbody>
-    </table>
-    <div class="legend-total"><span>Aan la qorin</span><span id="unassigned">0</span></div>
-    <div class="legend-total" style="border-top:1px solid var(--line)"><span>Wadar (la qoray)</span><span id="assignedTotal">0</span></div>
-    <div class="row" style="margin-top:8px">
-      <button class="btn small" id="btnAddColor">+ Midab cusub</button>
-      <button class="btn small" id="btnUndo">↶ Ka noqo</button>
-      <button class="btn small" id="btnRedo">↷ Soo celi</button>
-      <button class="btn small" id="btnClear">Tirtir dhammaan</button>
-    </div>
-
-    <h3>Muuqaalka</h3>
-    <label class="chk"><input type="checkbox" id="optBg" checked> Tus sawirka asalka (PDF)</label>
-    <label class="chk"><input type="checkbox" id="optLabels"> Tus lambarka plot kasta</label>
-    <label class="chk"><input type="checkbox" id="optBlocks" checked> Tus xadka block-yada</label>
-    <label class="chk"><input type="checkbox" id="optBlockLabels"> Tus lambarka block kasta</label>
-    <label class="chk"><input type="checkbox" id="optHalfCount" checked> Nus-plot u tiri 0.5 (haddii kale waa 1)</label>
-    <label class="chk"><input type="checkbox" id="optFocus"> Tus kaliya midabka la doortay</label>
   </div>
 
-  <!-- TAB 3 -->
+  <!-- TAB 3 · EXPORT -->
   <div class="pane" id="t3">
     <h3>Cinwaanka</h3>
-    <input type="text" id="title" value="Qaybinta Plots-ka" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">
-    <input type="text" id="subtitle" placeholder="Qoraal hoose (ikhtiyaari)" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">
+    <label class="field"><span>Cinwaanka</span><input type="text" id="title" value="Qaybinta Plots-ka"></label>
+    <label class="field"><span>Qoraal hoose (ikhtiyaari)</span><input type="text" id="subtitle"></label>
+
+    <h3>Dooro midabada la export-garaynayo</h3>
+    <div class="card">
+      <div class="exhead">
+        <span class="badge" id="exCount">0 / 0 la doortay</span>
+        <button class="btn small" id="exAllBtn">Dhammaan</button>
+        <button class="btn small" id="exNoneBtn">Midna</button>
+      </div>
+      <div id="exList"></div>
+      <div class="exempty" id="exEmpty">Weli dhaxle ma jiro – Tab “Midabee” ka samee.</div>
+    </div>
+    <p class="note" style="margin:6px 0 0">Hal, laba, saddex ama dhammaan midabada dooro. PDF, PNG, SVG iyo CSV waxay muujinayaan kuwa la doortay oo keliya (kuwa kale way madoobaadaan / waa laga saaraa). Mashruuc .json had iyo jeer waa buuxaa.</p>
 
     <h3>PDF</h3>
-    <label class="chk"><input type="checkbox" id="exAll" checked> Bog guud (dhammaan midabada)</label>
-    <label class="chk"><input type="checkbox" id="exEach" checked> Bog gaar ah midab kasta (lambaro leh)</label>
-    <label class="chk"><input type="checkbox" id="exTable" checked> Bog isbarbardhig (Tiro vs Sheets)</label>
-    <label class="chk"><input type="checkbox" id="exBlocks" checked> Ku sawir xadka block-yada</label>
-    <label class="chk"><input type="checkbox" id="exBg" checked> Ku dar sawirka asalka (xadka, waddooyinka)</label>
-    <div class="row"><button class="btn primary" id="btnPdf" disabled>⬇ Soo deji PDF</button></div>
+    <div class="card" style="padding:0 12px">
+      <label class="chk"><input type="checkbox" id="exAll" checked> Bog guud (midabada la doortay)</label>
+      <label class="chk"><input type="checkbox" id="exEach" checked> Bog gaar ah midab kasta (lambaro leh)</label>
+      <label class="chk"><input type="checkbox" id="exTable" checked> Bog isbarbardhig (Tiro vs Sheets)</label>
+      <label class="chk"><input type="checkbox" id="exBlocks" checked> Ku sawir xadka block-yada</label>
+      <label class="chk"><input type="checkbox" id="exBg" checked> Ku dar sawirka asalka (xadka, waddooyinka)</label>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="btnPdf" disabled>⬇ Soo deji PDF</button></div>
 
     <h3>Faylal kale</h3>
-    <div class="row">
+    <div class="dl">
       <button class="btn" id="btnPng" disabled>PNG</button>
       <button class="btn" id="btnSvg" disabled>SVG</button>
       <button class="btn" id="btnCsv" disabled>CSV</button>
@@ -438,12 +504,12 @@ table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
 
     <h3>Tilmaamo</h3>
     <div class="hint"><ol style="margin:0;padding-left:18px">
-      <li>Tab 1: PDF fur, kooxda plots-ka hubi.</li>
-      <li>Tab 2: midab dooro (fure 1–9), plots-ka guji ama jiid. <b>Block dhan</b> dooro si hal guji uu block oo dhan u midabeeyo.</li>
+      <li>Fayl: PDF fur, kooxda plots-ka hubi.</li>
+      <li>Midabee: geli <b>tirada dhaxlayaasha</b> (tusaale 10) → midab kala duwan ayaa la sameeyaa. Midab dooro (fure 1–9), plots-ka guji ama jiid. <b>Block dhan</b> dooro si hal guji uu block oo dhan u midabeeyo.</li>
+      <li>Midab hal ah u kala jab laba: badhanka <b>⑂</b> ee safka dhaxlaha.</li>
       <li>Plot la wada leeyahay: <b>Wadaag ½</b>, labada midab mid-mid u guji. Mar labaad guji si aad u rogto xariiqda kala qaybisa.</li>
-      <li>Ku qor tirada Sheets-ka si farqiga loo arko.</li>
-      <li>Qaybaha: <b>Xariiq qaybi</b> dooro, xadka u dhexeeya labada qaybood dhibco ku guji, kadib <b>Dhammee</b>. Qayb kasta tiradeeda gooni ayaa loo tiriyaa, export-kana waa lagu calaamadeeyaa.</li>
-      <li>Tab 3: export samee.</li>
+      <li>Qaybaha: <b>Xariiq qaybi</b> dooro, xadka u dhexeeya labada qaybood dhibco ku guji, kadib <b>Dhammee</b>.</li>
+      <li>Export: dooro dhaxlayaasha, kadib PDF / PNG / SVG / CSV.</li>
     </ol></div>
   </div>
 </aside>
@@ -458,16 +524,22 @@ table.sectab tr.tot td{font-weight:750;border-top:2px solid var(--line-2)}
     <g id="world"><image id="bg" x="0" y="0" opacity=".9"/><g id="plots"></g><g id="blocks"></g><g id="secLayer"></g><polygon id="hoverBlk" style="display:none"/><g id="labels"></g><rect id="box" style="display:none"/></g>
   </svg>
   <div class="topbar">
-    <div class="chip" id="activeChip"><span class="sw" id="activeSw"></span><span id="activeName">—</span></div>
-    <div class="ur"><button id="tbUndo" title="Ka noqo (Ctrl+Z)" disabled>↶ Ka noqo</button><button id="tbRedo" title="Soo celi (Ctrl+Y)" disabled>↷ Soo celi</button></div>
-    <div class="zoom" style="margin-left:auto"><button id="zIn" title="Soo dhawee">+</button><button id="zOut" title="Fogee">−</button><button id="zFit" title="Ku habee shaashadda">⤢</button></div>
+    <button class="chip" id="activeChip" title="Fur dhaxlayaasha"><span class="sw" id="activeSw"></span><span id="activeName">—</span></button>
+    <div class="zoom">
+      <button id="zIn" title="Soo dhawee" aria-label="Soo dhawee"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+      <button id="zOut" title="Fogee" aria-label="Fogee"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button>
+      <button id="zFit" title="Ku habee shaashadda" aria-label="Ku habee shaashadda"><svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg></button>
+    </div>
   </div>
-  <div id="empty"><b>Weli khariirad lama furin</b><span>Ka fur PDF vector ah Tab 1, ama halkan ku tuur.</span></div>
+  <button class="fab" id="fabHeirs" title="Dhaxlayaasha" aria-label="Fur dhaxlayaasha"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></button>
+  <div id="snack" role="status"><span></span><button type="button"></button></div>
+  <div id="empty"><b>Weli khariirad lama furin</b><span>Fur PDF vector ah, ama halkan ku tuur.</span><button class="btn primary" id="btnEmptyOpen">Fur PDF</button></div>
   <div id="busy">Waa la akhrinayaa…</div>
   <div id="tip"></div>
 </main>
 <div id="modal" role="dialog" aria-modal="true"><div class="card"><h2 id="mTitle"></h2><p id="mText"></p><label class="chk" id="mKeepWrap"><input type="checkbox" id="mKeep" checked> Ku hay liiska midabada iyo magacyada</label><div class="acts" id="mActs"></div></div></div>
 </div>
+
 
 <script>
 (() => {
@@ -477,16 +549,13 @@ const $$ = s => [...document.querySelectorAll(s)];
 const SVGNS = 'http://www.w3.org/2000/svg';
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-const DEFAULT_PALETTE = [
-  ['Islaamaha','#990000'],['Cabdi','#00e5e5'],['Xasan','#ffe600'],['Maxamed','#e8bfd0'],['Yaasiin','#a9d18e'],
-  ['Nimco & Xaliimo','#9900ff'],['Cawo & Caasha','#ff9900'],['Canab & Faadumo','#1f3fff'],['Aamina','#3d8b37'],['Gray','#9e9e9e']
-].map(([name,color]) => ({name,color,target:''}));
+const DEFAULT_PALETTE = [];   // clean start: heirs are created from the count the user types
 
 const S = {
   pdf:null, fileName:'', pageNum:1, W:0, H:0, bgURL:'',
   polys:[], groups:[], plots:[], palette:JSON.parse(JSON.stringify(DEFAULT_PALETTE)),
   active:0, tool:'paint', level:'plot', blocks:[], blockSrc:'', undo:[], redo:[], vb:null,
-  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#0f766e','#c2410c'], flip:false, poly:null}, cutDraft:[], secLimit:-1
+  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#00796B','#E65100'], flip:false, poly:null}, cutDraft:[], secLimit:-1
 };
 
 /* ---------------- tabs ---------------- */
@@ -1122,26 +1191,28 @@ function renderPalette(){
       <td class="cnt">${fmt(c[i].n)}</td>
       <td><input type="number" step="0.5" value="${pc.target}"></td>
       <td class="diff ${d === null ? '' : d === 0 ? 'ok' : 'bad'}">${d === null ? '' : d === 0 ? '✓' : (d > 0 ? '+' : '−') + fmt(Math.abs(d))}</td>
-      <td><button class="x" title="Tirtir">×</button></td>`;
+      <td><button class="sp" title="Kala jab midabkan (si isleeg)" aria-label="Kala jab"><svg viewBox="0 0 24 24"><path d="M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4zm-4 0H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3z"/></svg></button></td>
+      <td><button class="x" title="Tirtir" aria-label="Tirtir"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></td>`;
     tr.onclick = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return; setActive(i); };
     const [col, name, tgtIn] = tr.querySelectorAll('input');
     col.oninput = () => { pc.color = col.value; S.plots.forEach((p, k) => { if (p.owners.includes(i)) renderPlot(k); }); updateChip(); };
-    col.onchange = () => { renderLabels(); save(); };
+    col.onchange = () => { renderLabels(); renderExList(); save(); };
     name.onfocus = () => setActive(i, true);
-    name.onchange = () => { pc.name = name.value; updateChip(); save(); };
+    name.onchange = () => { pc.name = name.value; updateChip(); renderExList(); save(); };
     tgtIn.onchange = () => { pc.target = tgtIn.value; renderPalette(); save(); };
     tr.querySelector('.x').onclick = () => removeColor(i);
+    tr.querySelector('.sp').onclick = () => askSplit(i);
     tb.appendChild(tr);
   });
   $('#unassigned').textContent = fmt(un);
   $('#assignedTotal').textContent = fmt(tot);
-  updateChip(); renderSecPanel();
+  updateChip(); renderSecPanel(); renderHeirUI(); renderExList();
 }
 function updateChip(){
   const pc = S.palette[S.active];
   $('#activeSw').style.background = pc ? pc.color : 'transparent';
   const toolName = {paint:'Rinji', share:'Wadaag ½', erase:'Tirtir', half:'Nus ↔ Buuxa', exclude:'Ka saar', pan:'Gacan', cut:'Xariiq qaybi', sec:'Beddel qayb'}[S.tool];
-  $('#activeName').textContent = (pc ? pc.name : '—') + ' · ' + toolName + (S.level === 'block' && ['paint','erase','exclude','sec'].includes(S.tool) ? ' · Block dhan' : '') + (S.split.line && S.secLimit >= 0 && ['paint','erase','share'].includes(S.tool) ? ' · ' + secName(S.secLimit) : '');
+  $('#activeName').textContent = (pc ? pc.name : 'Dhaxle ma jiro') + ' · ' + toolName + (S.level === 'block' && ['paint','erase','exclude','sec'].includes(S.tool) ? ' · Block dhan' : '') + (S.split.line && S.secLimit >= 0 && ['paint','erase','share'].includes(S.tool) ? ' · ' + secName(S.secLimit) : '');
 }
 function setActive(i, quiet){
   S.active = i;
@@ -1158,10 +1229,10 @@ function removeColor(i){
   renderAll(); save();
 }
 $('#btnAddColor').onclick = () => {
-  const hues = ['#e11d48','#7c3aed','#0891b2','#65a30d','#ea580c','#db2777','#4f46e5','#059669','#ca8a04'];
-  S.palette.push({name:'Dhaxle ' + (S.palette.length+1), color: hues[S.palette.length % hues.length], target:''});
+  const [color] = genColors(1, S.palette.map(p => p.color));
+  S.palette.push({name:'Dhaxle ' + (S.palette.length+1), color, target:''});
   S.active = S.palette.length - 1; renderPalette(); save();
-  const inputs = $$('#palBody input[type=text]'); inputs[inputs.length-1].select();
+  const inputs = $$('#palBody input[type=text]'); if (inputs.length) inputs[inputs.length-1].select();
 };
 $('#btnClear').onclick = () => {
   if (!confirm('Midabka dhammaan plots-ka ma ka qaadaa?')) return;
@@ -1170,6 +1241,135 @@ $('#btnClear').onclick = () => {
   act.forEach(a => a.after = snap(S.plots[a.i]));
   pushUndo(act); renderAll(); save();
 };
+
+/* ---------------- heirs: count → distinct colours · split a colour · export selection ---------------- */
+const esc = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+let toastT = null;
+function toast(msg, label, fn){
+  const el = $('#snack'), b = el.querySelector('button');
+  el.querySelector('span').textContent = msg;
+  b.style.display = label ? '' : 'none'; b.textContent = label || '';
+  b.onclick = () => { el.classList.remove('on'); fn && fn(); };
+  el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 6000);
+}
+function openHeirs(){ gotoTab('t2'); $('#sheetMin').checked = false; const c = $('#heirCard'); c && c.scrollIntoView({block:'start', behavior:'smooth'}); }
+let hintAt = 0;
+function noHeirHint(){ const t = Date.now(); if (t - hintAt < 4000) return; hintAt = t; toast('Marka hore geli tirada dhaxlayaasha', 'Fur', openHeirs); }
+
+/* distinct colours: a hand-picked high-contrast list first, then golden-angle hues */
+const BASE_COLORS = ['#e6194b','#3cb44b','#4363d8','#ffe119','#f58231','#911eb4','#46f0f0','#f032e6','#9a6324','#bcf60c','#008080','#e6beff','#800000','#aaffc3','#808000','#ffd8b1','#000075','#fabebe','#808080','#fffac8'];
+const hex2rgb = h => { h = h.replace('#',''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; };
+const rgbDist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+function hsl2hex(h, s, l){
+  s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
+  return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function genColors(n, existing){
+  const taken = (existing || []).map(hex2rgb), out = [];
+  const pool = BASE_COLORS.slice();
+  for (let k = 0; k < 240; k++) pool.push(hsl2hex((k * 137.508) % 360, 62 + (k % 3) * 12, 38 + (k % 4) * 8));
+  [64, 44, 24, 0].forEach(th => {
+    if (out.length >= n) return;
+    pool.forEach(c => {
+      if (out.length >= n) return;
+      const r = hex2rgb(c);
+      if (taken.every(t => rgbDist(t, r) >= th) && out.every(o => rgbDist(hex2rgb(o), r) >= th) && !out.includes(c)) out.push(c);
+    });
+  });
+  return out.slice(0, n);
+}
+
+/* set how many heirs exist; every new one gets its own colour */
+function setHeirCount(n){
+  n = Math.max(0, Math.min(60, Math.floor(+n || 0)));
+  const cur = S.palette.length;
+  if (n === cur) { renderHeirUI(); return; }
+  if (n > cur) {
+    const cols = genColors(n - cur, S.palette.map(p => p.color));
+    cols.forEach((color, j) => S.palette.push({name:'Dhaxle ' + (cur + j + 1), color, target:''}));
+    if (!cur) S.active = 0;
+    renderPalette(); save();
+    toast(`${n - cur} midab oo kala duwan ayaa la sameeyay (${n} dhaxle)`);
+    return;
+  }
+  const used = S.plots.some(p => p.owners.some(o => o >= n));
+  if (used && !confirm(`${cur - n} dhaxle ayaa la tirtirayaa, plots-kooda way bannaanaanayaan. Ma sii wadaa?`)) { renderHeirUI(); return; }
+  S.palette.length = n;
+  S.plots.forEach(p => { p.owners = p.owners.filter(o => o < n); if (p.owners.length < 2) p.axis = null; });
+  if (S.active >= n) S.active = Math.max(0, n - 1);
+  S.undo = []; S.redo = []; updateUndoUI(); renderAll(); save();
+}
+function renderHeirUI(){
+  const has = S.palette.length > 0, inp = $('#heirCount');
+  $('#heirEmpty').hidden = has; $('#palWrap').hidden = !has;
+  if (document.activeElement !== inp) inp.value = S.palette.length;
+  $('#btnHeirApply').textContent = has ? 'Dabaq tirada' : 'Samee midabada';
+  $('#heirLbl').textContent = has ? `Tirada dhaxlayaasha (hadda ${S.palette.length})` : 'Imisa dhaxle ayaa jira?';
+}
+$('#heirMinus').onclick = () => { const i = $('#heirCount'); i.value = Math.max(0, (+i.value || 0) - 1); };
+$('#heirPlus').onclick = () => { const i = $('#heirCount'); i.value = Math.min(60, (+i.value || 0) + 1); };
+$('#btnHeirApply').onclick = () => setHeirCount($('#heirCount').value);
+$('#heirCount').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); setHeirCount($('#heirCount').value); } };
+$('#fabHeirs').onclick = openHeirs; $('#activeChip').onclick = openHeirs;
+$('#btnEmptyOpen').onclick = () => fileIn.click();
+
+/* split one colour into k different colours, sharing its plots equally (10 plots → 5 + 5) */
+function askSplit(i){
+  const pc = S.palette[i], n = counts().c[i].n;
+  if (!n) { toast(`${pc.name} plots ma leh – marka hore midabee`); return; }
+  ask('Kala jab: ' + pc.name, `Wuxuu hadda leeyahay ${fmt(n)} plot. Imisa midab oo kala duwan ayaa loo kala qaybinayaa, si isleeg?`,
+    [[2,'Laba midab'],[3,'Saddex midab'],[4,'Afar midab'],[0,'Jooji','ghost']]).then(k => { if (k) splitColor(i, k); });
+}
+function splitColor(i, k){
+  const A = S.palette[i];
+  const list = S.plots.map((p, idx) => ({p, idx})).filter(({p}) => !p.ex && p.owners.length === 1 && p.owners[0] === i);
+  if (!list.length) { toast(`${A.name} plot buuxa ma leh oo la kala jabin karo`); return; }
+  list.sort((a, b) => ((a.p.block ?? 1e9) - (b.p.block ?? 1e9)) || (a.p.id - b.p.id));
+  const n = list.reduce((s, {p}) => s + weight(p), 0), part = n / k, eps = 1e-6;
+  const at = S.palette.length;
+  const items = genColors(k - 1, S.palette.map(x => x.color)).map((color, j) => ({name: A.name + ' (' + (j + 2) + ')', color, target: ''}));
+  S.palette.push(...items);
+  const ids = [i, ...items.map((_, j) => at + j)];
+  const acts = [{palAdd: true, at, items: JSON.parse(JSON.stringify(items))}];
+  let acc = 0;
+  list.forEach(({p, idx}) => {
+    const w = weight(p), s0 = acc, e0 = acc + w; acc = e0;
+    const before = snap(p);
+    const ps = Math.min(k - 1, Math.floor((s0 + eps) / part)), pe = Math.min(k - 1, Math.floor((e0 - eps) / part));
+    if (ps === pe) { p.owners = [ids[ps]]; p.axis = null; }
+    else {
+      const b = pe * part, left = b - s0, right = e0 - b;
+      if (pe === ps + 1 && Math.abs(left - right) < eps) { p.owners = [ids[ps], ids[pe]]; p.axis = defaultAxis(p); }   // plot in the middle → shared ½ / ½
+      else { p.owners = [ids[left >= right ? ps : pe]]; p.axis = null; }
+    }
+    acts.push({i: idx, before, after: snap(p)});
+  });
+  pushUndo(acts); renderAll(); save();
+  const c = counts().c;
+  toast(ids.map(j => `${S.palette[j].name} ${fmt(c[j].n)}`).join(' · '), 'Ka noqo', doUndo);
+}
+
+/* export selection: pc.exp === false means "not exported" */
+const exSel = () => S.palette.map((_, i) => i).filter(i => S.palette[i].exp !== false);
+const exSubset = () => S.palette.length > 0 && exSel().length < S.palette.length;
+function exGuard(){ if (S.palette.length && !exSel().length) { toast('Dooro ugu yaraan hal dhaxle oo la export-garayn doono'); return false; } return true; }
+function renderExCount(){ $('#exCount').textContent = `${exSel().length} / ${S.palette.length} la doortay`; }
+function renderExList(){
+  const box = $('#exList'); box.innerHTML = '';
+  const {c} = counts();
+  S.palette.forEach((pc, i) => {
+    const lab = document.createElement('label'); lab.className = 'exrow';
+    lab.innerHTML = `<input type="checkbox" ${pc.exp !== false ? 'checked' : ''}><span class="sw" style="background:${pc.color}"></span><span class="nm">${esc(pc.name)}</span><span class="ct">${fmt(c[i].n)}</span>`;
+    lab.querySelector('input').onchange = e => { pc.exp = e.target.checked; renderExCount(); save(); };
+    box.appendChild(lab);
+  });
+  $('#exEmpty').hidden = S.palette.length > 0; $('#exList').hidden = !S.palette.length;
+  $('#exAllBtn').disabled = $('#exNoneBtn').disabled = !S.palette.length;
+  renderExCount();
+}
+$('#exAllBtn').onclick = () => { S.palette.forEach(p => p.exp = true); renderExList(); save(); };
+$('#exNoneBtn').onclick = () => { S.palette.forEach(p => p.exp = false); renderExList(); save(); };
 
 /* ---------------- tools ---------------- */
 $$('.tool').forEach(t => t.onclick = () => setTool(t.dataset.tool));
@@ -1198,10 +1398,11 @@ function applyTool(i, dragging, secTo){
   const a = S.active;
   switch (S.tool) {
     case 'sec': { if (!S.split.line || p.ex) return; if (dragging) return; const to = secTo === 0 || secTo === 1 ? secTo : 1 - secOf(p); p.secOv = to === p.secAuto ? null : to; break; }
-    case 'paint': if (p.ex || !S.palette.length) return; p.owners = [a]; p.axis = null; break;
+    case 'paint': if (!S.palette.length) { noHeirHint(); return; } if (p.ex) return; p.owners = [a]; p.axis = null; break;
     case 'erase': if (p.ex) return; p.owners = []; p.axis = null; break;
     case 'share':
-      if (p.ex || !S.palette.length) return;
+      if (!S.palette.length) { noHeirHint(); return; }
+      if (p.ex) return;
       if (dragging && action && action.done.size) return;
       if (!p.owners.length) p.owners = [a];
       else if (p.owners.length === 1) { if (p.owners[0] !== a) { p.owners = [p.owners[0], a]; p.axis = defaultAxis(p); } }
@@ -1226,6 +1427,11 @@ function updateUndoUI(){
 }
 function restore(list, key){
   list.forEach(a => {
+    if (a.palAdd) {
+      if (key === 'before') { if (S.palette.length === a.at + a.items.length) { S.palette.length = a.at; if (S.active >= S.palette.length) S.active = Math.max(0, S.palette.length - 1); } }
+      else if (S.palette.length === a.at) a.items.forEach(it => S.palette.push(JSON.parse(JSON.stringify(it))));
+      return;
+    }
     if (a.split) { const v = JSON.parse(JSON.stringify(a[key])); S.split.line = v.line; S.split.flip = v.flip; if (a.swapOv) S.plots.forEach(p => { if (p.secOv === 0 || p.secOv === 1) p.secOv = 1 - p.secOv; }); return; }
     Object.assign(S.plots[a.i], JSON.parse(JSON.stringify(a[key])));
   });
@@ -1440,21 +1646,31 @@ function download(blob, name){ const a = document.createElement('a'); a.href = U
 const baseName = () => ($('#title').value || 'Qaybinta').replace(/[^\w\-]+/g,'_');
 $('#btnJson').onclick = () => download(new Blob([JSON.stringify(projectData())], {type:'application/json'}), baseName() + '.json');
 $('#btnCsv').onclick = () => {
+  if (!exGuard()) return;
+  const sel = new Set(exSel()), subset = exSubset();
   const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Qayb','Xaalad','Qaybta khariirada']];
   S.plots.forEach(p => {
+    if (subset && !p.owners.some(o => sel.has(o))) return;
     const n = p.owners.map(o => S.palette[o] ? S.palette[o].name : '');
     rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', secOf(p) === 0 || secOf(p) === 1 ? secName(secOf(p)) : '']);
   });
   const SL = !!S.split.line;
   rows.push([]); rows.push(['Magac','Tiro','Blocks dhan','Sheets','Farqi'].concat(SL ? [secName(0), secName(1)] : []));
   const {c, un, sec} = counts();
-  S.palette.forEach((pc, i) => { const t = parseFloat(pc.target); rows.push([pc.name, fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)].concat(SL ? [fmt(c[i].s[0]), fmt(c[i].s[1])] : [])); });
-  if (SL) rows.push(['Aan la qorin', fmt(un), '', '', '', fmt(sec.un[0]), fmt(sec.un[1])]);
+  S.palette.forEach((pc, i) => { if (subset && !sel.has(i)) return; const t = parseFloat(pc.target); rows.push([pc.name, fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)].concat(SL ? [fmt(c[i].s[0]), fmt(c[i].s[1])] : [])); });
+  if (SL && !subset) rows.push(['Aan la qorin', fmt(un), '', '', '', fmt(sec.un[0]), fmt(sec.un[1])]);
   const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
   download(new Blob([csv], {type:'text/csv'}), baseName() + '.csv');
 };
 $('#btnSvg').onclick = () => {
+  if (!exGuard()) return;
+  const sel = new Set(exSel()), subset = exSubset();
   const clone = svg.cloneNode(true);
+  if (subset) clone.querySelectorAll('#plots [data-i]').forEach(g => {
+    const p = S.plots[+g.dataset.i]; if (!p || !p.owners.length) return;
+    const polys = g.querySelectorAll('polygon.plot:not(.ex)');
+    p.owners.forEach((o, k) => { if (!sel.has(o) && polys[k]) polys[k].setAttribute('fill', '#f6f7f9'); });
+  });
   clone.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); clone.setAttribute('width', S.W); clone.setAttribute('height', S.H);
   clone.querySelector('#box').remove();
   const st = document.createElementNS(SVGNS, 'style');
@@ -1471,14 +1687,17 @@ function drawCanvas(scale, highlight){
 }
 function pathOf(ctx, pts){ ctx.beginPath(); pts.forEach((p,k) => k ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); }
 $('#btnPng').onclick = async () => {
+  if (!exGuard()) return;
+  const sel = new Set(exSel()), subset = exSubset();
+  const colX = o => (!subset || sel.has(o)) ? colorOf(o) : '#f6f7f9';
   const scale = Math.min(4, 8000/Math.max(S.W,S.H));
   const {cv, ctx} = drawCanvas(scale);
   if ($('#optBg').checked && S.bgURL) { const img = new Image(); img.src = S.bgURL; await img.decode(); ctx.drawImage(img, 0, 0, S.W, S.H); }
   S.plots.forEach(p => {
     if (p.ex) return;
     const hv = p.owners.length === 2 ? halves(p) : null;
-    if (hv) p.owners.forEach((o,k) => { pathOf(ctx, hv[k]); ctx.fillStyle = colorOf(o); ctx.fill(); });
-    else { pathOf(ctx, p.pts); ctx.fillStyle = p.owners.length ? colorOf(p.owners[0]) : 'rgba(255,255,255,.6)'; ctx.fill(); }
+    if (hv) p.owners.forEach((o,k) => { pathOf(ctx, hv[k]); ctx.fillStyle = colX(o); ctx.fill(); });
+    else { pathOf(ctx, p.pts); ctx.fillStyle = p.owners.length ? colX(p.owners[0]) : 'rgba(255,255,255,.6)'; ctx.fill(); }
     if (!p.owners.length && S.split.line && $('#optSecTint').checked) { const sk = secOf(p); if (sk === 0 || sk === 1) { pathOf(ctx, p.pts); ctx.globalAlpha = 0.16; ctx.fillStyle = S.split.colors[sk]; ctx.fill(); ctx.globalAlpha = 1; } }
     pathOf(ctx, p.pts); ctx.strokeStyle = '#5b6573'; ctx.lineWidth = 0.35; ctx.stroke();
     if (hv) { ctx.setLineDash([1.2,0.8]); ctx.strokeStyle = '#111827'; ctx.lineWidth = 0.6; hv.forEach(h => { pathOf(ctx,h); ctx.stroke(); }); ctx.setLineDash([]); }
@@ -1502,6 +1721,9 @@ $('#btnPdf').onclick = async () => {
   busy(false);
 };
 async function buildPdf(){
+  if (!exGuard()) return;
+  const sel = new Set(exSel()), subset = exSubset(), hlAll = subset ? sel : null;
+  const sheetTotal = () => S.palette.reduce((s, pc, i) => s + ((!subset || sel.has(i)) ? (parseFloat(pc.target) || 0) : 0), 0);
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF({orientation:'landscape', unit:'pt', format:'a4'});
   const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
@@ -1537,28 +1759,29 @@ async function buildPdf(){
     if (dash) doc.setLineDashPattern([], 0);
   }
   const order = live.slice().sort((a,b) => a.id - b.id);
-  function drawMap(highlight){
+  function drawMap(hl, numIdx){
+    const num = numIdx === undefined ? null : numIdx;
     doc.setFillColor(255,255,255); doc.rect(MX, MY, MW, MH, 'F');
     if (bgData) { const a = T([X0,Y0]), b = T([X1,Y1]); doc.addImage(bgData, 'JPEG', a[0], a[1], b[0]-a[0], b[1]-a[1], 'bgmap', 'FAST'); }
     const numbered = [];
     order.forEach(p => {
-      const on = o => highlight === null || o === highlight;
+      const on = o => hl === null || hl.has(o);
       if (p.owners.length === 2 && halves(p)) {
         const hv = halves(p);
         p.owners.forEach((o,k) => poly(hv[k], on(o) ? colorOf(o) : '#f6f7f9', null));
         const any = p.owners.some(on);
         poly(p.pts, null, any ? '#55606e' : '#c9d0d8', 0.35);
         if (any) hv.forEach(h => poly(h, null, '#111827', 0.6, [1.2,0.8]));
-        if (highlight !== null && p.owners.includes(highlight)) numbered.push({p, half: hv[p.owners.indexOf(highlight)]});
+        if (num !== null && p.owners.includes(num)) numbered.push({p, half: hv[p.owners.indexOf(num)]});
       } else if (p.owners.length) {
         const o = p.owners[0], v = on(o);
         poly(p.pts, v ? colorOf(o) : '#f6f7f9', v ? '#55606e' : '#c9d0d8', 0.35);
         if (p.owners.length === 2) { /* non-quad shared */ }
-        if (highlight !== null && p.owners.includes(highlight)) numbered.push({p});
+        if (num !== null && p.owners.includes(num)) numbered.push({p});
       } else {
-        poly(p.pts, bgData ? null : '#ffffff', highlight === null ? '#9aa3ae' : '#d3d9e0', 0.3);
+        poly(p.pts, bgData ? null : '#ffffff', hl === null ? '#9aa3ae' : '#d3d9e0', 0.3);
       }
-      if (p.half && (highlight === null || p.owners.includes(highlight))) poly(shrinkPts(p.pts), null, '#111827', 0.35, [1,1]);
+      if (p.half && (hl === null || p.owners.some(o => hl.has(o)))) poly(shrinkPts(p.pts), null, '#111827', 0.35, [1,1]);
     });
     if ($('#exBlocks').checked) S.blocks.forEach(b => { if (b.poly && b.poly.length > 2) poly(b.poly, null, '#374151', 0.7); });
     if (S.split.line) {
@@ -1571,12 +1794,12 @@ async function buildPdf(){
         doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...rgb(S.split.colors[k]));
         doc.text(secName(k).toUpperCase(), Math.max(MX+30, Math.min(MX+MW-30, Q[0])), Math.max(MY+12, Q[1]), {align:'center'}); });
     }
-    if (highlight !== null) {
+    if (num !== null) {
       numbered.forEach((it, k) => {
         const c = it.half ? centroid(it.half) : [it.p.cx, it.p.cy]; const P = T(c);
         const fs = Math.max(3, Math.min(7, Math.sqrt(it.p.area)*sc*0.3));
         doc.setFont('helvetica','bold'); doc.setFontSize(fs * (it.half ? 0.85 : 1));
-        doc.setTextColor(...rgb(textColor(colorOf(highlight))));
+        doc.setTextColor(...rgb(textColor(colorOf(num))));
         doc.text(String(k+1) + (it.half ? '\u00bd' : ''), P[0], P[1] + fs*0.35, {align:'center'});
       });
     }
@@ -1596,7 +1819,7 @@ async function buildPdf(){
   const {c, un, sec} = counts();
   const pages = [];
   if ($('#exAll').checked) pages.push('all');
-  if ($('#exEach').checked) S.palette.forEach((_, i) => { if (c[i].n > 0 || S.palette[i].target !== '') pages.push(i); });
+  if ($('#exEach').checked) S.palette.forEach((_, i) => { if (!sel.has(i)) return; if (c[i].n > 0 || S.palette[i].target !== '') pages.push(i); });
   if ($('#exTable').checked) pages.push('table');
   if (!pages.length) { alert('Dooro ugu yaraan hal nooc oo bog ah.'); return; }
   const total = pages.length;
@@ -1604,8 +1827,8 @@ async function buildPdf(){
     if (k) doc.addPage();
     const label = `${k+1} / ${total}`;
     if (pg === 'all') {
-      drawMap(null);
-      header(title, sub || 'Dhammaan midabada', label);
+      drawMap(hlAll);
+      header(title, sub || (subset ? 'Midabada la doortay: ' + S.palette.filter((_, i) => sel.has(i)).map(x => x.name).join(', ') : 'Dhammaan midabada'), label);
       let y = 86;
       if (S.split.line) {
         const xA = SX+SW-118, xB = SX+SW-80, xW = SX+SW-40, xS = SX+SW;
@@ -1613,6 +1836,7 @@ async function buildPdf(){
         doc.text('Magac', SX+16, y); doc.text(secShort(0), xA, y, {align:'right'}); doc.text(secShort(1), xB, y, {align:'right'}); doc.text('Wadar', xW, y, {align:'right'}); doc.text('Sheets', xS, y, {align:'right'});
         const tt = [0,0,0];
         S.palette.forEach((pc, i) => {
+          if (subset && !sel.has(i)) return;
           y += 15; tt[0] += c[i].s[0]; tt[1] += c[i].s[1]; tt[2] += c[i].n;
           doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-7, 11, 9, 'FD');
           doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name.slice(0,22), SX+16, y);
@@ -1621,11 +1845,11 @@ async function buildPdf(){
           const t = parseFloat(pc.target); doc.setFont('helvetica','normal');
           if (!isNaN(t)) { doc.setTextColor(...(c[i].n === t ? [21,128,61] : [180,83,9])); doc.text(fmt(t), xS, y, {align:'right'}); }
         });
-        y += 15; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal'); doc.setFillColor(255,255,255); doc.rect(SX, y-7, 11, 9, 'FD');
-        doc.text('Aan la qorin', SX+16, y); doc.text(fmt(sec.un[0]), xA, y, {align:'right'}); doc.text(fmt(sec.un[1]), xB, y, {align:'right'}); doc.text(fmt(un), xW, y, {align:'right'});
+        if (!subset) { y += 15; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal'); doc.setFillColor(255,255,255); doc.rect(SX, y-7, 11, 9, 'FD');
+        doc.text('Aan la qorin', SX+16, y); doc.text(fmt(sec.un[0]), xA, y, {align:'right'}); doc.text(fmt(sec.un[1]), xB, y, {align:'right'}); doc.text(fmt(un), xW, y, {align:'right'}); }
         y += 8; doc.setDrawColor(156,163,175); doc.line(SX, y, PW-18, y); y += 12;
-        doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tt[0] + sec.un[0]), xA, y, {align:'right'}); doc.text(fmt(tt[1] + sec.un[1]), xB, y, {align:'right'}); doc.text(fmt(tt[2] + un), xW, y, {align:'right'});
-        const st = S.palette.reduce((s, pc) => s + (parseFloat(pc.target) || 0), 0); if (st) doc.text(fmt(st), xS, y, {align:'right'});
+        doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tt[0] + (subset ? 0 : sec.un[0])), xA, y, {align:'right'}); doc.text(fmt(tt[1] + (subset ? 0 : sec.un[1])), xB, y, {align:'right'}); doc.text(fmt(tt[2] + (subset ? 0 : un)), xW, y, {align:'right'});
+        const st = sheetTotal(); if (st) doc.text(fmt(st), xS, y, {align:'right'});
         y += 22; doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(107,114,128);
         doc.text('Xariiqda madow = xadka ' + secName(0) + ' iyo ' + secName(1) + '.', SX, y, {maxWidth: SW});
       } else {
@@ -1633,6 +1857,7 @@ async function buildPdf(){
       doc.text('Magac', SX+16, y); doc.text('Tiro', SX+SW-70, y, {align:'right'}); doc.text('Sheets', SX+SW-30, y, {align:'right'}); doc.text('Farqi', SX+SW, y, {align:'right'});
       let tot = 0;
       S.palette.forEach((pc, i) => {
+        if (subset && !sel.has(i)) return;
         y += 15; tot += c[i].n;
         doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-7, 11, 9, 'FD');
         doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name.slice(0,26), SX+16, y);
@@ -1642,10 +1867,10 @@ async function buildPdf(){
         if (!isNaN(t)) { doc.text(fmt(t), SX+SW-30, y, {align:'right'}); const d = c[i].n - t; doc.setTextColor(...(d === 0 ? [21,128,61] : [180,83,9])); doc.text(d === 0 ? '0' : (d>0?'+':'-')+fmt(Math.abs(d)), SX+SW, y, {align:'right'}); }
       });
       y += 15; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal');
-      doc.setFillColor(255,255,255); doc.rect(SX, y-7, 11, 9, 'FD'); doc.text('Aan la qorin', SX+16, y); doc.text(fmt(un), SX+SW-70, y, {align:'right'});
+      if (!subset) { doc.setFillColor(255,255,255); doc.rect(SX, y-7, 11, 9, 'FD'); doc.text('Aan la qorin', SX+16, y); doc.text(fmt(un), SX+SW-70, y, {align:'right'}); }
       y += 8; doc.setDrawColor(156,163,175); doc.line(SX, y, PW-18, y); y += 12;
-      doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tot + un), SX+SW-70, y, {align:'right'});
-      const st = S.palette.reduce((s, pc) => s + (parseFloat(pc.target) || 0), 0); if (st) doc.text(fmt(st), SX+SW-30, y, {align:'right'});
+      doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tot + (subset ? 0 : un)), SX+SW-70, y, {align:'right'});
+      const st = sheetTotal(); if (st) doc.text(fmt(st), SX+SW-30, y, {align:'right'});
       }
     } else if (pg === 'table') {
       doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(17,24,39); doc.text('Isbarbardhigga Tirada', 40, 50);
@@ -1657,6 +1882,7 @@ async function buildPdf(){
       if (S.split.line) { doc.text(secShort(0), 700, y); doc.text(secShort(1), 760, y); }
       y += 6; doc.setDrawColor(156,163,175); doc.line(40, y, PW-40, y);
       S.palette.forEach((pc, i) => {
+        if (subset && !sel.has(i)) return;
         y += 18;
         doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.rect(40, y-8, 12, 10, 'FD');
         doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name, 58, y);
@@ -1668,12 +1894,14 @@ async function buildPdf(){
         if (S.split.line) { doc.text(fmt(c[i].s[0]), 700, y); doc.text(fmt(c[i].s[1]), 760, y); }
         doc.setDrawColor(238,240,243); doc.line(40, y+5, PW-40, y+5);
       });
+      if (!subset) {
       y += 18; doc.setTextColor(17,24,39); doc.setFont('helvetica','normal'); doc.text('Aan la qorin', 58, y); doc.text(fmt(un), cols[3], y);
       y += 18; doc.text('Ka saaran (plot maaha)', 58, y); doc.text(String(S.plots.filter(p => p.ex).length), cols[3], y);
+      }
       doc.setFontSize(7); doc.setTextColor(156,163,175); doc.text(`${k+1} / ${total}`, PW-18, PH-18, {align:'right'});
     } else {
       const i = pg, pc = S.palette[i];
-      const numbered = drawMap(i);
+      const numbered = drawMap(new Set([i]), i);
       header(pc.name, title + (sub ? ' - ' + sub : ''), label);
       doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.6); doc.rect(SX, 80, 46, 40, 'FD');
       doc.setFont('helvetica','bold'); doc.setFontSize(30); doc.setTextColor(17,24,39); doc.text(fmt(c[i].n), SX+58, 110);
