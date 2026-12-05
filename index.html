@@ -218,6 +218,8 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
   background:#fff;border-radius:28px;box-shadow:var(--sh-2);z-index:3;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 .quick[hidden]{display:none}
+.lvl{position:absolute;left:12px;bottom:80px;display:flex;background:#fff;border-radius:20px;box-shadow:var(--sh-2);padding:3px;z-index:3}.lvl[hidden]{display:none}
+.lvl button{border:0;background:none;padding:8px 16px;border-radius:17px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;min-height:36px}.lvl button.on{background:var(--accent);color:#fff}
 .qs{flex:none;position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;letter-spacing:-.2px;font-variant-numeric:tabular-nums;transition:transform .12s}
 .qs.sm{font-size:11px}.qs.xs{font-size:9px}
 .qs.dead{opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
@@ -503,7 +505,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
       <label class="chk"><input type="checkbox" id="exEach" checked> Bog gaar ah midab kasta (lambaro leh)</label>
       <label class="chk"><input type="checkbox" id="exTable" checked> Bog isbarbardhig (Tiro vs Sheets)</label>
       <label class="chk"><input type="checkbox" id="exBlocks" checked> Ku sawir xadka block-yada</label>
-      <label class="chk"><input type="checkbox" id="exBg" checked> Ku dar sawirka asalka (xadka, waddooyinka)</label>
+      <p class="note" style="margin:8px 0">PDF-ku waa <b>vector saafi ah</b> (xuduud, blocks, plots, midab iyo qoraal – sawir raster ma jiro), tayo sare ayuu leeyahay marka la weyneeyo.</p>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="btnPdf" disabled>⬇ Soo deji PDF</button></div>
 
@@ -547,6 +549,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
     </div>
   </div>
   <button class="fab" id="fabHeirs" title="Dhaxlayaasha" aria-label="Fur dhaxlayaasha"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></button>
+  <div class="lvl" id="lvl" role="group" aria-label="Heerka rinjiyaynta"><button data-level="plot" class="on">Plot</button><button data-level="block">Block</button></div>
   <div class="quick" id="quick" role="listbox" aria-label="Dooro midabka" hidden></div>
   <div id="snack" role="status"><span></span><button type="button"></button></div>
   <div id="empty"><b>Weli khariirad lama furin</b><span>Fur PDF vector ah ama GeoJSON, ama halkan ku tuur.</span><button class="btn primary" id="btnEmptyOpen">Fur PDF / GeoJSON</button></div>
@@ -1472,7 +1475,8 @@ $('#exNoneBtn').onclick = () => { S.palette.forEach(p => p.exp = false); renderE
 /* ---------------- tools ---------------- */
 $$('.tool').forEach(t => t.onclick = () => setTool(t.dataset.tool));
 $$('#levelSeg button').forEach(b => b.onclick = () => setLevel(b.dataset.level));
-function setLevel(l){ S.level = l; $$('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === l)); updateChip(); }
+function setLevel(l){ S.level = l; $$('#levelSeg button, #lvl button').forEach(b => b.classList.toggle('on', b.dataset.level === l)); updateChip(); try { save(); } catch(e){} }
+$$('#lvl button').forEach(b => b.onclick = () => { if (['erase','pan','exclude','half'].includes(S.tool) && b.dataset.level) { /* keep tool */ } setLevel(b.dataset.level); toast(b.dataset.level === 'block' ? 'Block dhan ayaa la rinjiyaynayaa' : 'Plot kasta si gaar ah'); });
 function applyAt(i, dragging){
   const p = S.plots[i]; if (!p) return;
   if (S.level === 'block' && p.block !== null && p.block !== undefined && ['paint','erase','exclude','sec'].includes(S.tool)) {
@@ -1703,7 +1707,7 @@ function setBox(x0,y0,x1,y1){ const b = $('#box'); b.setAttribute('x', Math.min(
 /* ---------------- persistence ---------------- */
 function projectData(){
   return {app:'midabeeye-plots', version:1, fileName:S.fileName, page:S.pageNum, W:S.W, H:S.H,
-    halfCount: $('#optHalfCount').checked, title: $('#title').value, subtitle: $('#subtitle').value,
+    halfCount: $('#optHalfCount').checked, level: S.level, title: $('#title').value, subtitle: $('#subtitle').value,
     palette:S.palette, geoTx:S.geoTx || null, boundary:S.boundary || null,
     plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, from:p.from || null, axis:p.axis, ex:p.ex, block:p.block, secOv:p.secOv ?? null, props:p.props, no:p.no})),
     split:{line:S.split.line, names:S.split.names, colors:S.split.colors, flip:S.split.flip, tint: $('#optSecTint').checked},
@@ -1728,6 +1732,7 @@ function loadProject(d, silent){
   if (d.split && d.split.tint === false) $('#optSecTint').checked = false;
   syncSecInputs();
   $('#optHalfCount').checked = d.halfCount !== false;
+  if (d.level) { S.level = d.level; $$('#levelSeg button, #lvl button').forEach(b => b.classList.toggle('on', b.dataset.level === S.level)); }
   if (d.title) $('#title').value = d.title; if (d.subtitle) $('#subtitle').value = d.subtitle;
   S.undo = []; S.redo = []; updateUndoUI();
   if (!S.bgURL) { $('#bg').removeAttribute('href'); }
@@ -1840,14 +1845,14 @@ async function buildPdf(){
   let xs = [], ys = []; live.forEach(p => p.pts.forEach(q => { xs.push(q[0]); ys.push(q[1]); }));
   let X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys);
   const padX = (X1-X0)*0.04, padY = (Y1-Y0)*0.04; X0 -= padX; X1 += padX; Y0 -= padY; Y1 += padY;
-  if ($('#exBg').checked && S.bgURL) { X0 = Math.max(0, X0); Y0 = Math.max(0, Y0); X1 = Math.min(S.W, X1); Y1 = Math.min(S.H, Y1); }
+  if (false) { X0 = Math.max(0, X0); Y0 = Math.max(0, Y0); X1 = Math.min(S.W, X1); Y1 = Math.min(S.H, Y1); }
   const MX = 18, MY = 18, MW = PW*0.655, MH = PH - 36;
   const sc = Math.min(MW/(X1-X0), MH/(Y1-Y0));
   const ox = MX + (MW - (X1-X0)*sc)/2, oy = MY + (MH - (Y1-Y0)*sc)/2;
   const T = q => [ox + (q[0]-X0)*sc, oy + (q[1]-Y0)*sc];
   const SX = MX + MW + 16, SW = PW - SX - 18;
   let bgData = null;
-  if ($('#exBg').checked && S.bgURL) {
+  if (false) {
     const img = new Image(); img.src = S.bgURL; await img.decode();
     const k = img.width / S.W;
     const c = document.createElement('canvas'); c.width = Math.round((X1-X0)*k); c.height = Math.round((Y1-Y0)*k);
