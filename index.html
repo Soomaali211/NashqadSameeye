@@ -169,7 +169,7 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
 .diff{font-weight:500;font-size:12px;text-align:right;min-width:28px;font-variant-numeric:tabular-nums}
 .diff.ok{color:var(--ok)} .diff.bad{color:var(--warn)}
 .key{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 3px;border-radius:50%;font-size:11px;color:var(--muted);font-weight:500}
-.x,.sp{border:0;background:none;color:rgba(0,0,0,.54);cursor:pointer;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.x,.sp,.dd{border:0;background:none;color:rgba(0,0,0,.54);cursor:pointer;width:30px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .x svg,.sp svg{width:20px;height:20px;fill:currentColor}
 .x:hover{color:var(--danger);background:#FFEBEE}
 .sp:hover{color:var(--accent);background:var(--accent-soft)}
@@ -218,7 +218,14 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
   background:#fff;border-radius:28px;box-shadow:var(--sh-2);z-index:3;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 .quick[hidden]{display:none}
-.qs{flex:none;position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transition:transform .12s}
+.qs{flex:none;position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;letter-spacing:-.2px;font-variant-numeric:tabular-nums;transition:transform .12s}
+.qs.sm{font-size:11px}.qs.xs{font-size:9px}
+.qs.dead{opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
+.bnd{fill:none;stroke:#0f172a;stroke-width:2px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
+.hatch{stroke:none;pointer-events:none}
+table.pal tr.dead input[type=text]{text-decoration:line-through;opacity:.6}
+.dd-row{display:flex;align-items:center;gap:10px;padding:8px;border-top:1px solid var(--line);font-size:15px}.dd-row .sw{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}.dd-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd-row input[type=number]{width:64px;border:1px solid var(--line-2);border-radius:var(--r);padding:8px 6px;font-size:15px}.dd-row input[type=checkbox]{width:20px;height:20px}
+#mBody{max-height:44vh;overflow:auto;margin-bottom:6px}#mBody:empty{display:none}
 .qs.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent);transform:scale(1.08)}
 .qs:active{transform:scale(.94)}
 #snack{position:absolute;left:8px;right:80px;bottom:80px;min-height:48px;background:#323232;color:rgba(255,255,255,.87);border-radius:var(--r);display:none;align-items:center;gap:8px;
@@ -361,8 +368,8 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
   <!-- TAB 1 · FAYL -->
   <div class="pane on" id="t1">
     <h3>Fur khariirada</h3>
-    <div class="drop" id="drop"><b>Halkan ku tuur PDF-ka</b><br>ama guji si aad u doorato<br><span class="note">PDF vector ah (QGIS, AutoCAD …) ama mashruuc .json</span></div>
-    <input type="file" id="file" accept=".pdf,.json,application/pdf,application/json" hidden>
+    <div class="drop" id="drop"><b>Halkan ku tuur PDF ama GeoJSON</b><br>ama guji si aad u doorato<br><span class="note">PDF vector ah (QGIS, AutoCAD …), <b>GeoJSON</b> (xuduud + blocks + plots) ama mashruuc .json</span></div>
+    <input type="file" id="file" accept=".pdf,.json,.geojson,application/pdf,application/json,application/geo+json,application/octet-stream" hidden>
     <div class="row" style="margin-top:8px" id="pageRow" hidden>
       <span>Bogga:</span><select id="pageSel"></select>
     </div>
@@ -417,7 +424,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
       <div class="heirempty" id="heirEmpty"><b>Weli dhaxle ma jiro.</b><br>Geli tirada dhaxlayaasha (tusaale <b>10</b>) oo taabo <b>Samee midabada</b> – mid kasta wuxuu helayaa midab kala duwan. Midab kasta waa la bedeli karaa, waana la kala jabin karaa laba (ama ka badan) si isleeg.</div>
       <div id="palWrap" hidden>
         <table class="pal">
-          <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Tiro</th><th>Sheets</th><th style="text-align:right">Farqi</th><th></th><th></th></tr></thead>
+          <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Tiro</th><th>Sheets</th><th style="text-align:right">Farqi</th><th></th><th></th><th></th></tr></thead>
           <tbody id="palBody"></tbody>
         </table>
       </div>
@@ -505,9 +512,10 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
       <button class="btn" id="btnPng" disabled>PNG</button>
       <button class="btn" id="btnSvg" disabled>SVG</button>
       <button class="btn" id="btnCsv" disabled>CSV</button>
+      <button class="btn" id="btnGeo" disabled>GeoJSON</button>
       <button class="btn" id="btnJson" disabled>Mashruuc .json</button>
     </div>
-    <p class="note">Mashruuca .json waxaa ku jira plots-ka, midabada iyo qaybinta. Dib u fur si aad uga sii wadato meeshii aad joogtay.</p>
+    <p class="note"><b>GeoJSON</b> wuxuu ka kooban yahay xuduudka, block-yada iyo plots-ka, oo leh fields muujinaya cidda leh (owner1, owner2, share, laga dhaxlay …). Haddii mashruucu ka yimid PDF, xarigyada waa isku-duwaha bogga PDF-ka (Y la rogay) – ma aha lat/lon dhab ah; haddii uu ka yimid GeoJSON, isku-duwayaashii asalka ah ayaa la ilaaliyaa. Mashruuca .json waxaa ku jira plots-ka, midabada iyo qaybinta.</p>
 
     <h3>Tilmaamo</h3>
     <div class="hint"><ol style="margin:0;padding-left:18px">
@@ -528,7 +536,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
         <rect width="6" height="6" fill="#f1f3f6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c3cad3" stroke-width="2"/>
       </pattern>
     </defs>
-    <g id="world"><image id="bg" x="0" y="0" opacity=".9"/><g id="plots"></g><g id="blocks"></g><g id="secLayer"></g><polygon id="hoverBlk" style="display:none"/><g id="labels"></g><rect id="box" style="display:none"/></g>
+    <g id="world"><image id="bg" x="0" y="0" opacity=".9"/><g id="boundary"></g><g id="plots"></g><g id="blocks"></g><g id="secLayer"></g><polygon id="hoverBlk" style="display:none"/><g id="labels"></g><rect id="box" style="display:none"/></g>
   </svg>
   <div class="topbar">
     <button class="chip" id="activeChip" title="Fur dhaxlayaasha"><span class="sw" id="activeSw"></span><span id="activeName">—</span></button>
@@ -541,11 +549,11 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
   <button class="fab" id="fabHeirs" title="Dhaxlayaasha" aria-label="Fur dhaxlayaasha"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></button>
   <div class="quick" id="quick" role="listbox" aria-label="Dooro midabka" hidden></div>
   <div id="snack" role="status"><span></span><button type="button"></button></div>
-  <div id="empty"><b>Weli khariirad lama furin</b><span>Fur PDF vector ah, ama halkan ku tuur.</span><button class="btn primary" id="btnEmptyOpen">Fur PDF</button></div>
+  <div id="empty"><b>Weli khariirad lama furin</b><span>Fur PDF vector ah ama GeoJSON, ama halkan ku tuur.</span><button class="btn primary" id="btnEmptyOpen">Fur PDF / GeoJSON</button></div>
   <div id="busy">Waa la akhrinayaa…</div>
   <div id="tip"></div>
 </main>
-<div id="modal" role="dialog" aria-modal="true"><div class="card"><h2 id="mTitle"></h2><p id="mText"></p><label class="chk" id="mKeepWrap"><input type="checkbox" id="mKeep" checked> Ku hay liiska midabada iyo magacyada</label><div class="acts" id="mActs"></div></div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="card"><h2 id="mTitle"></h2><p id="mText"></p><div id="mBody"></div><label class="chk" id="mKeepWrap"><input type="checkbox" id="mKeep" checked> Ku hay liiska midabada iyo magacyada</label><div class="acts" id="mActs"></div></div></div>
 </div>
 
 
@@ -585,9 +593,10 @@ $('main').addEventListener('drop', e => { e.preventDefault(); const f = e.dataTr
 const busy = on => $('#busy').style.display = on ? 'flex' : 'none';
 
 /* ---------------- modal & projects ---------------- */
-function ask(title, text, buttons, showKeep){
+function ask(title, text, buttons, showKeep, body){
   return new Promise(res => {
     $('#mTitle').textContent = title; $('#mText').textContent = text;
+    $('#mBody').innerHTML = ''; if (body) $('#mBody').appendChild(body);
     $('#mKeepWrap').style.display = showKeep ? '' : 'none';
     const acts = $('#mActs'); acts.innerHTML = '';
     buttons.forEach(([val, label, cls]) => {
@@ -606,6 +615,7 @@ function resetProject(keepPalette){
   S.polys = []; S.groups = []; S.plots = []; S.blocks = []; S.blockSrc = '';
   S.undo = []; S.redo = []; S.vb = null;
   S.split.line = null; S.split.poly = null; S.split.flip = false; S.cutDraft = []; $('#secLayer').innerHTML = '';
+  S.boundary = null; S.geoTx = null; $('#boundary').innerHTML = '';
   if (!keepPalette) S.palette = JSON.parse(JSON.stringify(DEFAULT_PALETTE));
   else S.palette.forEach(pc => pc.target = '');
   S.active = 0;
@@ -639,14 +649,19 @@ async function newProject(){
 $('#btnNew').onclick = newProject;
 $('#btnOpenMap').onclick = () => fileIn.click();
 
+const isGeo = d => d && typeof d.type === 'string' && /^(FeatureCollection|Feature|GeometryCollection|Polygon|MultiPolygon)$/.test(d.type);
 async function openFile(f){
-  if (/\.json$/i.test(f.name) || f.type === 'application/json') {
-    let d; try { d = JSON.parse(await f.text()); } catch(err){ alert('Faylka JSON lama akhriyi karo: ' + err.message); return; }
+  let looksJson = /\.(geo)?json$/i.test(f.name) || /json/.test(f.type || '');
+  if (!looksJson && !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { try { looksJson = (await f.slice(0, 64).text()).replace(/^\uFEFF/, '').trim().startsWith('{'); } catch(e){} }
+  if (looksJson) {
+    let d; try { d = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch(err){ alert('Faylka JSON/GeoJSON lama akhriyi karo: ' + err.message); return; }
+    if (isGeo(d)) { await openGeo(d, f.name); return; }
+    if (!d || !Array.isArray(d.plots)) { alert('Faylkan lama aqoonsan: ma aha GeoJSON ama mashruuc.'); return; }
     if (hasWork()) {
       const c = await ask('Fur mashruuc', `"${f.name}" ayaa beddelaya mashruuca hadda furan.`, [['save','Kaydi kan hadda, kadib fur','primary'], ['open','Fur (ha kaydin)'], ['cancel','Jooji','ghost']]);
       if (c === 'cancel') return; if (c === 'save') $('#btnJson').click();
     }
-    S.pdf = null; S.bgURL = ''; S.polys = []; S.groups = []; renderGroups();
+    S.pdf = null; S.bgURL = ''; S.polys = []; S.groups = []; renderGroups(); S.boundary = null; S.geoTx = null;
     loadProject(d); return;
   }
   if (!window.pdfjsLib) { alert('pdf.js lama soo dejin karo – hubi internet-ka.'); return; }
@@ -667,6 +682,7 @@ async function openFile(f){
   try {
     const buf = await f.arrayBuffer();
     S.pdf = await pdfjsLib.getDocument({data:buf}).promise;
+    if (!keepPlots) { S.boundary = null; S.geoTx = null; $('#boundary').innerHTML = ''; }
     S.fileName = f.name;
     const sel = $('#pageSel'); sel.innerHTML = '';
     for (let i=1;i<=S.pdf.numPages;i++) sel.add(new Option(i, i));
@@ -983,6 +999,42 @@ function textColor(hex){
   const h = hex.replace('#',''); const r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16);
   return (0.299*r + 0.587*g + 0.114*b) < 140 ? '#ffffff' : '#111111';
 }
+/* hatch (deceased heir): base = deceased colour, 45° stripes = colour of the heir who received it */
+let HS = 2;
+function hatchStep(){ const m = median(S.plots.map(p => p.area).filter(a => a > 0)); return Math.max(0.5, Math.min(60, Math.sqrt(m || 100) * 0.22)); }
+function hatchRef(color){
+  const id = 'hp' + color.replace('#','') + '_' + String(HS).replace('.','_');
+  if (!document.getElementById(id)) {
+    const defs = svg.querySelector('defs'), pt = document.createElementNS(SVGNS,'pattern');
+    pt.id = id; pt.setAttribute('width', HS); pt.setAttribute('height', HS); pt.setAttribute('patternUnits','userSpaceOnUse'); pt.setAttribute('patternTransform','rotate(45)'); pt.dataset.hp = '1';
+    const ln = document.createElementNS(SVGNS,'line'); ln.setAttribute('x1', HS/2); ln.setAttribute('x2', HS/2); ln.setAttribute('y1', 0); ln.setAttribute('y2', HS); ln.setAttribute('stroke', color); ln.setAttribute('stroke-width', HS*0.5);
+    pt.appendChild(ln); defs.appendChild(pt);
+  }
+  return 'url(#' + id + ')';
+}
+/* 45° stripe segments clipped to a polygon (same grid for every plot, so stripes line up) */
+function hatchSegs(pts, step){
+  const dc = step * Math.SQRT2; let lo = Infinity, hi = -Infinity;
+  pts.forEach(q => { const c = q[0] + q[1]; if (c < lo) lo = c; if (c > hi) hi = c; });
+  const out = [];
+  for (let k = Math.floor(lo / dc - 0.5); (k + 0.5) * dc <= hi; k++) {
+    const c = (k + 0.5) * dc; if (c < lo) continue;
+    const xs = [];
+    for (let a = 0; a < pts.length; a++) {
+      const p = pts[a], q = pts[(a + 1) % pts.length], fa = p[0] + p[1] - c, fb = q[0] + q[1] - c;
+      if ((fa < 0) !== (fb < 0)) { const t = fa / (fa - fb); xs.push(p[0] + (q[0] - p[0]) * t); }
+    }
+    xs.sort((u, v) => u - v);
+    for (let a = 0; a + 1 < xs.length; a += 2) out.push([xs[a], c - xs[a], xs[a + 1], c - xs[a + 1]]);
+  }
+  return out;
+}
+/* what each owner of a plot gets painted with: [{pts, o (owner idx), f (deceased idx | null)}] */
+function parts(p){
+  const f = k => (p.from && p.from[k] !== null && p.from[k] !== undefined) ? p.from[k] : null;
+  if (p.owners.length === 2) { const hv = halves(p); if (hv) return p.owners.map((o, k) => ({pts: hv[k], o, f: f(k), k})); }
+  return p.owners.length ? [{pts: p.pts, o: p.owners[0], f: f(0), k: 0}] : [];
+}
 function renderPlot(i){
   const p = S.plots[i];
   let g = gPlots.querySelector(`[data-i="${i}"]`);
@@ -991,11 +1043,16 @@ function renderPlot(i){
   const focus = $('#optFocus').checked;
   const vis = ci => !focus || ci === S.active;
   const shape = (pts, fill, cls='plot') => { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(pts)); e.setAttribute('class', cls); if (fill) e.setAttribute('fill', fill); g.appendChild(e); return e; };
+  const paintPart = (pt, none) => {
+    const on = vis(pt.o), base = pt.f !== null && S.palette[pt.f] ? colorOf(pt.f) : colorOf(pt.o);
+    const e = shape(pt.pts, on ? base : '#f6f7f9'); e.dataset.o = pt.k;
+    if (pt.f !== null && S.palette[pt.f] && on) { const h = shape(pt.pts, hatchRef(colorOf(pt.o)), 'hatch'); h.dataset.h = pt.k; }
+  };
   if (p.ex) { shape(p.pts, null, 'plot ex'); }
   else if (p.owners.length === 2) {
     const hv = halves(p);
     if (hv) {
-      p.owners.forEach((ci, k) => shape(hv[k], vis(ci) ? colorOf(ci) : '#f6f7f9'));
+      parts(p).forEach(pt => paintPart(pt));
       const outline = shape(p.pts, 'none'); outline.setAttribute('fill-opacity','0');
       hv.forEach(h => { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(h)); e.setAttribute('class','split'); g.appendChild(e); });
     } else {
@@ -1003,7 +1060,7 @@ function renderPlot(i){
       const e = shape(p.pts, vis(p.owners[1]) ? colorOf(p.owners[1]) : '#f6f7f9'); e.setAttribute('fill-opacity','.5');
     }
   } else if (p.owners.length === 1) {
-    shape(p.pts, vis(p.owners[0]) ? colorOf(p.owners[0]) : '#f6f7f9');
+    paintPart(parts(p)[0]);
   } else {
     const sk = $('#optSecTint').checked ? secOf(p) : null;
     const e = shape(p.pts, sk === null || sk === undefined ? ($('#optBg').checked ? 'rgba(255,255,255,0.55)' : '#ffffff') : S.split.colors[sk]);
@@ -1023,7 +1080,7 @@ function renderLabels(){
     const t = document.createElementNS(SVGNS,'text');
     t.setAttribute('x', p.cx); t.setAttribute('y', p.cy); t.setAttribute('class','lbl');
     t.setAttribute('font-size', Math.max(1.5, Math.sqrt(p.area)*0.32).toFixed(2));
-    const c = p.owners.length ? colorOf(p.owners[0]) : '#ffffff';
+    const c = p.owners.length ? colorOf(p.from && p.from[0] != null ? p.from[0] : p.owners[0]) : '#ffffff';
     t.setAttribute('fill', textColor(c)); t.textContent = p.id; frag.appendChild(t);
   });
   gLabels.appendChild(frag);
@@ -1043,8 +1100,15 @@ function renderBlocks(){
   S.blocks.forEach(b => { if (!b.poly || b.poly.length < 3) return; const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(b.poly)); e.setAttribute('class','blk'); frag.appendChild(e); });
   g.appendChild(frag);
 }
+function renderBoundary(){
+  const g = $('#boundary'); g.innerHTML = '';
+  if (!S.boundary || !S.boundary.length) return;
+  const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(S.boundary)); e.setAttribute('class','bnd'); g.appendChild(e);
+}
 function renderAll(){
   computeSections();
+  const hs = hatchStep(); if (hs !== HS) { HS = hs; svg.querySelectorAll('defs [data-hp]').forEach(n => n.remove()); }
+  renderBoundary();
   gPlots.innerHTML = '';
   S.plots.forEach((_, i) => renderPlot(i));
   renderBlocks(); renderSections(); renderLabels(); renderPalette(); updateStats();
@@ -1172,14 +1236,14 @@ function syncSecInputs(){ $('#secNameA').value = S.split.names[0]; $('#secNameB'
 /* ---------------- palette & counts ---------------- */
 function weight(p){ return (p.half && $('#optHalfCount').checked) ? 0.5 : 1; }
 function counts(){
-  const c = S.palette.map(() => ({n:0, full:0, shared:0, s:[0,0]}));
+  const c = S.palette.map(() => ({n:0, full:0, shared:0, inh:0, s:[0,0]}));
   let un = 0; const sec = {un:[0,0], tot:[0,0]};
   S.plots.forEach(p => {
     if (p.ex) return;
     const k = secOf(p), hasK = k === 0 || k === 1;
     if (hasK) sec.tot[k] += weight(p);
     if (!p.owners.length) { un += weight(p); if (hasK) sec.un[k] += weight(p); return; }
-    p.owners.forEach(ci => { if (!c[ci]) return; c[ci].n += weight(p) / p.owners.length; if (hasK) c[ci].s[k] += weight(p) / p.owners.length; if (p.owners.length > 1) c[ci].shared++; else c[ci].full++; });
+    p.owners.forEach((ci, k) => { if (!c[ci]) return; if (p.from && p.from[k] != null) c[ci].inh += weight(p) / p.owners.length; c[ci].n += weight(p) / p.owners.length; if (hasK) c[ci].s[k] += weight(p) / p.owners.length; if (p.owners.length > 1) c[ci].shared++; else c[ci].full++; });
   });
   return {c, un, sec};
 }
@@ -1190,7 +1254,7 @@ function renderPalette(){
   let tot = 0;
   S.palette.forEach((pc, i) => {
     tot += c[i].n;
-    const tr = document.createElement('tr'); if (i === S.active) tr.className = 'active';
+    const tr = document.createElement('tr'); tr.className = (i === S.active ? 'active' : '') + (pc.dead ? ' dead' : '');
     const tgt = pc.target === '' ? null : parseFloat(pc.target);
     const d = tgt === null || isNaN(tgt) ? null : c[i].n - tgt;
     tr.innerHTML = `<td><span class="key">${i < 9 ? i+1 : ''}</span></td>
@@ -1200,6 +1264,7 @@ function renderPalette(){
       <td><input type="number" step="0.5" value="${pc.target}"></td>
       <td class="diff ${d === null ? '' : d === 0 ? 'ok' : 'bad'}">${d === null ? '' : d === 0 ? '✓' : (d > 0 ? '+' : '−') + fmt(Math.abs(d))}</td>
       <td><button class="sp" title="Kala jab midabkan (si isleeg)" aria-label="Kala jab"><svg viewBox="0 0 24 24"><path d="M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4zm-4 0H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3z"/></svg></button></td>
+      <td><button class="dd" title="${pc.dead ? 'Marxuum – dhaqaaji (dib u nooleey)' : 'Calaamadee marxuum (plots-kiisa u qaybi dhaxlayaasha nool)'}" aria-label="Marxuum"><svg viewBox="0 0 24 24"><path d="M11 2h2v5h5v2h-5v13h-2V9H6V7h5z"/></svg></button></td>
       <td><button class="x" title="Tirtir" aria-label="Tirtir"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></td>`;
     tr.onclick = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return; setActive(i); };
     const [col, name, tgtIn] = tr.querySelectorAll('input');
@@ -1210,6 +1275,7 @@ function renderPalette(){
     tgtIn.onchange = () => { pc.target = tgtIn.value; renderPalette(); save(); };
     tr.querySelector('.x').onclick = () => removeColor(i);
     tr.querySelector('.sp').onclick = () => askSplit(i);
+    tr.querySelector('.dd').onclick = () => askDead(i);
     tb.appendChild(tr);
   });
   $('#unassigned').textContent = fmt(un);
@@ -1219,11 +1285,13 @@ function renderPalette(){
 function renderQuick(){
   const q = $('#quick'); if (!q) return;
   q.hidden = !S.palette.length; if (!S.palette.length) { q.innerHTML = ''; return; }
-  const sl = q.scrollLeft; q.innerHTML = '';
+  const sl = q.scrollLeft; q.innerHTML = ''; const cc = counts().c;
   S.palette.forEach((pc, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'qs' + (i === S.active ? ' on' : '');
-    b.style.background = pc.color; b.style.color = textColor(pc.color); b.title = pc.name; b.setAttribute('role','option'); b.setAttribute('aria-selected', i === S.active);
-    b.textContent = i < 9 ? i + 1 : '';
+    b.style.backgroundColor = pc.color; b.style.color = textColor(pc.color); b.setAttribute('role','option'); b.setAttribute('aria-selected', i === S.active);
+    const t = fmt(cc[i] ? cc[i].n : 0); b.textContent = t; if (t.length > 4) b.classList.add('xs'); else if (t.length > 3) b.classList.add('sm');
+    if (pc.dead) b.classList.add('dead');
+    b.title = pc.name + ' · ' + t + ' plot' + (pc.dead ? ' (marxuum)' : '');
     b.onclick = () => { if (['erase','pan','exclude','half'].includes(S.tool)) setTool('paint'); setActive(i, true); };
     q.appendChild(b);
   });
@@ -1242,11 +1310,17 @@ function setActive(i, quiet){
   if (!quiet) renderPalette(); else { $$('#palBody tr').forEach((tr, k) => tr.classList.toggle('active', k === i)); updateChip(); }
   if ($('#optFocus').checked) renderAll();
 }
+function remapIdx(p, fn){
+  const own = [], frm = [];
+  p.owners.forEach((o, k) => { const n = fn(o); if (n < 0) return; own.push(n); if (p.from) { const f = p.from[k]; const m = f == null ? -1 : fn(f); frm.push(m < 0 ? null : m); } });
+  p.owners = own; p.from = p.from && frm.some(x => x !== null) ? frm : null;
+  if (p.owners.length < 2) p.axis = null;
+}
 function removeColor(i){
   const used = S.plots.some(p => p.owners.includes(i));
   if (used && !confirm(`"${S.palette[i].name}" plots ayuu leeyahay. Ma tirtirtaa? Plots-kiisu way bannaanaanayaan.`)) return;
   S.palette.splice(i, 1);
-  S.plots.forEach(p => { p.owners = p.owners.filter(o => o !== i).map(o => o > i ? o-1 : o); });
+  S.plots.forEach(p => remapIdx(p, o => o === i ? -1 : o > i ? o - 1 : o));
   if (S.active >= S.palette.length) S.active = Math.max(0, S.palette.length-1);
   S.undo = []; S.redo = []; updateUndoUI();
   renderAll(); save();
@@ -1260,7 +1334,7 @@ $('#btnAddColor').onclick = () => {
 $('#btnClear').onclick = () => {
   if (!confirm('Midabka dhammaan plots-ka ma ka qaadaa?')) return;
   const act = S.plots.map((p, i) => ({i, before: snap(p)})).filter(a => a.before.owners.length);
-  S.plots.forEach(p => { p.owners = []; p.axis = null; });
+  S.plots.forEach(p => { p.owners = []; p.from = null; p.axis = null; });
   act.forEach(a => a.after = snap(S.plots[a.i]));
   pushUndo(act); renderAll(); save();
 };
@@ -1319,7 +1393,7 @@ function setHeirCount(n){
   const used = S.plots.some(p => p.owners.some(o => o >= n));
   if (used && !confirm(`${cur - n} dhaxle ayaa la tirtirayaa, plots-kooda way bannaanaanayaan. Ma sii wadaa?`)) { renderHeirUI(); return; }
   S.palette.length = n;
-  S.plots.forEach(p => { p.owners = p.owners.filter(o => o < n); if (p.owners.length < 2) p.axis = null; });
+  S.plots.forEach(p => remapIdx(p, o => o < n ? o : -1));
   if (S.active >= n) S.active = Math.max(0, n - 1);
   S.undo = []; S.redo = []; updateUndoUI(); renderAll(); save();
 }
@@ -1366,6 +1440,7 @@ function splitColor(i, k){
       if (pe === ps + 1 && Math.abs(left - right) < eps) { p.owners = [ids[ps], ids[pe]]; p.axis = defaultAxis(p); }   // plot in the middle → shared ½ / ½
       else { p.owners = [ids[left >= right ? ps : pe]]; p.axis = null; }
     }
+    if (p.from) { const f0 = p.from[0]; p.from = p.owners.map(() => f0); }
     acts.push({i: idx, before, after: snap(p)});
   });
   pushUndo(acts); renderAll(); save();
@@ -1383,7 +1458,7 @@ function renderExList(){
   const {c} = counts();
   S.palette.forEach((pc, i) => {
     const lab = document.createElement('label'); lab.className = 'exrow';
-    lab.innerHTML = `<input type="checkbox" ${pc.exp !== false ? 'checked' : ''}><span class="sw" style="background:${pc.color}"></span><span class="nm">${esc(pc.name)}</span><span class="ct">${fmt(c[i].n)}</span>`;
+    lab.innerHTML = `<input type="checkbox" ${pc.exp !== false ? 'checked' : ''}><span class="sw" style="background:${pc.color}"></span><span class="nm">${esc(nameOf(i))}</span><span class="ct">${fmt(c[i].n)}</span>`;
     lab.querySelector('input').onchange = e => { pc.exp = e.target.checked; renderExCount(); save(); };
     box.appendChild(lab);
   });
@@ -1411,7 +1486,7 @@ function setTool(t){
   if (t !== 'cut' && S.cutDraft.length) { if (S.cutDraft.length >= 2) finishCut(); else { S.cutDraft = []; renderSections(); } }
   updateChip(); renderSecPanel();
 }
-const snap = p => ({owners: p.owners.slice(), axis: p.axis, half: p.half, ex: p.ex, secOv: p.secOv ?? null});
+const snap = p => ({owners: p.owners.slice(), from: p.from ? p.from.slice() : null, axis: p.axis, half: p.half, ex: p.ex, secOv: p.secOv ?? null});
 let action = null;
 function applyTool(i, dragging, secTo){
   const p = S.plots[i]; if (!p) return;
@@ -1421,21 +1496,22 @@ function applyTool(i, dragging, secTo){
   const a = S.active;
   switch (S.tool) {
     case 'sec': { if (!S.split.line || p.ex) return; if (dragging) return; const to = secTo === 0 || secTo === 1 ? secTo : 1 - secOf(p); p.secOv = to === p.secAuto ? null : to; break; }
-    case 'paint': if (!S.palette.length) { noHeirHint(); return; } if (p.ex) return; p.owners = [a]; p.axis = null; break;
-    case 'erase': if (p.ex) return; p.owners = []; p.axis = null; break;
+    case 'paint': if (!S.palette.length) { noHeirHint(); return; } if (S.palette[a] && S.palette[a].dead) { deadHint(a); return; } if (p.ex) return; p.owners = [a]; p.from = null; p.axis = null; break;
+    case 'erase': if (p.ex) return; p.owners = []; p.from = null; p.axis = null; break;
     case 'share':
       if (!S.palette.length) { noHeirHint(); return; }
+      if (S.palette[a] && S.palette[a].dead) { deadHint(a); return; }
       if (p.ex) return;
       if (dragging && action && action.done.size) return;
-      if (!p.owners.length) p.owners = [a];
-      else if (p.owners.length === 1) { if (p.owners[0] !== a) { p.owners = [p.owners[0], a]; p.axis = defaultAxis(p); } }
+      if (!p.owners.length) { p.owners = [a]; p.from = null; }
+      else if (p.owners.length === 1) { if (p.owners[0] !== a) { p.owners = [p.owners[0], a]; p.from = p.from ? [p.from[0], null] : null; p.axis = defaultAxis(p); } }
       else if (p.owners.includes(a)) {      // rotate split: axis0 -> axis1 -> swap sides
         const ax = p.axis ?? defaultAxis(p);
-        if (ax === defaultAxis(p)) p.axis = 1 - ax; else { p.axis = 1 - ax; p.owners = [p.owners[1], p.owners[0]]; }
-      } else p.owners = [p.owners[0], a];
+        if (ax === defaultAxis(p)) p.axis = 1 - ax; else { p.axis = 1 - ax; p.owners = [p.owners[1], p.owners[0]]; if (p.from) p.from = [p.from[1], p.from[0]]; }
+      } else { p.owners = [p.owners[0], a]; p.from = p.from ? [p.from[0], null] : null; }
       break;
     case 'half': if (dragging && action && action.done.size) return; p.half = !p.half; break;
-    case 'exclude': p.ex = !p.ex; if (p.ex) p.owners = []; break;
+    case 'exclude': p.ex = !p.ex; if (p.ex) { p.owners = []; p.from = null; } break;
     default: return;
   }
   if (action) { action.done.add(i); action.list.push({i, before, after: snap(p)}); }
@@ -1455,6 +1531,7 @@ function restore(list, key){
       else if (S.palette.length === a.at) a.items.forEach(it => S.palette.push(JSON.parse(JSON.stringify(it))));
       return;
     }
+    if (a.deadFlag) { if (S.palette[a.ci]) S.palette[a.ci].dead = a[key]; return; }
     if (a.split) { const v = JSON.parse(JSON.stringify(a[key])); S.split.line = v.line; S.split.flip = v.flip; if (a.swapOv) S.plots.forEach(p => { if (p.secOv === 0 || p.secOv === 1) p.secOv = 1 - p.secOv; }); return; }
     Object.assign(S.plots[a.i], JSON.parse(JSON.stringify(a[key])));
   });
@@ -1627,9 +1704,10 @@ function setBox(x0,y0,x1,y1){ const b = $('#box'); b.setAttribute('x', Math.min(
 function projectData(){
   return {app:'midabeeye-plots', version:1, fileName:S.fileName, page:S.pageNum, W:S.W, H:S.H,
     halfCount: $('#optHalfCount').checked, title: $('#title').value, subtitle: $('#subtitle').value,
-    palette:S.palette, plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, axis:p.axis, ex:p.ex, block:p.block, secOv:p.secOv ?? null})),
+    palette:S.palette, geoTx:S.geoTx || null, boundary:S.boundary || null,
+    plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, from:p.from || null, axis:p.axis, ex:p.ex, block:p.block, secOv:p.secOv ?? null, props:p.props, no:p.no})),
     split:{line:S.split.line, names:S.split.names, colors:S.split.colors, flip:S.split.flip, tint: $('#optSecTint').checked},
-    blocks:S.blocks.map(b => ({id:b.id, poly:b.poly, members:b.members, src:b.src}))};
+    blocks:S.blocks.map(b => ({id:b.id, label:b.label, poly:b.poly, members:b.members, src:b.src}))};
 }
 let saveT = null;
 function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('midabeeye-plots', JSON.stringify(projectData())); } catch(e){} }, 400); }
@@ -1637,7 +1715,8 @@ function loadProject(d, silent){
   if (!d || !Array.isArray(d.plots)) { if (!silent) alert('Faylkani mashruuc maaha.'); return; }
   S.W = d.W; S.H = d.H; S.fileName = d.fileName || ''; S.pageNum = d.page || 1;
   S.palette = d.palette && d.palette.length ? d.palette : S.palette;
-  S.plots = d.plots.map(p => ({...p, ...geom(p.pts), owners: p.owners || [], axis: p.axis ?? null, ex: !!p.ex, half: !!p.half, block: p.block ?? null}));
+  S.geoTx = d.geoTx || null; S.boundary = d.boundary || null;
+  S.plots = d.plots.map(p => ({...p, ...geom(p.pts), owners: p.owners || [], from: p.from || null, axis: p.axis ?? null, ex: !!p.ex, half: !!p.half, block: p.block ?? null}));
   if (Array.isArray(d.blocks) && d.blocks.length) {
     S.blocks = d.blocks.map(b => { const xs = b.members.map(i => S.plots[i].cx), ys = b.members.map(i => S.plots[i].cy); return {...b, cx: xs.reduce((s,v)=>s+v,0)/xs.length, cy: ys.reduce((s,v)=>s+v,0)/ys.length}; });
     const nPdf = S.blocks.filter(b => b.src === 'pdf').length; S.blockSrc = nPdf ? `${nPdf} PDF · ${S.blocks.length - nPdf} auto` : 'auto';
@@ -1659,7 +1738,7 @@ function loadProject(d, silent){
 function enableUI(){
   const on = S.plots.length > 0;
   updateProjName();
-  ['#btnPdf','#btnPng','#btnSvg','#btnCsv','#btnJson'].forEach(s => $(s).disabled = !on);
+  ['#btnPdf','#btnPng','#btnSvg','#btnCsv','#btnGeo','#btnJson'].forEach(s => $(s).disabled = !on);
   $('#btnApply').disabled = !S.polys.length;
 }
 ['#title','#subtitle'].forEach(s => $(s).onchange = save);
@@ -1671,16 +1750,16 @@ $('#btnJson').onclick = () => download(new Blob([JSON.stringify(projectData())],
 $('#btnCsv').onclick = () => {
   if (!exGuard()) return;
   const sel = new Set(exSel()), subset = exSubset();
-  const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Qayb','Xaalad','Qaybta khariirada']];
+  const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Laga dhaxlay (marxuum)','Qayb','Xaalad','Qaybta khariirada']];
   S.plots.forEach(p => {
     if (subset && !p.owners.some(o => sel.has(o))) return;
     const n = p.owners.map(o => S.palette[o] ? S.palette[o].name : '');
-    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', secOf(p) === 0 || secOf(p) === 1 ? secName(secOf(p)) : '']);
+    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.owners.map((_, k) => fOf(p, k)).filter(x => x !== null).map(x => S.palette[x].name).join(' + '), p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', secOf(p) === 0 || secOf(p) === 1 ? secName(secOf(p)) : '']);
   });
   const SL = !!S.split.line;
   rows.push([]); rows.push(['Magac','Tiro','Blocks dhan','Sheets','Farqi'].concat(SL ? [secName(0), secName(1)] : []));
   const {c, un, sec} = counts();
-  S.palette.forEach((pc, i) => { if (subset && !sel.has(i)) return; const t = parseFloat(pc.target); rows.push([pc.name, fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)].concat(SL ? [fmt(c[i].s[0]), fmt(c[i].s[1])] : [])); });
+  S.palette.forEach((pc, i) => { if (subset && !sel.has(i)) return; const t = parseFloat(pc.target); rows.push([nameOf(i), fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)].concat(SL ? [fmt(c[i].s[0]), fmt(c[i].s[1])] : [])); });
   if (SL && !subset) rows.push(['Aan la qorin', fmt(un), '', '', '', fmt(sec.un[0]), fmt(sec.un[1])]);
   const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
   download(new Blob([csv], {type:'text/csv'}), baseName() + '.csv');
@@ -1691,13 +1770,12 @@ $('#btnSvg').onclick = () => {
   const clone = svg.cloneNode(true);
   if (subset) clone.querySelectorAll('#plots [data-i]').forEach(g => {
     const p = S.plots[+g.dataset.i]; if (!p || !p.owners.length) return;
-    const polys = g.querySelectorAll('polygon.plot:not(.ex)');
-    p.owners.forEach((o, k) => { if (!sel.has(o) && polys[k]) polys[k].setAttribute('fill', '#f6f7f9'); });
+    g.querySelectorAll('polygon[data-o]').forEach(e => { const k = +e.dataset.o; if (!sel.has(p.owners[k])) { e.setAttribute('fill', '#f6f7f9'); const h = g.querySelector(`polygon[data-h="${k}"]`); if (h) h.remove(); } });
   });
   clone.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); clone.setAttribute('width', S.W); clone.setAttribute('height', S.H);
   clone.querySelector('#box').remove();
   const st = document.createElementNS(SVGNS, 'style');
-  st.textContent = '.plot{stroke:#5b6573;stroke-width:.35}.split{stroke:#111827;stroke-width:.6;stroke-dasharray:1.5 1;fill:none}.halfmark{fill:none;stroke:#111827;stroke-width:.4;stroke-dasharray:1 1}.lbl{font:700 4px sans-serif;text-anchor:middle;dominant-baseline:central}.blk{fill:none;stroke:#1f2937;stroke-width:.7;opacity:.6}.blbl{font:800 7px sans-serif;fill:#1f2937;text-anchor:middle;dominant-baseline:central}.secline{fill:none;stroke:#0f172a;stroke-width:2;stroke-linejoin:round}.secline-halo{fill:none;stroke:#fff;stroke-width:4;opacity:.85}.seclbl{font-family:sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:2px}.secedge{fill:none;stroke-width:.8}.cutdraft,.cutpt{display:none}';
+  st.textContent = '.plot{stroke:#5b6573;stroke-width:.35}.split{stroke:#111827;stroke-width:.6;stroke-dasharray:1.5 1;fill:none}.halfmark{fill:none;stroke:#111827;stroke-width:.4;stroke-dasharray:1 1}.lbl{font:700 4px sans-serif;text-anchor:middle;dominant-baseline:central}.blk{fill:none;stroke:#1f2937;stroke-width:.7;opacity:.6}.blbl{font:800 7px sans-serif;fill:#1f2937;text-anchor:middle;dominant-baseline:central}.secline{fill:none;stroke:#0f172a;stroke-width:2;stroke-linejoin:round}.secline-halo{fill:none;stroke:#fff;stroke-width:4;opacity:.85}.seclbl{font-family:sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:2px}.secedge{fill:none;stroke-width:.8}.bnd{fill:none;stroke:#0f172a;stroke-width:2;stroke-dasharray:7 4}.hatch{stroke:none}.cutdraft,.cutpt{display:none}';
   const hb = clone.querySelector('#hoverBlk'); if (hb) hb.remove();
   clone.insertBefore(st, clone.firstChild);
   const bg = clone.querySelector('#bg'); if (!$('#optBg').checked || !S.bgURL) bg.remove();
@@ -1712,20 +1790,26 @@ function pathOf(ctx, pts){ ctx.beginPath(); pts.forEach((p,k) => k ? ctx.lineTo(
 $('#btnPng').onclick = async () => {
   if (!exGuard()) return;
   const sel = new Set(exSel()), subset = exSubset();
-  const colX = o => (!subset || sel.has(o)) ? colorOf(o) : '#f6f7f9';
   const scale = Math.min(4, 8000/Math.max(S.W,S.H));
   const {cv, ctx} = drawCanvas(scale);
   if ($('#optBg').checked && S.bgURL) { const img = new Image(); img.src = S.bgURL; await img.decode(); ctx.drawImage(img, 0, 0, S.W, S.H); }
   S.plots.forEach(p => {
     if (p.ex) return;
     const hv = p.owners.length === 2 ? halves(p) : null;
-    if (hv) p.owners.forEach((o,k) => { pathOf(ctx, hv[k]); ctx.fillStyle = colX(o); ctx.fill(); });
-    else { pathOf(ctx, p.pts); ctx.fillStyle = p.owners.length ? colX(p.owners[0]) : 'rgba(255,255,255,.6)'; ctx.fill(); }
+    const fillPart = (pts, o, k) => {
+      const f = fOf(p, k), on = !subset || sel.has(o);
+      pathOf(ctx, pts); ctx.fillStyle = on ? colorOf(f !== null ? f : o) : '#f6f7f9'; ctx.fill();
+      if (on && f !== null) { ctx.save(); pathOf(ctx, pts); ctx.clip(); ctx.strokeStyle = colorOf(o); ctx.lineWidth = HS * 0.5; ctx.beginPath(); hatchSegs(pts, HS).forEach(([x1,y1,x2,y2]) => { ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); }); ctx.stroke(); ctx.restore(); }
+    };
+    if (hv) p.owners.forEach((o,k) => fillPart(hv[k], o, k));
+    else if (p.owners.length) fillPart(p.pts, p.owners[0], 0);
+    else { pathOf(ctx, p.pts); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(); }
     if (!p.owners.length && S.split.line && $('#optSecTint').checked) { const sk = secOf(p); if (sk === 0 || sk === 1) { pathOf(ctx, p.pts); ctx.globalAlpha = 0.16; ctx.fillStyle = S.split.colors[sk]; ctx.fill(); ctx.globalAlpha = 1; } }
     pathOf(ctx, p.pts); ctx.strokeStyle = '#5b6573'; ctx.lineWidth = 0.35; ctx.stroke();
     if (hv) { ctx.setLineDash([1.2,0.8]); ctx.strokeStyle = '#111827'; ctx.lineWidth = 0.6; hv.forEach(h => { pathOf(ctx,h); ctx.stroke(); }); ctx.setLineDash([]); }
     if ($('#optLabels').checked) { ctx.fillStyle = textColor(p.owners.length ? colorOf(p.owners[0]) : '#ffffff'); ctx.font = `bold ${Math.sqrt(p.area)*0.32}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(p.id, p.cx, p.cy); }
   });
+  if (S.boundary && S.boundary.length > 2) { pathOf(ctx, S.boundary); ctx.setLineDash([7,4]); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]); }
   if ($('#optBlocks').checked) { ctx.strokeStyle = 'rgba(31,41,55,.6)'; ctx.lineWidth = 0.8; S.blocks.forEach(b => { if (b.poly && b.poly.length > 2) { pathOf(ctx, b.poly); ctx.stroke(); } }); }
   if (S.split.line) {
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); S.split.line.forEach((q,k) => k ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]));
@@ -1782,6 +1866,12 @@ async function buildPdf(){
     if (dash) doc.setLineDashPattern([], 0);
   }
   const order = live.slice().sort((a,b) => a.id - b.id);
+  const anyInh = S.plots.some(p => !p.ex && p.from && p.from.some(x => x != null));
+  function stripes(pts, color){
+    const segs = hatchSegs(pts, HS); if (!segs.length) return;
+    doc.setDrawColor(...rgb(color)); doc.setLineWidth(Math.max(0.2, HS * 0.5 * sc));
+    segs.forEach(([x1,y1,x2,y2]) => { const a = T([x1,y1]), b = T([x2,y2]); doc.line(a[0], a[1], b[0], b[1]); });
+  }
   function drawMap(hl, numIdx){
     const num = numIdx === undefined ? null : numIdx;
     doc.setFillColor(255,255,255); doc.rect(MX, MY, MW, MH, 'F');
@@ -1791,15 +1881,16 @@ async function buildPdf(){
       const on = o => hl === null || hl.has(o);
       if (p.owners.length === 2 && halves(p)) {
         const hv = halves(p);
-        p.owners.forEach((o,k) => poly(hv[k], on(o) ? colorOf(o) : '#f6f7f9', null));
+        p.owners.forEach((o,k) => { const f = fOf(p, k); poly(hv[k], on(o) ? colorOf(f !== null ? f : o) : '#f6f7f9', null); if (f !== null && on(o)) stripes(hv[k], colorOf(o)); });
         const any = p.owners.some(on);
         poly(p.pts, null, any ? '#55606e' : '#c9d0d8', 0.35);
         if (any) hv.forEach(h => poly(h, null, '#111827', 0.6, [1.2,0.8]));
         if (num !== null && p.owners.includes(num)) numbered.push({p, half: hv[p.owners.indexOf(num)]});
       } else if (p.owners.length) {
         const o = p.owners[0], v = on(o);
-        poly(p.pts, v ? colorOf(o) : '#f6f7f9', v ? '#55606e' : '#c9d0d8', 0.35);
-        if (p.owners.length === 2) { /* non-quad shared */ }
+        const f0 = fOf(p, 0);
+        poly(p.pts, v ? colorOf(f0 !== null ? f0 : o) : '#f6f7f9', v ? '#55606e' : '#c9d0d8', 0.35);
+        if (f0 !== null && v) { stripes(p.pts, colorOf(o)); poly(p.pts, null, '#55606e', 0.35); }
         if (num !== null && p.owners.includes(num)) numbered.push({p});
       } else {
         poly(p.pts, bgData ? null : '#ffffff', hl === null ? '#9aa3ae' : '#d3d9e0', 0.3);
@@ -1807,6 +1898,7 @@ async function buildPdf(){
       if (p.half && (hl === null || p.owners.some(o => hl.has(o)))) poly(shrinkPts(p.pts), null, '#111827', 0.35, [1,1]);
     });
     if ($('#exBlocks').checked) S.blocks.forEach(b => { if (b.poly && b.poly.length > 2) poly(b.poly, null, '#374151', 0.7); });
+    if (S.boundary && S.boundary.length > 2) poly(S.boundary, null, '#0f172a', 1.1, [5,3]);
     if (S.split.line) {
       const P = S.split.line.map(T); const segs = []; for (let k = 1; k < P.length; k++) segs.push([P[k][0]-P[k-1][0], P[k][1]-P[k-1][1]]);
       doc.setLineJoin && doc.setLineJoin('round'); doc.setLineCap && doc.setLineCap('round');
@@ -1828,7 +1920,7 @@ async function buildPdf(){
     }
     doc.setDrawColor(31,41,55); doc.setLineWidth(0.8); doc.rect(MX, MY, MW, MH, 'S');
     doc.setFont('helvetica','normal'); doc.setFontSize(6); doc.setTextColor(107,114,128);
-    doc.text('Xariiq dhibic leh = plot la wada leeyahay (\u00bd)   ·   sanduuq dhibic leh = nus-plot', MX+6, MY+MH-6);
+    doc.text('Xariiq dhibic leh = plot la wada leeyahay (\u00bd)   ·   sanduuq dhibic leh = nus-plot' + (anyInh ? '   ·   liid-liid 45\u00b0 = laga dhaxlay marxuum (midabka hoose = marxuumka)' : ''), MX+6, MY+MH-6);
     return numbered;
   }
   const shrinkPts = pts => shrink(pts, 0.72);
@@ -1862,7 +1954,7 @@ async function buildPdf(){
           if (subset && !sel.has(i)) return;
           y += 15; tt[0] += c[i].s[0]; tt[1] += c[i].s[1]; tt[2] += c[i].n;
           doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-7, 11, 9, 'FD');
-          doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name.slice(0,22), SX+16, y);
+          doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(nameOf(i).slice(0,22), SX+16, y);
           doc.text(fmt(c[i].s[0]), xA, y, {align:'right'}); doc.text(fmt(c[i].s[1]), xB, y, {align:'right'});
           doc.setFont('helvetica','bold'); doc.text(fmt(c[i].n), xW, y, {align:'right'});
           const t = parseFloat(pc.target); doc.setFont('helvetica','normal');
@@ -1883,7 +1975,7 @@ async function buildPdf(){
         if (subset && !sel.has(i)) return;
         y += 15; tot += c[i].n;
         doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-7, 11, 9, 'FD');
-        doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name.slice(0,26), SX+16, y);
+        doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(nameOf(i).slice(0,26), SX+16, y);
         doc.setFont('helvetica','bold'); doc.text(fmt(c[i].n), SX+SW-70, y, {align:'right'});
         const t = parseFloat(pc.target);
         doc.setFont('helvetica','normal');
@@ -1894,6 +1986,17 @@ async function buildPdf(){
       y += 8; doc.setDrawColor(156,163,175); doc.line(SX, y, PW-18, y); y += 12;
       doc.setFont('helvetica','bold'); doc.text('Wadar', SX+16, y); doc.text(fmt(tot + (subset ? 0 : un)), SX+SW-70, y, {align:'right'});
       const st = sheetTotal(); if (st) doc.text(fmt(st), SX+SW-30, y, {align:'right'});
+      }
+      const dmap = inhMap();
+      if (dmap.size) {
+        y += 24; doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39); doc.text('Marxuumka iyo cidda u dhaxashay', SX, y); y += 11;
+        doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+        dmap.forEach((rec, d) => {
+          const ents = Object.entries(rec).filter(([r]) => !subset || sel.has(+r)); if (!ents.length) return;
+          doc.setFillColor(...rgb(S.palette[d].color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-6, 9, 7, 'FD');
+          const ls = doc.splitTextToSize(`${S.palette[d].name} -> ` + ents.map(([r,u]) => `${S.palette[r].name} ${fmt(u)}`).join(', '), SW - 14);
+          doc.text(ls, SX+13, y); y += ls.length * 9.5 + 2;
+        });
       }
     } else if (pg === 'table') {
       doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(17,24,39); doc.text('Isbarbardhigga Tirada', 40, 50);
@@ -1908,7 +2011,7 @@ async function buildPdf(){
         if (subset && !sel.has(i)) return;
         y += 18;
         doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.rect(40, y-8, 12, 10, 'FD');
-        doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(pc.name, 58, y);
+        doc.setFont('helvetica','normal'); doc.setTextColor(17,24,39); doc.text(nameOf(i), 58, y);
         doc.text(String(c[i].full), cols[1], y); doc.text(String(c[i].shared), cols[2], y);
         doc.setFont('helvetica','bold'); doc.text(fmt(c[i].n), cols[3], y);
         doc.setFont('helvetica','normal'); const t = parseFloat(pc.target);
@@ -1932,6 +2035,7 @@ async function buildPdf(){
       let y = 150; doc.setFontSize(8.5); doc.setTextColor(17,24,39);
       const t = parseFloat(pc.target);
       const rows = [['Plot buuxa', String(c[i].full)], ['La wadaago (\u00bd)', String(c[i].shared)], ['Blocks dhan', String(blockStats(i))]];
+      if (c[i].inh) rows.push(['Laga dhaxlay marxuum', fmt(c[i].inh)]);
       if (S.split.line) rows.push([secName(0), fmt(c[i].s[0])], [secName(1), fmt(c[i].s[1])]);
       rows.push(['Wadar', fmt(c[i].n)]);
       if (!isNaN(t)) rows.push(['Sheets', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
@@ -1948,6 +2052,301 @@ async function buildPdf(){
   doc.setProperties({title});
   doc.save(baseName() + '.pdf');
 }
+
+/* ---------------- deceased heir (marxuum): plots go to living heirs, shown as 45° stripes ---------------- */
+const fOf = (p, k) => (p.from && p.from[k] !== null && p.from[k] !== undefined && S.palette[p.from[k]]) ? p.from[k] : null;
+const nameOf = i => S.palette[i] ? S.palette[i].name + (S.palette[i].dead ? ' (marxuum)' : '') : '';
+function deadHint(a){ toast(`${S.palette[a].name} waa marxuum – dooro dhaxle nool`); }
+/* deceased index -> {recipient index: plots received} */
+function inhMap(){
+  const m = new Map();
+  S.plots.forEach(p => {
+    if (p.ex || !p.from) return;
+    p.owners.forEach((o, k) => { const d = fOf(p, k); if (d === null) return; if (!m.has(d)) m.set(d, {}); m.get(d)[o] = (m.get(d)[o] || 0) + weight(p) / p.owners.length; });
+  });
+  return m;
+}
+async function askDead(i){
+  const pc = S.palette[i];
+  if (pc.dead) {
+    const c = await ask('Dib u nooleey: ' + pc.name, 'Calaamadda marxuum waa laga qaadayaa. Plots-ka hore loo qaybiyey meeshooda way ku sii jiraan (Ka noqo ayaa soo celiya).', [['live','Calaamadee nool','primary'], ['cancel','Jooji','ghost']]);
+    if (c === 'live') { pc.dead = false; pushUndo([{deadFlag:true, ci:i, before:true, after:false}]); renderAll(); save(); }
+    return;
+  }
+  const alive = S.palette.map((_, k) => k).filter(k => k !== i && !S.palette[k].dead);
+  const n = counts().c[i].n;
+  const body = document.createElement('div'), rows = [];
+  if (n && alive.length) alive.forEach(k => {
+    const lab = document.createElement('label'); lab.className = 'dd-row';
+    lab.innerHTML = `<input type="checkbox" checked><span class="sw" style="background:${S.palette[k].color}"></span><span class="nm">${esc(S.palette[k].name)}</span><input type="number" min="0.5" step="0.5" value="1" inputmode="decimal" title="Nisbadda (1 = si isleeg)" aria-label="Nisbadda">`;
+    body.appendChild(lab); rows.push({k, cb: lab.querySelector('input[type=checkbox]'), w: lab.querySelector('input[type=number]')});
+  });
+  const btns = [];
+  if (n && alive.length) btns.push(['go', 'U qaybi dhaxlayaasha la doortay', 'primary']);
+  btns.push(['mark', n ? 'Calaamadee kaliya (ha u qaybin)' : 'Calaamadee marxuum', n && alive.length ? '' : 'primary'], ['cancel', 'Jooji', 'ghost']);
+  const txt = !n ? `${pc.name} plots ma leh – kaliya waa la calaamadayn doonaa marxuum.`
+    : alive.length ? `${pc.name} wuxuu leeyahay ${fmt(n)} plot. Dooro dhaxlayaasha nool ee la siinayo. Nisbadda 1 = si isleeg; hadday kala duwan yihiin (tusaale 2 iyo 1) plots-ka nisbaddaas ayaa loo qaybinayaa. Plot-ku wuxuu ku sii jiraa midabka ${pc.name}, liid-liidkuna waa midabka cidda helay.`
+    : `${pc.name} wuxuu leeyahay ${fmt(n)} plot, laakiin dhaxle nool oo kale ma jiro.`;
+  const c = await ask('Marxuum: ' + pc.name, txt, btns, false, body);
+  if (c === 'cancel') return;
+  let recs = [];
+  if (c === 'go') {
+    recs = rows.filter(r => r.cb.checked && parseFloat(r.w.value) > 0).map(r => ({ci: r.k, w: parseFloat(r.w.value)}));
+    if (!recs.length) { toast('Dooro ugu yaraan hal dhaxle nool'); return; }
+  }
+  applyDead(i, recs);
+}
+function applyDead(d, recs){
+  const pc = S.palette[d], acts = [{deadFlag:true, ci:d, before:!!pc.dead, after:true}];
+  pc.dead = true;
+  if (recs.length) {
+    const W = recs.reduce((s, r) => s + r.w, 0), eps = 1e-6;
+    const list = []; S.plots.forEach((p, idx) => { if (!p.ex && p.owners.includes(d)) list.push({p, idx}); });
+    list.sort((a, b) => ((a.p.block ?? 1e9) - (b.p.block ?? 1e9)) || (a.p.id - b.p.id));
+    const T = list.reduce((s, {p}) => s + weight(p) / p.owners.length, 0);
+    const ends = []; let acc = 0; recs.forEach(r => { acc += T * r.w / W; ends.push(acc); });
+    const segOf = x => { for (let j = 0; j < recs.length; j++) if (x < ends[j]) return j; return recs.length - 1; };
+    let pos = 0;
+    list.forEach(({p, idx}) => {
+      const u = weight(p) / p.owners.length, s0 = pos, e0 = pos + u; pos = e0;
+      const before = snap(p), ps = segOf(s0 + eps), pe = segOf(e0 - eps), k = p.owners.indexOf(d);
+      let pick = ps, pair = null;
+      if (pe !== ps) { const left = ends[ps] - s0, right = e0 - ends[ps]; if (p.owners.length === 1 && pe === ps + 1 && Math.abs(left - right) < eps) pair = [ps, pe]; pick = left >= right ? ps : pe; }
+      if (p.owners.length === 1) {
+        if (pair) { p.owners = [recs[pair[0]].ci, recs[pair[1]].ci]; p.from = [d, d]; p.axis = defaultAxis(p); }
+        else { p.owners = [recs[pick].ci]; p.from = [d]; p.axis = null; }
+      } else {
+        const r = recs[pick].ci, o = 1 - k, other = p.owners[o], of = p.from ? p.from[o] : null;
+        if (r === other) { p.owners = [other]; p.from = of != null ? [of] : null; p.axis = null; }
+        else { const own = p.owners.slice(), fr = p.from ? p.from.slice() : [null, null]; own[k] = r; fr[k] = d; p.owners = own; p.from = fr; }
+      }
+      acts.push({i: idx, before, after: snap(p)});
+    });
+  }
+  pushUndo(acts); renderAll(); save();
+  const rec = inhMap().get(d) || {};
+  const sum = Object.entries(rec).map(([r, u]) => `${S.palette[r].name} +${fmt(u)}`).join(' · ');
+  toast(sum ? `${pc.name} marxuum: ${sum}` : `${pc.name} waa la calaamadeeyay marxuum`, 'Ka noqo', doUndo);
+}
+
+/* ---------------- GeoJSON import ---------------- */
+const normK = k => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
+function getP(pr, names){
+  if (!pr) return undefined;
+  for (const k of Object.keys(pr)) { if (names.includes(normK(k))) { const v = pr[k]; if (v !== null && v !== undefined && String(v).trim() !== '') return v; } }
+  return undefined;
+}
+const KEYS = {
+  role: ['layer','type','kind','class','role','featuretype','fclass','category','feature','nooc'],
+  id: ['plotno','plotnumber','plotnum','plotid','plot','lambar','lambarka','parcelno','parcelid','parcel','lotno','lot','id','no','number'],
+  block: ['block','blockno','blockid','blocknumber','blocknum','blk','blok','bloc','blockname'],
+  o1: ['owner1','owner','owners','heir','heir1','mulkiile','mulkiile1','dhaxle','dhaxle1','lahaha','leeyahay','lee'],
+  o2: ['owner2','heir2','mulkiile2','dhaxle2'],
+  c1: ['color','colour','midab','fillcolor','fill'], c2: ['color2','colour2','midab2'],
+  f1: ['inheritedfrom1','inheritedfrom','ladhaxlay1','ladhaxlay','marxuum1','marxuum'], f2: ['inheritedfrom2','ladhaxlay2','marxuum2'],
+  fc1: ['inheritedfrom1color','inheritedfromcolor'], fc2: ['inheritedfrom2color'],
+  ptype: ['plottype','halfplot','half','nus'], status: ['status','xaalad']
+};
+function geoRole(pr){
+  const v = getP(pr, KEYS.role); if (v === undefined) return null;
+  const t = String(v).toLowerCase();
+  if (/bound|xudud|border|outline|perimeter|site/.test(t)) return 'boundary';
+  if (/block|blok|^blk/.test(t)) return 'block';
+  if (/plot|parcel|\blot\b|dhul|qeyb|unit/.test(t)) return 'plot';
+  return null;
+}
+function parseGeo(d){
+  const items = []; let skipped = 0;
+  const addPoly = (rings, props) => { const ring = rings && rings[0]; if (!Array.isArray(ring) || ring.length < 4) { skipped++; return; } items.push({ring: ring.map(c => [+c[0], +c[1]]), props: props || {}}); };
+  const walk = (g, props) => {
+    if (!g) return;
+    if (g.type === 'Polygon') addPoly(g.coordinates, props);
+    else if (g.type === 'MultiPolygon') (g.coordinates || []).forEach(c => addPoly(c, props));
+    else if (g.type === 'GeometryCollection') (g.geometries || []).forEach(x => walk(x, props));
+    else skipped++;
+  };
+  if (d.type === 'FeatureCollection') (d.features || []).forEach(ft => walk(ft && ft.geometry, ft && ft.properties));
+  else if (d.type === 'Feature') walk(d.geometry, d.properties);
+  else walk(d, {});
+  if (!items.length) throw new Error('Polygon lama helin faylkan.');
+  // coordinates -> flat metres, y down (like the PDF page)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  items.forEach(it => it.ring.forEach(c => { if (!isFinite(c[0]) || !isFinite(c[1])) return; minX = Math.min(minX, c[0]); maxX = Math.max(maxX, c[0]); minY = Math.min(minY, c[1]); maxY = Math.max(maxY, c[1]); }));
+  const isLL = minX >= -180 && maxX <= 180 && minY >= -90 && maxY <= 90 && (maxX - minX) <= 2 && (maxY - minY) <= 2;
+  const tx = isLL ? {kind:'ll', x0:minX, y0:maxY, sx:111320 * Math.cos((minY + maxY) / 2 * Math.PI / 180), sy:110540} : {kind:'xy', x0:minX, y0:maxY, sx:1, sy:1};
+  items.forEach(it => {
+    let pts = it.ring.map(c => [(c[0] - tx.x0) * tx.sx, (tx.y0 - c[1]) * tx.sy]);
+    if (pts.length > 1 && Math.abs(pts[0][0] - pts[pts.length-1][0]) < 1e-9 && Math.abs(pts[0][1] - pts[pts.length-1][1]) < 1e-9) pts.pop();
+    pts = pts.filter((q, k) => k === 0 || Math.hypot(q[0] - pts[k-1][0], q[1] - pts[k-1][1]) > 1e-9);
+    it.pts = pts; if (pts.length >= 3) Object.assign(it, geom(pts));
+  });
+  const all = items.filter(it => it.pts.length >= 3 && it.area > 1e-9);
+  skipped += items.length - all.length;
+  const W = (maxX - minX) * tx.sx, H = (maxY - minY) * tx.sy;
+  // roles: attribute first, then geometry
+  all.forEach(it => it.role = geoRole(it.props));
+  const explicit = all.filter(it => it.role).length >= all.length * 0.5;
+  let ignored = 0;
+  if (explicit) all.forEach(it => { if (!it.role) it.role = 'plot'; });
+  else {
+    const un = all.filter(it => !it.role);
+    const bb = it => { let a = Infinity, b = -Infinity, c = Infinity, e = -Infinity; it.pts.forEach(q => { a = Math.min(a, q[0]); b = Math.max(b, q[0]); c = Math.min(c, q[1]); e = Math.max(e, q[1]); }); it.bb = [a, c, b, e]; };
+    all.forEach(bb);
+    const inside = (a, b) => b.area < a.area * 0.95 && b.cx >= a.bb[0] && b.cx <= a.bb[2] && b.cy >= a.bb[1] && b.cy <= a.bb[3] && pip([b.cx, b.cy], a.pts);
+    un.forEach(a => { a.kids = un.filter(b => b !== a && inside(a, b)); });
+    const cont = un.filter(a => a.kids.length >= 2).sort((x, y) => y.area - x.area);
+    const contSet = new Set(cont);
+    let boundary = all.filter(it => it.role === 'boundary').sort((x, y) => y.area - x.area)[0] || null;
+    if (!boundary && cont.length) {
+      const c0 = cont[0], leaves = c0.kids.filter(k => !contSet.has(k)), ratio = leaves.reduce((s, k) => s + k.area, 0) / c0.area;
+      if (cont.filter(c => c !== c0 && inside(c0, c)).length >= 2 || ratio < 0.55) boundary = c0;
+    }
+    if (boundary) boundary.role = 'boundary';
+    const blocksC = cont.filter(c => c !== boundary && !cont.some(o => o !== c && o !== boundary && inside(c, o)));
+    blocksC.forEach(c => c.role = 'block');
+    un.forEach(it => { if (it.role) return; if (contSet.has(it)) { it.role = 'ignore'; ignored++; } else it.role = 'plot'; });
+  }
+  const boundaryItem = all.filter(it => it.role === 'boundary').sort((x, y) => y.area - x.area)[0] || null;
+  all.forEach(it => { if (it.role === 'boundary' && it !== boundaryItem) it.role = 'ignore'; });
+  const blockPolys = all.filter(it => it.role === 'block').map(it => it.pts);
+  const plotsRaw = all.filter(it => it.role === 'plot' && it !== boundaryItem);
+  if (!plotsRaw.length) throw new Error('Plots lama helin (polygon yar oo kooxeysan).');
+  // plots
+  const fullM = median(plotsRaw.map(p => p.area));
+  const fullA = Math.max(...[fullM, median(plotsRaw.filter(p => p.area > fullM * 0.8).map(p => p.area))].filter(Boolean));
+  const rowH = Math.sqrt(fullA) * 0.9;
+  plotsRaw.sort((a, b) => (Math.round(a.cy / rowH) - Math.round(b.cy / rowH)) || (a.cx - b.cx));
+  const rawIds = plotsRaw.map(it => getP(it.props, KEYS.id));
+  const numIds = rawIds.map(v => v === undefined ? NaN : (/^\s*\d+\s*$/.test(String(v)) ? parseInt(v, 10) : NaN));
+  const idsOk = numIds.every(Number.isFinite) && new Set(numIds).size === numIds.length;
+  if (idsOk) plotsRaw.forEach((it, k) => it.pid = numIds[k]); else plotsRaw.forEach((it, k) => it.pid = k + 1);
+  if (idsOk) plotsRaw.sort((a, b) => a.pid - b.pid);
+  // heirs
+  const heirs = [], hmap = new Map(), HEX = /^#[0-9a-f]{6}$/i;
+  const heirIdx = (name, color, dead) => {
+    const key = String(name).trim().toLowerCase(); if (!key) return -1;
+    if (!hmap.has(key)) { hmap.set(key, heirs.length); heirs.push({name: String(name).trim(), color: HEX.test(color || '') ? color.toLowerCase() : null, target: '', dead: !!dead}); }
+    const h = heirs[hmap.get(key)]; if (!h.color && HEX.test(color || '')) h.color = color.toLowerCase(); if (dead) h.dead = true;
+    return hmap.get(key);
+  };
+  const splitOwners = v => String(v).split(/\s*(?:[;+&|\/]|\s,\s|,\s)\s*/).map(x => x.trim()).filter(Boolean);
+  const plots = plotsRaw.map(it => {
+    const pr = it.props, p = {id: it.pid, pts: it.pts, cx: it.cx, cy: it.cy, area: it.area, filled: false, owners: [], from: null, axis: null, ex: false, block: null};
+    const pt = getP(pr, KEYS.ptype), st = getP(pr, KEYS.status);
+    p.half = pt !== undefined ? /half|nus|true|^1$|yes|haa/i.test(String(pt)) : it.area < fullA * 0.7;
+    if (st !== undefined && /exclu|saar|ex$/i.test(String(st))) p.ex = true;
+    if (!idsOk && rawIds[plotsRaw.indexOf(it)] !== undefined) p.no = String(rawIds[plotsRaw.indexOf(it)]).slice(0, 40);
+    const o1 = getP(pr, KEYS.o1), o2 = getP(pr, KEYS.o2);
+    let names = []; if (o1 !== undefined) names = splitOwners(o1); if (o2 !== undefined) names.push(...splitOwners(o2));
+    names = names.filter((n, k) => names.findIndex(x => x.toLowerCase() === n.toLowerCase()) === k).slice(0, 2);
+    const f1 = getP(pr, KEYS.f1), f2 = getP(pr, KEYS.f2);
+    const cols = [getP(pr, KEYS.c1), getP(pr, KEYS.c2)], fn = [f1, f2], fcs = [getP(pr, KEYS.fc1), getP(pr, KEYS.fc2)];
+    if (!p.ex && names.length) {
+      p.owners = names.map((n, k) => heirIdx(n, cols[k] !== undefined ? String(cols[k]) : '')).filter(x => x >= 0);
+      const fr = names.map((_, k) => (fn[k] !== undefined && String(fn[k]).trim() && String(fn[k]).trim().toLowerCase() !== String(names[k]).toLowerCase()) ? heirIdx(String(fn[k]), fcs[k] !== undefined ? String(fcs[k]) : '', true) : null);
+      p.from = fr.some(x => x !== null && x >= 0) ? fr.map(x => x >= 0 ? x : null) : null;
+      if (p.owners.length === 2) p.axis = defaultAxis(p);
+    }
+    const keep = {}; let nk = 0;
+    for (const k of Object.keys(pr)) { const v = pr[k]; if (nk >= 14) break; if (v !== null && typeof v !== 'object') { keep[k] = typeof v === 'string' ? v.slice(0, 80) : v; nk++; } }
+    p.props = keep;
+    p._blk = getP(pr, KEYS.block);
+    return p;
+  });
+  const fill = genColors(heirs.filter(h => !h.color).length, heirs.filter(h => h.color).map(h => h.color));
+  heirs.forEach(h => { if (!h.color) h.color = fill.shift(); });
+  // blocks from an attribute column when most plots have one
+  let attrBlocks = null;
+  if (plots.filter(p => p._blk !== undefined).length >= plots.length * 0.5) {
+    const g = new Map(); plots.forEach((p, i) => { if (p._blk === undefined) return; const k = String(p._blk).trim(); if (!g.has(k)) g.set(k, []); g.get(k).push(i); });
+    attrBlocks = [...g.entries()].map(([label, members]) => ({label, members}));
+    const allNum = attrBlocks.every(b => /^\d+$/.test(b.label));
+    attrBlocks.sort((a, b) => allNum ? +a.label - +b.label : a.label.localeCompare(b.label, undefined, {numeric:true}));
+  }
+  plots.forEach(p => delete p._blk);
+  return {plots, blockPolys, attrBlocks, fullA, boundary: boundaryItem ? boundaryItem.pts : null, W, H, tx, heirs, stats: {plots: plots.length, blocks: attrBlocks ? attrBlocks.length : blockPolys.length, boundary: !!boundaryItem, skipped, ignored, owners: heirs.length}};
+}
+async function openGeo(d, name){
+  busy(true); await new Promise(r => setTimeout(r, 20));
+  let imp; try { imp = parseGeo(d); } catch(err){ busy(false); alert('GeoJSON: ' + err.message); return; }
+  busy(false);
+  if (hasWork()) {
+    const c = await ask('Fur GeoJSON', `"${name}" ayaa beddelaya mashruuca hadda furan.`, [['save','Kaydi kan hadda, kadib fur','primary'], ['open','Fur (ha kaydin)'], ['cancel','Jooji','ghost']]);
+    if (c === 'cancel') return; if (c === 'save') $('#btnJson').click();
+  } else if (S.plots.length) {
+    const c = await ask('Fur GeoJSON', `"${name}" ayaa beddelaya khariirada hadda furan.`, [['ok','Fur','primary'], ['cancel','Jooji','ghost']]);
+    if (c === 'cancel') return;
+  }
+  resetProject(!imp.heirs.length && S.palette.length > 0);
+  S.fileName = name; S.pageNum = 1; S.W = imp.W; S.H = imp.H; S.geoTx = imp.tx; S.boundary = imp.boundary;
+  S.plots = imp.plots;
+  if (imp.heirs.length) { S.palette = imp.heirs; S.active = Math.max(0, imp.heirs.findIndex(h => !h.dead)); }
+  if (imp.attrBlocks) {
+    const num = imp.attrBlocks.every(b => /^\d+$/.test(b.label));
+    S.blocks = imp.attrBlocks.map((b, k) => {
+      const pts = b.members.flatMap(i => S.plots[i].pts), xs = b.members.map(i => S.plots[i].cx), ys = b.members.map(i => S.plots[i].cy);
+      b.members.forEach(i => S.plots[i].block = k);
+      return {id: num ? +b.label : k + 1, label: b.label, poly: hull(pts), members: b.members, cx: xs.reduce((s,v)=>s+v,0)/xs.length, cy: ys.reduce((s,v)=>s+v,0)/ys.length, src: 'geojson'};
+    });
+    S.blockSrc = 'GeoJSON';
+    const left = S.plots.map((_, i) => i).filter(i => S.plots[i].block === null);
+    if (left.length) { const k = S.blocks.length; left.forEach(i => S.plots[i].block = k); S.blocks.push({id: num ? Math.max(...S.blocks.map(b => b.id)) + 1 : k + 1, label: '—', poly: hull(left.flatMap(i => S.plots[i].pts)), members: left, cx: 0, cy: 0, src: 'auto'}); const b = S.blocks[k]; b.cx = left.reduce((s,i)=>s+S.plots[i].cx,0)/left.length; b.cy = left.reduce((s,i)=>s+S.plots[i].cy,0)/left.length; }
+  } else computeBlocks(imp.blockPolys, imp.fullA);
+  $('#title').value = name.replace(/\.(geo)?json$/i, ''); $('#subtitle').value = '';
+  $('#bg').removeAttribute('href'); $('#empty').style.display = 'none'; $('#pageRow').hidden = true;
+  S.undo = []; S.redo = []; updateUndoUI();
+  fit(); renderAll(); enableUI(); updateProjName(); gotoTab('t2'); save();
+  const st = imp.stats;
+  toast(`GeoJSON: ${st.plots} plot · ${S.blocks.length} block · xuduud ${st.boundary ? 'waa la helay' : 'lama helin'}${st.owners ? ' · ' + st.owners + ' dhaxle' : ''}`);
+}
+
+/* ---------------- GeoJSON export ---------------- */
+$('#btnGeo').onclick = () => {
+  if (!exGuard()) return;
+  const sel = new Set(exSel()), subset = exSubset();
+  const tx = S.geoTx
+    ? (S.geoTx.kind === 'll' ? q => [+(q[0] / S.geoTx.sx + S.geoTx.x0).toFixed(7), +(S.geoTx.y0 - q[1] / S.geoTx.sy).toFixed(7)] : q => [+(q[0] / S.geoTx.sx + S.geoTx.x0).toFixed(3), +(S.geoTx.y0 - q[1] / S.geoTx.sy).toFixed(3)])
+    : q => [+q[0].toFixed(3), +(S.H - q[1]).toFixed(3)];
+  const ring = pts => { const r = pts.map(tx); let a = 0; for (let i = 0; i < r.length; i++) { const j = (i + 1) % r.length; a += r[i][0] * r[j][1] - r[j][0] * r[i][1]; } if (a < 0) r.reverse(); r.push(r[0].slice()); return [r]; };
+  const feat = (pts, properties) => ({type:'Feature', properties, geometry: {type:'Polygon', coordinates: ring(pts)}});
+  const nm = i => S.palette[i] ? S.palette[i].name : null;
+  const live = S.plots.map((p, i) => ({p, i})).filter(({p}) => !subset || p.owners.some(o => sel.has(o)));
+  const blockLabel = b => b ? (b.label ?? b.id) : null;
+  const summarize = (ps, onlySel) => {
+    const m = new Map(); let un = 0;
+    ps.forEach(p => { if (p.ex) return; if (!p.owners.length) { un += weight(p); return; } p.owners.forEach(o => { if (onlySel && !sel.has(o)) return; m.set(o, (m.get(o) || 0) + weight(p) / p.owners.length); }); });
+    return {text: [...m.entries()].sort((a, b) => a[0] - b[0]).map(([o, u]) => `${nm(o)} ${fmt(u)}`).join(' · '), un, by: m};
+  };
+  const feats = [];
+  // boundary
+  const allPts = S.plots.filter(p => !p.ex).flatMap(p => p.pts);
+  const bpts = S.boundary && S.boundary.length > 2 ? S.boundary : hull(allPts);
+  const gs = summarize(live.map(x => x.p), subset), dm = inhMap();
+  const dsum = [...dm.entries()].map(([d, rec]) => `${nm(d)} → ` + Object.entries(rec).filter(([r]) => !subset || sel.has(+r)).map(([r, u]) => `${nm(+r)} ${fmt(u)}`).join(', ')).filter(x => !/→ $/.test(x)).join(' | ');
+  if (bpts.length > 2) feats.push(feat(bpts, {layer:'boundary', name: $('#title').value || 'Xuduud', source: S.geoTx ? 'GeoJSON' : 'PDF', plot_count: live.filter(({p}) => !p.ex).length, block_count: S.blocks.length, assigned: live.filter(({p}) => p.owners.length).length, unassigned: gs.un, total_units: +[...gs.by.values()].reduce((s, v) => s + v, 0).toFixed(2), owners_summary: gs.text, deceased_summary: dsum || null, hull_boundary: !(S.boundary && S.boundary.length > 2)}));
+  // blocks
+  const secN = p => { const k = secOf(p); return k === 0 || k === 1 ? secName(k) : null; };
+  S.blocks.forEach(b => {
+    const mem = b.members.filter(i => !subset || S.plots[i].owners.some(o => sel.has(o))).map(i => S.plots[i]);
+    if (!mem.length) return;
+    const sm = summarize(mem, subset), poly = b.poly && b.poly.length > 2 ? b.poly : hull(mem.flatMap(p => p.pts));
+    feats.push(feat(poly, {layer:'block', block: blockLabel(b), block_name: 'B' + b.id, plot_count: mem.filter(p => !p.ex).length, assigned: mem.filter(p => p.owners.length).length, unassigned: sm.un, owners_summary: sm.text}));
+  });
+  // plots
+  live.forEach(({p}) => {
+    const b = p.block !== null && p.block !== undefined ? S.blocks[p.block] : null, sh = p.owners.length ? weight(p) / p.owners.length : 0;
+    const f1 = fOf(p, 0), f2 = fOf(p, 1);
+    feats.push(feat(p.pts, {...(p.props || {}), layer:'plot', id: p.id, ...(p.no !== undefined ? {plot_no: p.no} : {}), block: blockLabel(b), plot_type: p.half ? 'half' : 'full',
+      status: p.ex ? 'excluded' : p.owners.length > 1 ? 'shared' : p.owners.length ? 'assigned' : 'unassigned',
+      owner1: p.owners.length ? nm(p.owners[0]) : null, owner2: p.owners.length > 1 ? nm(p.owners[1]) : null, owners: p.owners.map(nm).join(' + ') || null,
+      share: p.ex ? 0 : +sh.toFixed(3), section: secN(p),
+      color: p.owners.length ? S.palette[p.owners[0]].color : null, color2: p.owners.length > 1 ? S.palette[p.owners[1]].color : null,
+      inherited_from1: f1 !== null ? nm(f1) : null, inherited_from2: f2 !== null ? nm(f2) : null,
+      inherited_from1_color: f1 !== null ? S.palette[f1].color : null, inherited_from2_color: f2 !== null ? S.palette[f2].color : null}));
+  });
+  const out = {type:'FeatureCollection', name: $('#title').value || 'Qaybinta', note: S.geoTx ? 'Isku-duwayaashii asalka ah ee GeoJSON ayaa la ilaaliyey.' : 'Asal ahaan PDF: isku-duwayaashu waa kuwa bogga PDF (unit = pt, Y la rogay) – ma aha lat/lon dhab ah.', features: feats};
+  download(new Blob([JSON.stringify(out)], {type:'application/geo+json'}), baseName() + '.geojson');
+};
 
 /* ---------------- boot ---------------- */
 try { const d = JSON.parse(localStorage.getItem('midabeeye-plots') || 'null'); if (d && d.plots && d.plots.length) loadProject(d, true); } catch(e){}
