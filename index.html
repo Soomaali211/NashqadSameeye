@@ -218,8 +218,7 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
   background:#fff;border-radius:28px;box-shadow:var(--sh-2);z-index:3;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 .quick[hidden]{display:none}
-.lvl{position:absolute;left:12px;bottom:80px;display:flex;background:#fff;border-radius:20px;box-shadow:var(--sh-2);padding:3px;z-index:3}.lvl[hidden]{display:none}
-.lvl button{border:0;background:none;padding:8px 16px;border-radius:17px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;min-height:36px}.lvl button.on{background:var(--accent);color:#fff}
+.lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.blk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.qsep{flex:none;width:1px;height:28px;background:var(--line-2)}
 .qs{flex:none;position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;letter-spacing:-.2px;font-variant-numeric:tabular-nums;transition:transform .12s}
 .qs.sm{font-size:11px}.qs.xs{font-size:9px}
 .qs.dead{opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
@@ -549,7 +548,6 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
     </div>
   </div>
   <button class="fab" id="fabHeirs" title="Dhaxlayaasha" aria-label="Fur dhaxlayaasha"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></button>
-  <div class="lvl" id="lvl" role="group" aria-label="Heerka rinjiyaynta"><button data-level="plot" class="on">Plot</button><button data-level="block">Block</button></div>
   <div class="quick" id="quick" role="listbox" aria-label="Dooro midabka" hidden></div>
   <div id="snack" role="status"><span></span><button type="button"></button></div>
   <div id="empty"><b>Weli khariirad lama furin</b><span>Fur PDF vector ah ama GeoJSON, ama halkan ku tuur.</span><button class="btn primary" id="btnEmptyOpen">Fur PDF / GeoJSON</button></div>
@@ -1289,6 +1287,11 @@ function renderQuick(){
   const q = $('#quick'); if (!q) return;
   q.hidden = !S.palette.length; if (!S.palette.length) { q.innerHTML = ''; return; }
   const sl = q.scrollLeft; q.innerHTML = ''; const cc = counts().c;
+  const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'lvlsw' + (S.level === 'block' ? ' blk' : '');
+  sw.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>' + (S.level === 'block' ? 'Block' : 'Plot');
+  sw.title = 'Rinji: ' + (S.level === 'block' ? 'block dhan' : 'plot kasta') + ' – taabo si aad u beddesho'; sw.setAttribute('aria-label', sw.title);
+  sw.onclick = () => { setLevel(S.level === 'block' ? 'plot' : 'block'); toast(S.level === 'block' ? 'Block dhan ayaa la rinjiyaynayaa' : 'Plot kasta si gaar ah'); };
+  q.appendChild(sw); const sep = document.createElement('span'); sep.className = 'qsep'; q.appendChild(sep);
   S.palette.forEach((pc, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'qs' + (i === S.active ? ' on' : '');
     b.style.backgroundColor = pc.color; b.style.color = textColor(pc.color); b.setAttribute('role','option'); b.setAttribute('aria-selected', i === S.active);
@@ -1475,8 +1478,7 @@ $('#exNoneBtn').onclick = () => { S.palette.forEach(p => p.exp = false); renderE
 /* ---------------- tools ---------------- */
 $$('.tool').forEach(t => t.onclick = () => setTool(t.dataset.tool));
 $$('#levelSeg button').forEach(b => b.onclick = () => setLevel(b.dataset.level));
-function setLevel(l){ S.level = l; $$('#levelSeg button, #lvl button').forEach(b => b.classList.toggle('on', b.dataset.level === l)); updateChip(); try { save(); } catch(e){} }
-$$('#lvl button').forEach(b => b.onclick = () => { if (['erase','pan','exclude','half'].includes(S.tool) && b.dataset.level) { /* keep tool */ } setLevel(b.dataset.level); toast(b.dataset.level === 'block' ? 'Block dhan ayaa la rinjiyaynayaa' : 'Plot kasta si gaar ah'); });
+function setLevel(l){ S.level = l; $$('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === l)); updateChip(); try { save(); } catch(e){} }
 function applyAt(i, dragging){
   const p = S.plots[i]; if (!p) return;
   if (S.level === 'block' && p.block !== null && p.block !== undefined && ['paint','erase','exclude','sec'].includes(S.tool)) {
@@ -1624,7 +1626,7 @@ svg.addEventListener('pointerdown', e => {
     if (action) { const l = action.list; action = null; if (l.length) restore(l, 'before'); }   // undo what finger 1 painted
     drag = null; svg.classList.remove('panning'); $('#box').style.display = 'none'; $('#tip').style.display = 'none';
     try { svg.setPointerCapture(e.pointerId); } catch(err){}
-    pinch = {d: pinchDist()};
+    pinch = {d: pinchDist(), m: pinchMid()};
     e.stopImmediatePropagation(); e.preventDefault();
   } else if (touches.size > 2) { e.stopImmediatePropagation(); }
 }, true);
@@ -1632,8 +1634,9 @@ svg.addEventListener('pointermove', e => {
   if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) return;
   touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
   if (pinch && touches.size >= 2) {
-    const d = pinchDist(); if (d > 0 && pinch.d > 0) { const m = toWorld(pinchMid()); zoomAt(pinch.d / d, m.x, m.y); }
-    pinch.d = d;
+    const d = pinchDist(), mc = pinchMid(); if (d > 0 && pinch.d > 0) { const m = toWorld(mc); zoomAt(pinch.d / d, m.x, m.y); }
+    if (pinch.m && S.vb) { const r = svg.getBoundingClientRect(), k = S.vb[2] / r.width; setVB([S.vb[0] - (mc.clientX - pinch.m.clientX) * k, S.vb[1] - (mc.clientY - pinch.m.clientY) * k, S.vb[2], S.vb[3]]); }
+    pinch.d = d; pinch.m = mc;
     e.stopImmediatePropagation();
   }
 }, true);
@@ -1732,7 +1735,7 @@ function loadProject(d, silent){
   if (d.split && d.split.tint === false) $('#optSecTint').checked = false;
   syncSecInputs();
   $('#optHalfCount').checked = d.halfCount !== false;
-  if (d.level) { S.level = d.level; $$('#levelSeg button, #lvl button').forEach(b => b.classList.toggle('on', b.dataset.level === S.level)); }
+  if (d.level) { S.level = d.level; $$('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === S.level)); }
   if (d.title) $('#title').value = d.title; if (d.subtitle) $('#subtitle').value = d.subtitle;
   S.undo = []; S.redo = []; updateUndoUI();
   if (!S.bgURL) { $('#bg').removeAttribute('href'); }
