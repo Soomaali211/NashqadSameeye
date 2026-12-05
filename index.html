@@ -218,7 +218,7 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
   background:#fff;border-radius:28px;box-shadow:var(--sh-2);z-index:3;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 .quick[hidden]{display:none}
-.lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.blk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.lvlfab{flex-direction:column;gap:0;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.1}.lvlfab.blk{background:#37474f}.lvlfab svg{width:22px;height:22px;fill:#fff}
+.lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.lvlblk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.lvlfab{flex-direction:column;gap:0;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.1}.lvlfab.lvlblk{background:#37474f}.lvlfab svg{width:22px;height:22px;fill:#fff}
 .qs{flex:none;position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;letter-spacing:-.2px;font-variant-numeric:tabular-nums;transition:transform .12s}
 .qs.sm{font-size:11px}.qs.xs{font-size:9px}
 .qs.dead{opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
@@ -1301,7 +1301,7 @@ function renderQuick(){
 }
 function updateChip(){
   renderQuick();
-  const lf = $('#lvlFab'); if (lf) { lf.classList.toggle('blk', S.level === 'block'); $('#lvlTxt').textContent = S.level === 'block' ? 'Block' : 'Plot'; lf.title = 'Rinji: ' + (S.level === 'block' ? 'block dhan' : 'plot kasta') + ' – taabo si aad u beddesho'; }
+  const lf = $('#lvlFab'); if (lf) { lf.classList.toggle('lvlblk', S.level === 'block'); $('#lvlTxt').textContent = S.level === 'block' ? 'Block' : 'Plot'; lf.title = 'Rinji: ' + (S.level === 'block' ? 'block dhan' : 'plot kasta') + ' – taabo si aad u beddesho'; }
   const pc = S.palette[S.active];
   $('#activeSw').style.background = pc ? pc.color : 'transparent';
   const toolName = {paint:'Rinji', share:'Wadaag ½', erase:'Tirtir', half:'Nus ↔ Buuxa', exclude:'Ka saar', pan:'Gacan', cut:'Xariiq qaybi', sec:'Beddel qayb'}[S.tool];
