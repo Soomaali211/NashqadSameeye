@@ -425,7 +425,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
       <div class="heirempty" id="heirEmpty"><b>Weli dhaxle ma jiro.</b><br>Geli tirada dhaxlayaasha (tusaale <b>10</b>) oo taabo <b>Samee midabada</b> – mid kasta wuxuu helayaa midab kala duwan. Midab kasta waa la bedeli karaa, waana la kala jabin karaa laba (ama ka badan) si isleeg.</div>
       <div id="palWrap" hidden>
         <table class="pal">
-          <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Tiro</th><th>Sheets</th><th style="text-align:right">Farqi</th><th></th><th></th><th></th></tr></thead>
+          <thead><tr><th></th><th></th><th>Magac</th><th style="text-align:right">Loo calaamadiyey</th><th>Intuu Leeyahay</th><th style="text-align:right">Farqi</th><th></th><th></th><th></th></tr></thead>
           <tbody id="palBody"></tbody>
         </table>
       </div>
@@ -502,7 +502,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
     <div class="card" style="padding:0 12px">
       <label class="chk"><input type="checkbox" id="exAll" checked> Bog guud (midabada la doortay)</label>
       <label class="chk"><input type="checkbox" id="exEach" checked> Bog gaar ah midab kasta (lambaro leh)</label>
-      <label class="chk"><input type="checkbox" id="exTable" checked> Bog isbarbardhig (Tiro vs Sheets)</label>
+      <label class="chk"><input type="checkbox" id="exTable" checked> Bog isbarbardhig (Loo calaamadiyey vs Intuu leeyahay)</label>
       <label class="chk"><input type="checkbox" id="exBlocks" checked> Ku sawir xadka block-yada</label>
       <p class="note" style="margin:8px 0">PDF-ku waa <b>vector saafi ah</b> (xuduud, blocks, plots, midab iyo qoraal – sawir raster ma jiro), tayo sare ayuu leeyahay marka la weyneeyo.</p>
     </div>
@@ -1329,7 +1329,7 @@ function removeColor(i){
 }
 $('#btnAddColor').onclick = () => {
   const [color] = genColors(1, S.palette.map(p => p.color));
-  S.palette.push({name:'Dhaxle ' + (S.palette.length+1), color, target:''});
+  S.palette.push({name:'Qofka ' + (S.palette.length+1), color, target:''});
   S.active = S.palette.length - 1; renderPalette(); save();
   const inputs = $$('#palBody input[type=text]'); if (inputs.length) inputs[inputs.length-1].select();
 };
@@ -1386,7 +1386,7 @@ function setHeirCount(n){
   if (n === cur) { renderHeirUI(); return; }
   if (n > cur) {
     const cols = genColors(n - cur, S.palette.map(p => p.color));
-    cols.forEach((color, j) => S.palette.push({name:'Dhaxle ' + (cur + j + 1), color, target:''}));
+    cols.forEach((color, j) => S.palette.push({name:'Qofka ' + (cur + j + 1), color, target:''}));
     if (!cur) S.active = 0;
     renderPalette(); save();
     toast(`${n - cur} midab oo kala duwan ayaa la sameeyay (${n} dhaxle)`);
@@ -1411,7 +1411,7 @@ $('#heirPlus').onclick = () => { const i = $('#heirCount'); i.value = Math.min(6
 $('#btnHeirApply').onclick = () => setHeirCount($('#heirCount').value);
 $('#heirCount').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); setHeirCount($('#heirCount').value); } };
 $('#activeChip').onclick = openHeirs;
-$('#lvlFab').onclick = () => { setLevel(S.level === 'block' ? 'plot' : 'block'); toast(S.level === 'block' ? 'Block dhan ayaa la rinjiyaynayaa' : 'Plot kasta si gaar ah'); };
+$('#lvlFab').onclick = () => setLevel(S.level === 'block' ? 'plot' : 'block');
 $('#btnEmptyOpen').onclick = () => fileIn.click();
 
 /* split one colour into k different colours, sharing its plots equally (10 plots → 5 + 5) */
@@ -1720,6 +1720,7 @@ function loadProject(d, silent){
   S.W = d.W; S.H = d.H; S.fileName = d.fileName || ''; S.pageNum = d.page || 1;
   S.palette = d.palette && d.palette.length ? d.palette : S.palette;
   S.geoTx = d.geoTx || null; S.boundary = d.boundary || null;
+  (d.palette || []).forEach(pc => { if (pc && /^gr[ae]y$/i.test(String(pc.name).trim())) pc.name = 'Calaamadin'; });
   S.plots = d.plots.map(p => ({...p, ...geom(p.pts), owners: p.owners || [], from: p.from || null, axis: p.axis ?? null, ex: !!p.ex, half: !!p.half, block: p.block ?? null}));
   if (Array.isArray(d.blocks) && d.blocks.length) {
     S.blocks = d.blocks.map(b => { const xs = b.members.map(i => S.plots[i].cx), ys = b.members.map(i => S.plots[i].cy); return {...b, cx: xs.reduce((s,v)=>s+v,0)/xs.length, cy: ys.reduce((s,v)=>s+v,0)/ys.length}; });
@@ -1762,7 +1763,7 @@ $('#btnCsv').onclick = () => {
     rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.owners.map((_, k) => fOf(p, k)).filter(x => x !== null).map(x => S.palette[x].name).join(' + '), p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', secOf(p) === 0 || secOf(p) === 1 ? secName(secOf(p)) : '']);
   });
   const SL = !!S.split.line;
-  rows.push([]); rows.push(['Magac','Tiro','Blocks dhan','Sheets','Farqi'].concat(SL ? [secName(0), secName(1)] : []));
+  rows.push([]); rows.push(['Magac','Loo calaamadiyey','Blocks dhan','Intuu leeyahay','Farqi'].concat(SL ? [secName(0), secName(1)] : []));
   const {c, un, sec} = counts();
   S.palette.forEach((pc, i) => { if (subset && !sel.has(i)) return; const t = parseFloat(pc.target); rows.push([nameOf(i), fmt(c[i].n), blockStats(i), pc.target, isNaN(t) ? '' : fmt(c[i].n - t)].concat(SL ? [fmt(c[i].s[0]), fmt(c[i].s[1])] : [])); });
   if (SL && !subset) rows.push(['Aan la qorin', fmt(un), '', '', '', fmt(sec.un[0]), fmt(sec.un[1])]);
@@ -1974,7 +1975,7 @@ async function buildPdf(){
         doc.text('Xariiqda madow = xadka ' + secName(0) + ' iyo ' + secName(1) + '.', SX, y, {maxWidth: SW});
       } else {
       doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39);
-      doc.text('Magac', SX+16, y); doc.text('Tiro', SX+SW-70, y, {align:'right'}); doc.text('Sheets', SX+SW-30, y, {align:'right'}); doc.text('Farqi', SX+SW, y, {align:'right'});
+      doc.text('Magac', SX+16, y); doc.text('Calaamadsan', SX+SW-70, y, {align:'right'}); doc.text('Intuu leeyahay', SX+SW-30, y, {align:'right'}); doc.text('Farqi', SX+SW, y, {align:'right'});
       let tot = 0;
       S.palette.forEach((pc, i) => {
         if (subset && !sel.has(i)) return;
@@ -2009,7 +2010,7 @@ async function buildPdf(){
       doc.text(title + (sub ? ' - ' + sub : '') + ($('#optHalfCount').checked ? '   ·   nus-plot = 0.5' : '   ·   nus-plot = 1'), 40, 66);
       const cols = [40, 250, 320, 390, 460, 540, 620];
       let y = 100; doc.setFont('helvetica','bold'); doc.setTextColor(17,24,39);
-      ['Magac','Plot buuxa','La wadaago','Tiro','Sheets','Farqi','Blocks dhan'].forEach((t, i) => doc.text(t, cols[i], y));
+      ['Magac','Plot buuxa','La wadaago','Calaamadsan','Intuu leeyahay','Farqi','Blocks dhan'].forEach((t, i) => doc.text(t, cols[i], y));
       if (S.split.line) { doc.text(secShort(0), 700, y); doc.text(secShort(1), 760, y); }
       y += 6; doc.setDrawColor(156,163,175); doc.line(40, y, PW-40, y);
       S.palette.forEach((pc, i) => {
@@ -2043,7 +2044,7 @@ async function buildPdf(){
       if (c[i].inh) rows.push(['Laga dhaxlay marxuum', fmt(c[i].inh)]);
       if (S.split.line) rows.push([secName(0), fmt(c[i].s[0])], [secName(1), fmt(c[i].s[1])]);
       rows.push(['Wadar', fmt(c[i].n)]);
-      if (!isNaN(t)) rows.push(['Sheets', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
+      if (!isNaN(t)) rows.push(['Intuu leeyahay', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
       rows.forEach(([a,b]) => { doc.setDrawColor(229,231,235); doc.line(SX, y-10, PW-18, y-10); doc.setFont('helvetica', a==='Wadar'?'bold':'normal'); doc.text(a, SX, y); doc.text(b, PW-18, y, {align:'right'}); y += 16; });
       const shared = numbered.map((it, k) => ({k:k+1, it})).filter(x => x.it.half);
       if (shared.length) {
