@@ -647,7 +647,7 @@ function resetProject(keepPalette){
   $('#pageSel').innerHTML = ''; $('#pageRow').hidden = true;
   $('#title').value = 'Qaybinta Plots-ka'; $('#subtitle').value = '';
   $('#empty').style.display = 'flex';
-  S.saveId = null;
+  S.saveId = null; S.bgSaved = null;
   renderGroups(); renderPalette(); updateStats(); updateUndoUI(); enableUI(); updateProjName();
   gotoTab('t1');
 }
@@ -1744,15 +1744,26 @@ function putSlot(id, json){
     try { localStorage.setItem('midabeeye-s-' + id, json); localStorage.setItem('midabeeye-saves', JSON.stringify(idx)); return; } catch(e2){}
   }
 }
+/* PDF background picture (too big for localStorage) lives in IndexedDB */
+const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('midabeeye', 1); r.onupgradeneeded = () => r.result.createObjectStore('bg'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); } });
+async function idbPut(k, v){ try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction('bg', 'readwrite'); t.objectStore('bg').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch(e){} }
+async function idbGet(k){ try { const d = await idb(); return await new Promise((res, rej) => { const q = d.transaction('bg').objectStore('bg').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch(e){ return null; } }
+async function idbDel(k){ try { const d = await idb(); d.transaction('bg', 'readwrite').objectStore('bg').delete(k); } catch(e){} }
+async function restoreBg(id){
+  if (S.bgURL || !id) return;
+  const u = await idbGet('bg-' + id);
+  if (u && S.saveId === id && !S.bgURL) { S.bgURL = u; S.bgSaved = id; const bg = $('#bg'); bg.setAttribute('href', u); bg.setAttribute('width', S.W); bg.setAttribute('height', S.H); }
+}
 function doSave(){
   if (!S.plots.length) return;
   try {
     if (!S.saveId) S.saveId = Date.now().toString(36);
+    if (S.bgURL && S.bgSaved !== S.saveId) { S.bgSaved = S.saveId; idbPut('bg-' + S.saveId, S.bgURL); }
     const d = projectData(); d.saveId = S.saveId; d.t = Date.now();
     putSlot(S.saveId, JSON.stringify(d));
     const idx = getIdx().filter(x => x.id !== S.saveId);
     idx.unshift({id: S.saveId, name: $('#title').value || S.fileName || 'Mashruuc', file: S.fileName, t: d.t, plots: S.plots.length, heirs: S.palette.length, done: S.plots.filter(p => p.owners.length).length});
-    while (idx.length > 15) { const o = idx.pop(); localStorage.removeItem('midabeeye-s-' + o.id); }
+    while (idx.length > 15) { const o = idx.pop(); localStorage.removeItem('midabeeye-s-' + o.id); idbDel('bg-' + o.id); }
     localStorage.setItem('midabeeye-saves', JSON.stringify(idx)); localStorage.setItem('midabeeye-last', S.saveId); localStorage.setItem('midabeeye-t', String(d.t));
   } catch(e){}
 }
@@ -2408,7 +2419,7 @@ function openSlot(id){
   if (!d || !Array.isArray(d.plots)) { toast('Kaydkan lama furi karo'); return; }
   doSave(); resetProject(false); d.saveId = id; loadProject(d, true); S.saveId = id;
   try { localStorage.setItem('midabeeye-last', id); localStorage.setItem('midabeeye-t', String(Date.now())); } catch(e){}
-  gotoTab('t2'); hideSplash(); renderPalette();
+  gotoTab('t2'); hideSplash(); renderPalette(); restoreBg(id);
 }
 function showSplash(){
   doSave();
@@ -2428,7 +2439,7 @@ function showSplash(){
     r.querySelector('.del').onclick = async () => {
       const c = await ask('Tirtir kaydka', `"${x.name}" si joogto ah ayaa loo tirtirayaa.`, [['del','Tirtir','primary'], ['cancel','Jooji','ghost']]);
       if (c !== 'del') return;
-      try { localStorage.removeItem('midabeeye-s-' + x.id); localStorage.setItem('midabeeye-saves', JSON.stringify(getIdx().filter(y => y.id !== x.id))); } catch(e){}
+      idbDel('bg-' + x.id); try { localStorage.removeItem('midabeeye-s-' + x.id); localStorage.setItem('midabeeye-saves', JSON.stringify(getIdx().filter(y => y.id !== x.id))); } catch(e){}
       if (x.id === S.saveId) S.saveId = null; showSplash();
     };
     list.appendChild(r);
@@ -2454,7 +2465,7 @@ try {
 let resumed = false;
 try {
   const id = localStorage.getItem('midabeeye-last'), t = +localStorage.getItem('midabeeye-t') || 0;
-  if (id && Date.now() - t < 3600e3) { const d = JSON.parse(localStorage.getItem('midabeeye-s-' + id)); if (d && d.plots && d.plots.length) { loadProject(d, true); S.saveId = id; resumed = true; } }
+  if (id && Date.now() - t < 3600e3) { const d = JSON.parse(localStorage.getItem('midabeeye-s-' + id)); if (d && d.plots && d.plots.length) { loadProject(d, true); S.saveId = id; resumed = true; restoreBg(id); } }
 } catch(e){}
 renderPalette(); setTool('paint'); updateUndoUI();
 if (!resumed) showSplash();
