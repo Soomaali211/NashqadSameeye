@@ -222,6 +222,16 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
 .qs{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;transition:transform .12s}
 .qs.sm{font-size:9.5px}.qs.xs{font-size:8px}
 .qs.dead{opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
+#splash{position:fixed;inset:0;z-index:50;background:var(--accent);display:flex;flex-direction:column;overflow:auto}
+#splash[hidden]{display:none}
+.sp-head{padding:34px 24px 22px;color:#fff;position:relative}.sp-head b{display:block;font-size:30px;letter-spacing:3px}.sp-head span{opacity:.85;font-size:14px}
+#spClose{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:28px;cursor:pointer}
+.sp-body{flex:1;background:var(--bg,#fafafa);border-radius:24px 24px 0 0;padding:20px 18px 28px;max-width:640px;width:100%;align-self:center}
+.sp-body h3{margin:18px 4px 8px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent)}
+.sp-last{width:100%;text-align:left;border:0;border-radius:16px;background:var(--accent);color:#fff;padding:14px 16px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:var(--sh-2)}.sp-last small{display:block;font-weight:400;opacity:.85;margin-top:3px;font-size:13px}
+.sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:var(--sh-1);margin-bottom:8px;font-size:15px}
+.sp-step{display:flex;align-items:center;gap:4px}.sp-step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:#fff;font-size:20px;cursor:pointer}.sp-step input{width:54px;text-align:center;font-size:18px;font-weight:700;border:0;border-bottom:2px solid var(--accent);padding:6px 0}
+.sp-item{display:flex;align-items:stretch;background:#fff;border-radius:14px;box-shadow:var(--sh-1);margin-bottom:8px;overflow:hidden}.sp-item .main{flex:1;min-width:0;text-align:left;border:0;background:none;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer}.sp-item .main small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}.sp-item .del{width:46px;border:0;background:none;color:rgba(0,0,0,.45);font-size:18px;cursor:pointer}
 .bnd{fill:none;stroke:#0f172a;stroke-width:2px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
 .hatch{stroke:none;pointer-events:none}
 table.pal tr.dead input[type=text]{text-decoration:line-through;opacity:.6}
@@ -550,7 +560,18 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
   <button class="fab lvlfab" id="lvlFab" type="button"><svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg><span id="lvlTxt">Plot</span></button>
   <div class="quick" id="quick" role="listbox" aria-label="Dooro midabka" hidden></div>
   <div id="snack" role="status"><span></span><button type="button"></button></div>
-  <div id="empty"><b>Weli khariirad lama furin</b><span>Fur PDF vector ah ama GeoJSON, ama halkan ku tuur.</span><button class="btn primary" id="btnEmptyOpen">Fur PDF / GeoJSON</button></div>
+  <div id="splash" hidden><div class="sp-head"><b>MIDABLE</b><span>Midabeeyaha Plots-ka</span><button id="spClose" type="button" aria-label="Xir" hidden>×</button></div>
+ <div class="sp-body">
+  <div id="spLast"></div>
+  <h3>Mashruuc cusub</h3>
+  <div class="sp-row"><span>Tirada dhaxlayaasha (midabada)</span><div class="sp-step"><button id="spMinus" type="button" aria-label="Yaree">−</button><input id="spN" type="number" min="0" max="60" value="3" inputmode="numeric"><button id="spPlus" type="button" aria-label="Kordhi">+</button></div></div>
+  <p class="note" style="margin:0 4px 10px">Magacyadu waa Qofka 1, Qofka 2, Qofka 3 … iyadoo ku xiran tirada la doortay.</p>
+  <button class="btn primary" id="spOpen" type="button" style="width:100%">Fur khariirad (PDF / GeoJSON)</button>
+  <h3>Kayd</h3>
+  <div id="spList"></div>
+  <button class="btn" id="spJson" type="button" style="width:100%;margin-top:6px">Fur mashruuc .json</button>
+ </div></div>
+<div id="empty"><b>Weli khariirad lama furin</b><span>Fur PDF vector ah ama GeoJSON, ama halkan ku tuur.</span><button class="btn primary" id="btnEmptyOpen">Fur PDF / GeoJSON</button></div>
   <div id="busy">Waa la akhrinayaa…</div>
   <div id="tip"></div>
 </main>
@@ -626,7 +647,7 @@ function resetProject(keepPalette){
   $('#pageSel').innerHTML = ''; $('#pageRow').hidden = true;
   $('#title').value = 'Qaybinta Plots-ka'; $('#subtitle').value = '';
   $('#empty').style.display = 'flex';
-  try { localStorage.removeItem('midabeeye-plots'); } catch(e){}
+  S.saveId = null;
   renderGroups(); renderPalette(); updateStats(); updateUndoUI(); enableUI(); updateProjName();
   gotoTab('t1');
 }
@@ -647,8 +668,6 @@ async function newProject(){
   } else resetProject(true);
   fileIn.click();
 }
-$('#btnNew').onclick = newProject;
-$('#btnOpenMap').onclick = () => fileIn.click();
 
 const isGeo = d => d && typeof d.type === 'string' && /^(FeatureCollection|Feature|GeometryCollection|Polygon|MultiPolygon)$/.test(d.type);
 async function openFile(f){
@@ -663,7 +682,7 @@ async function openFile(f){
       if (c === 'cancel') return; if (c === 'save') $('#btnJson').click();
     }
     S.pdf = null; S.bgURL = ''; S.polys = []; S.groups = []; renderGroups(); S.boundary = null; S.geoTx = null;
-    loadProject(d); return;
+    d.saveId = null; loadProject(d); hideSplash(); return;
   }
   if (!window.pdfjsLib) { alert('pdf.js lama soo dejin karo – hubi internet-ka.'); return; }
   let keepPlots = false;
@@ -719,6 +738,7 @@ async function loadPage(n, keepPlots){
   }
   $('#empty').style.display = 'none';
   fit(); renderAll(); enableUI();
+  if (!keepPlots) afterLoad();
 }
 
 /* ---------------- vector extraction ---------------- */
@@ -1412,7 +1432,6 @@ $('#btnHeirApply').onclick = () => setHeirCount($('#heirCount').value);
 $('#heirCount').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); setHeirCount($('#heirCount').value); } };
 $('#activeChip').onclick = openHeirs;
 $('#lvlFab').onclick = () => setLevel(S.level === 'block' ? 'plot' : 'block');
-$('#btnEmptyOpen').onclick = () => fileIn.click();
 
 /* split one colour into k different colours, sharing its plots equally (10 plots → 5 + 5) */
 function askSplit(i){
@@ -1714,12 +1733,35 @@ function projectData(){
     blocks:S.blocks.map(b => ({id:b.id, label:b.label, poly:b.poly, members:b.members, src:b.src}))};
 }
 let saveT = null;
-function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('midabeeye-plots', JSON.stringify(projectData())); } catch(e){} }, 400); }
+function save(){ clearTimeout(saveT); saveT = setTimeout(doSave, 400); }
+const getIdx = () => { try { return JSON.parse(localStorage.getItem('midabeeye-saves') || '[]') || []; } catch(e){ return []; } };
+function putSlot(id, json){
+  try { localStorage.setItem('midabeeye-s-' + id, json); return; } catch(e){}
+  const idx = getIdx();
+  for (let k = idx.length - 1; k >= 0; k--) {
+    if (idx[k].id === id) continue;
+    localStorage.removeItem('midabeeye-s-' + idx[k].id); idx.splice(k, 1);
+    try { localStorage.setItem('midabeeye-s-' + id, json); localStorage.setItem('midabeeye-saves', JSON.stringify(idx)); return; } catch(e2){}
+  }
+}
+function doSave(){
+  if (!S.plots.length) return;
+  try {
+    if (!S.saveId) S.saveId = Date.now().toString(36);
+    const d = projectData(); d.saveId = S.saveId; d.t = Date.now();
+    putSlot(S.saveId, JSON.stringify(d));
+    const idx = getIdx().filter(x => x.id !== S.saveId);
+    idx.unshift({id: S.saveId, name: $('#title').value || S.fileName || 'Mashruuc', file: S.fileName, t: d.t, plots: S.plots.length, heirs: S.palette.length, done: S.plots.filter(p => p.owners.length).length});
+    while (idx.length > 15) { const o = idx.pop(); localStorage.removeItem('midabeeye-s-' + o.id); }
+    localStorage.setItem('midabeeye-saves', JSON.stringify(idx)); localStorage.setItem('midabeeye-last', S.saveId); localStorage.setItem('midabeeye-t', String(d.t));
+  } catch(e){}
+}
+const touchT = () => { try { if (S.plots.length) localStorage.setItem('midabeeye-t', String(Date.now())); } catch(e){} };
 function loadProject(d, silent){
   if (!d || !Array.isArray(d.plots)) { if (!silent) alert('Faylkani mashruuc maaha.'); return; }
   S.W = d.W; S.H = d.H; S.fileName = d.fileName || ''; S.pageNum = d.page || 1;
   S.palette = d.palette && d.palette.length ? d.palette : S.palette;
-  S.geoTx = d.geoTx || null; S.boundary = d.boundary || null;
+  S.geoTx = d.geoTx || null; S.boundary = d.boundary || null; S.saveId = d.saveId || null;
   (d.palette || []).forEach(pc => { if (pc && /^gr[ae]y$/i.test(String(pc.name).trim())) pc.name = 'Calaamadin'; });
   S.plots = d.plots.map(p => ({...p, ...geom(p.pts), owners: p.owners || [], from: p.from || null, axis: p.axis ?? null, ex: !!p.ex, half: !!p.half, block: p.block ?? null}));
   if (Array.isArray(d.blocks) && d.blocks.length) {
@@ -2302,6 +2344,7 @@ async function openGeo(d, name){
   $('#bg').removeAttribute('href'); $('#empty').style.display = 'none'; $('#pageRow').hidden = true;
   S.undo = []; S.redo = []; updateUndoUI();
   fit(); renderAll(); enableUI(); updateProjName(); gotoTab('t2'); save();
+  afterLoad();
   const st = imp.stats;
   toast(`GeoJSON: ${st.plots} plot · ${S.blocks.length} block · xuduud ${st.boundary ? 'waa la helay' : 'lama helin'}${st.owners ? ' · ' + st.owners + ' dhaxle' : ''}`);
 }
@@ -2355,8 +2398,66 @@ $('#btnGeo').onclick = () => {
 };
 
 /* ---------------- boot ---------------- */
-try { const d = JSON.parse(localStorage.getItem('midabeeye-plots') || 'null'); if (d && d.plots && d.plots.length) loadProject(d, true); } catch(e){}
+/* ---------------- splash / Kayd ---------------- */
+let pendingHeirs = 0;
+function afterLoad(){ if (pendingHeirs > 0 && !S.palette.length) setHeirCount(pendingHeirs); pendingHeirs = 0; hideSplash(); }
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'hadda' : m < 60 ? m + ' daqiiqo ka hor' : m < 1440 ? Math.round(m / 60) + ' saac ka hor' : new Date(t).toLocaleDateString(); };
+function hideSplash(){ $('#splash').hidden = true; pendingHeirs = 0; }
+function openSlot(id){
+  let d; try { d = JSON.parse(localStorage.getItem('midabeeye-s-' + id)); } catch(e){}
+  if (!d || !Array.isArray(d.plots)) { toast('Kaydkan lama furi karo'); return; }
+  doSave(); resetProject(false); d.saveId = id; loadProject(d, true); S.saveId = id;
+  try { localStorage.setItem('midabeeye-last', id); localStorage.setItem('midabeeye-t', String(Date.now())); } catch(e){}
+  gotoTab('t2'); hideSplash(); renderPalette();
+}
+function showSplash(){
+  doSave();
+  const idx = getIdx().filter(x => localStorage.getItem('midabeeye-s-' + x.id));
+  const info = x => `${x.plots} plot · ${x.heirs} dhaxle · ${x.done} la qoray · ${ago(x.t)}`;
+  const last = $('#spLast'); last.innerHTML = '';
+  if (idx.length) {
+    const x = idx[0], b = document.createElement('button'); b.type = 'button'; b.className = 'sp-last';
+    b.innerHTML = `Sii wad mashruucii ugu dambeeyay<small>${esc(x.name)} · ${info(x)}</small>`; b.onclick = () => (x.id === S.saveId && S.plots.length) ? hideSplash() : openSlot(x.id); last.appendChild(b);
+  }
+  const list = $('#spList'); list.innerHTML = '';
+  if (!idx.length) list.innerHTML = '<p class="note" style="margin:0 4px">Wali kayd ma jiro. Khariirad marka aad furto, si toos ah ayaa loo kaydiyaa.</p>';
+  idx.forEach(x => {
+    const r = document.createElement('div'); r.className = 'sp-item';
+    r.innerHTML = `<button class="main" type="button">${esc(x.name)}<small>${info(x)}</small></button><button class="del" type="button" aria-label="Tirtir" title="Tirtir">✕</button>`;
+    r.querySelector('.main').onclick = () => (x.id === S.saveId && S.plots.length) ? hideSplash() : openSlot(x.id);
+    r.querySelector('.del').onclick = async () => {
+      const c = await ask('Tirtir kaydka', `"${x.name}" si joogto ah ayaa loo tirtirayaa.`, [['del','Tirtir','primary'], ['cancel','Jooji','ghost']]);
+      if (c !== 'del') return;
+      try { localStorage.removeItem('midabeeye-s-' + x.id); localStorage.setItem('midabeeye-saves', JSON.stringify(getIdx().filter(y => y.id !== x.id))); } catch(e){}
+      if (x.id === S.saveId) S.saveId = null; showSplash();
+    };
+    list.appendChild(r);
+  });
+  $('#spClose').hidden = !S.plots.length; $('#splash').hidden = false;
+}
+$('#spClose').onclick = hideSplash;
+$('#spMinus').onclick = () => { $('#spN').value = Math.max(0, (+$('#spN').value || 0) - 1); };
+$('#spPlus').onclick = () => { $('#spN').value = Math.min(60, (+$('#spN').value || 0) + 1); };
+$('#spOpen').onclick = () => { pendingHeirs = Math.max(0, Math.min(60, Math.floor(+$('#spN').value || 0))); fileIn.click(); };
+$('#spJson').onclick = () => { pendingHeirs = 0; fileIn.click(); };
+$('#btnOpenMap').onclick = showSplash; $('#btnNew').onclick = showSplash; $('#btnEmptyOpen').onclick = showSplash;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { doSave(); touchT(); }
+  else { const t = +localStorage.getItem('midabeeye-t') || 0; if (S.plots.length && t && Date.now() - t > 3600e3) showSplash(); }
+});
+window.addEventListener('pagehide', () => { doSave(); touchT(); });
+// migrate the old single autosave, then resume only if used within the last hour
+try {
+  const old = localStorage.getItem('midabeeye-plots');
+  if (old) { const d = JSON.parse(old); localStorage.removeItem('midabeeye-plots'); if (d && d.plots && d.plots.length && !getIdx().length) { d.saveId = 'old' + Date.now().toString(36); d.t = Date.now(); localStorage.setItem('midabeeye-s-' + d.saveId, JSON.stringify(d)); localStorage.setItem('midabeeye-saves', JSON.stringify([{id:d.saveId, name:d.title || d.fileName || 'Mashruuc', file:d.fileName, t:d.t - 7200e3, plots:d.plots.length, heirs:(d.palette||[]).length, done:d.plots.filter(p => p.owners && p.owners.length).length}])); localStorage.setItem('midabeeye-last', d.saveId); localStorage.setItem('midabeeye-t', String(d.t - 7200e3)); } }
+} catch(e){}
+let resumed = false;
+try {
+  const id = localStorage.getItem('midabeeye-last'), t = +localStorage.getItem('midabeeye-t') || 0;
+  if (id && Date.now() - t < 3600e3) { const d = JSON.parse(localStorage.getItem('midabeeye-s-' + id)); if (d && d.plots && d.plots.length) { loadProject(d, true); S.saveId = id; resumed = true; } }
+} catch(e){}
 renderPalette(); setTool('paint'); updateUndoUI();
+if (!resumed) showSplash();
 window.__S = S;
 })();
 </script>
