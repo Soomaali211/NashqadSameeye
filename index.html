@@ -36,14 +36,14 @@ button,input,select{font:inherit;color:inherit}
 svg.i{width:24px;height:24px;flex:none;fill:currentColor}
 
 /* ---------- App shell: app bar / map / bottom sheet ---------- */
-#app{display:grid;grid-template-rows:56px minmax(0,1fr) auto;grid-template-columns:100%;height:100vh;height:100dvh;overflow:hidden}
+#app{display:grid;grid-template-rows:40px minmax(0,1fr) auto;grid-template-columns:100%;height:100vh;height:100dvh;overflow:hidden}
 .appbar{grid-row:1;grid-column:1/-1;background:var(--accent);color:#fff;display:flex;align-items:center;gap:2px;padding:0 4px 0 16px;
   box-shadow:var(--sh-bar);position:relative;z-index:6}
-.appbar .ttl{flex:1;min-width:0}
-.appbar h1{margin:0;font-size:18px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.appbar .sub{font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .ttl{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;overflow:hidden}
+.appbar h1{margin:0;flex:none;font-size:16px;font-weight:700;letter-spacing:1.2px;line-height:1.2;white-space:nowrap}
+.appbar .sub{font-size:11px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .appbar .sub b{font-weight:500;color:#fff}
-.ib{width:44px;height:48px;border:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;flex:none}
+.ib{width:38px;height:40px;border:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;flex:none}
 .ib:hover{background:rgba(255,255,255,.12)}
 .ib:active{background:rgba(255,255,255,.22)}
 .ib:disabled{opacity:.45;cursor:not-allowed;background:none}
@@ -214,20 +214,20 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
 .zoom svg{width:22px;height:22px;fill:currentColor}
 .fab{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:0;background:var(--sec);color:rgba(0,0,0,.87);box-shadow:var(--sh-2);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3}
 .fab:active{filter:brightness(.92)}
-.quick{position:absolute;left:12px;right:84px;bottom:16px;height:56px;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;padding:0 10px;
+.quick{position:absolute;left:10px;right:64px;bottom:12px;height:44px;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;padding:0 10px;
   background:#fff;border-radius:28px;box-shadow:var(--sh-2);z-index:3;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 .quick[hidden]{display:none}
-.lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.lvlblk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.lvlfab{flex-direction:column;gap:0;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.1}.lvlfab.lvlblk{background:#37474f}.lvlfab svg{width:22px;height:22px;fill:#fff}
-.qs{flex:none;position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;letter-spacing:-.2px;font-variant-numeric:tabular-nums;transition:transform .12s}
-.qs.sm{font-size:11px}.qs.xs{font-size:9px}
+.lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.lvlblk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.lvlfab{width:44px;height:44px;right:10px;bottom:12px;font-size:9px;flex-direction:column;gap:0;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.1}.lvlfab.lvlblk{background:#37474f}.lvlfab svg{width:16px;height:16px;fill:#fff}
+.qs{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;transition:transform .12s}
+.qs.sm{font-size:9.5px}.qs.xs{font-size:8px}
 .qs.dead{opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
 .bnd{fill:none;stroke:#0f172a;stroke-width:2px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke;pointer-events:none}
 .hatch{stroke:none;pointer-events:none}
 table.pal tr.dead input[type=text]{text-decoration:line-through;opacity:.6}
 .dd-row{display:flex;align-items:center;gap:10px;padding:8px;border-top:1px solid var(--line);font-size:15px}.dd-row .sw{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}.dd-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd-row input[type=number]{width:64px;border:1px solid var(--line-2);border-radius:var(--r);padding:8px 6px;font-size:15px}.dd-row input[type=checkbox]{width:20px;height:20px}
 #mBody{max-height:44vh;overflow:auto;margin-bottom:6px}#mBody:empty{display:none}
-.qs.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent);transform:scale(1.08)}
+.qs.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent);transform:scale(1.05)}
 .qs:active{transform:scale(.94)}
 #snack{position:absolute;left:8px;right:80px;bottom:80px;min-height:48px;background:#323232;color:rgba(255,255,255,.87);border-radius:var(--r);display:none;align-items:center;gap:8px;
   padding:6px 8px 6px 16px;font-size:14px;box-shadow:var(--sh-2);z-index:4}
@@ -308,7 +308,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
 }
 /* phones in landscape: sheet to the side */
 @media (max-height:520px) and (orientation:landscape) and (max-width:1023px){
-  #app{grid-template-rows:56px minmax(0,1fr);grid-template-columns:minmax(0,1fr) 340px}
+  #app{grid-template-rows:40px minmax(0,1fr);grid-template-columns:minmax(0,1fr) 340px}
   main{grid-row:2;grid-column:1}
   aside{grid-row:2;grid-column:2;max-height:none;border-radius:0;box-shadow:-4px 0 16px rgba(0,0,0,.14)}
   .sheet-handle{display:none}
@@ -318,9 +318,9 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
 
 /* ---------- Tablet & desktop: side sheet + wide tabs ---------- */
 @media (min-width:900px){
-  #app{grid-template-rows:64px minmax(0,1fr);grid-template-columns:400px minmax(0,1fr)}
+  #app{grid-template-rows:44px minmax(0,1fr);grid-template-columns:400px minmax(0,1fr)}
   .appbar{padding-left:24px}
-  .appbar h1{font-size:20px}
+  .appbar h1{font-size:18px}
   aside{grid-row:2;grid-column:1;max-height:none;border-radius:0;box-shadow:none;border-right:1px solid var(--line);padding-bottom:0}
   main{grid-row:2;grid-column:2}
   .sheet-handle{display:none}
@@ -348,7 +348,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
 
 <header class="appbar">
   <div class="ttl">
-    <h1>Midabeeyaha Plots-ka</h1>
+    <h1>MIDABLE</h1>
     <div class="sub" id="projName">Mashruuc: <b>—</b></div>
   </div>
   <button class="ib" id="tbUndo" title="Ka noqo (Ctrl+Z)" aria-label="Ka noqo" disabled><svg class="i" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
@@ -540,7 +540,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
     <g id="world"><image id="bg" x="0" y="0" opacity=".9"/><g id="boundary"></g><g id="plots"></g><g id="blocks"></g><g id="secLayer"></g><polygon id="hoverBlk" style="display:none"/><g id="labels"></g><rect id="box" style="display:none"/></g>
   </svg>
   <div class="topbar">
-    <button class="chip" id="activeChip" title="Fur dhaxlayaasha"><span class="sw" id="activeSw"></span><span id="activeName">—</span></button>
+    <button class="chip" id="activeChip" hidden style="display:none" title="Fur dhaxlayaasha"><span class="sw" id="activeSw"></span><span id="activeName">—</span></button>
     <div class="zoom">
       <button id="zIn" title="Soo dhawee" aria-label="Soo dhawee"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
       <button id="zOut" title="Fogee" aria-label="Fogee"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button>
