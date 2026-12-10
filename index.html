@@ -565,6 +565,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
  <div class="sp-body">
   <div id="spLast"></div>
   <h3>Mashruuc cusub</h3>
+  <div class="sp-row"><span>Magaca mashruuca</span><input id="spName" type="text" maxlength="60" placeholder="ikhtiyaari" style="flex:1;min-width:0;max-width:60%;border:0;border-bottom:2px solid var(--accent);padding:8px 2px;font-size:16px;text-align:right;background:none"></div>
   <div class="sp-row"><span>Tirada dhaxlayaasha (midabada)</span><div class="sp-step"><button id="spMinus" type="button" aria-label="Yaree">−</button><input id="spN" type="number" min="0" max="60" value="3" inputmode="numeric"><button id="spPlus" type="button" aria-label="Kordhi">+</button></div></div>
   <p class="note" style="margin:0 4px 10px">Magacyadu waa Qofka 1, Qofka 2, Qofka 3 … iyadoo ku xiran tirada la doortay.</p>
   <button class="btn primary" id="spOpen" type="button" style="width:100%">Fur khariirad (PDF / GeoJSON)</button>
@@ -672,22 +673,25 @@ async function newProject(){
 
 const isGeo = d => d && typeof d.type === 'string' && /^(FeatureCollection|Feature|GeometryCollection|Polygon|MultiPolygon)$/.test(d.type);
 async function openFile(f){
+  const sn = splashNew; splashNew = false; S._fromSplash = sn;
+  if (sn && S.plots.length) doSave();
   let looksJson = /\.(geo)?json$/i.test(f.name) || /json/.test(f.type || '');
   if (!looksJson && !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { try { looksJson = (await f.slice(0, 64).text()).replace(/^\uFEFF/, '').trim().startsWith('{'); } catch(e){} }
   if (looksJson) {
     let d; try { d = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch(err){ alert('Faylka JSON/GeoJSON lama akhriyi karo: ' + err.message); return; }
-    if (isGeo(d)) { await openGeo(d, f.name); return; }
+    if (isGeo(d)) { await openGeo(d, f.name, sn); return; }
     if (!d || !Array.isArray(d.plots)) { alert('Faylkan lama aqoonsan: ma aha GeoJSON ama mashruuc.'); return; }
-    if (hasWork()) {
+    if (hasWork() && !sn) {
       const c = await ask('Fur mashruuc', `"${f.name}" ayaa beddelaya mashruuca hadda furan.`, [['save','Kaydi kan hadda, kadib fur','primary'], ['open','Fur (ha kaydin)'], ['cancel','Jooji','ghost']]);
       if (c === 'cancel') return; if (c === 'save') $('#btnJson').click();
     }
     S.pdf = null; S.bgURL = ''; S.polys = []; S.groups = []; renderGroups(); S.boundary = null; S.geoTx = null;
-    d.saveId = null; loadProject(d); hideSplash(); return;
+    d.saveId = null; S._fromSplash = false; loadProject(d); hideSplash(); return;
   }
   if (!window.pdfjsLib) { alert('pdf.js lama soo dejin karo – hubi internet-ka.'); return; }
   let keepPlots = false;
-  if (S.plots.length) {
+  if (sn && S.plots.length) resetProject(false);
+  else if (S.plots.length) {
     const c = await ask('Khariirad cusub', `Waxaad furaysaa "${f.name}". Maxaad rabtaa?`,
       [['new','Mashruuc cusub ka bilow khariiradan','primary'], ['bg','Kaliya sawirka asalka beddel (qaybinta ha taaban)'], ['cancel','Jooji','ghost']], true);
     if (c === 'cancel') return;
@@ -708,10 +712,10 @@ async function openFile(f){
     const sel = $('#pageSel'); sel.innerHTML = '';
     for (let i=1;i<=S.pdf.numPages;i++) sel.add(new Option(i, i));
     $('#pageRow').hidden = S.pdf.numPages < 2;
-    await loadPage(1, keepPlots);
     if (!keepPlots) $('#title').value = f.name.replace(/\.pdf$/i, '');
-    updateProjName(); save();
-  } catch(err){ console.error(err); alert('PDF-ka lama furi karo: ' + err.message); }
+    await loadPage(1, keepPlots);
+    updateProjName(); if (!sn) save();
+  } catch(err){ console.error(err); alert('Faylkan lama furi karo. Waxaa la aqbalaa PDF vector ah, GeoJSON ama mashruuc .json.\n(' + err.message + ')'); }
   busy(false);
 }
 $('#pageSel').onchange = async e => {
@@ -1207,6 +1211,12 @@ function autoOrient(){
     if (swap) { S.split.flip = true; computeSections(); }
   }
 }
+function secOfPart(p, oi){
+  if (!S.split.line) return null;
+  if (p.secOv === 0 || p.secOv === 1) return p.secOv;
+  if (p.owners.length === 2 && S.split.poly) { const hv = halves(p); if (hv && hv[oi]) { const g = geom(hv[oi]); return (pip([g.cx, g.cy], S.split.poly) ? 0 : 1) ^ (S.split.flip ? 1 : 0); } }
+  return p.secAuto;
+}
 function secOf(p){ if (!S.split.line) return null; return (p.secOv === 0 || p.secOv === 1) ? p.secOv : p.secAuto; }
 const secName = k => S.split.names[k] || (k ? 'Qaybta 2' : 'Qaybta 1');
 const secShort = k => secName(k).replace(/^qaybta\s+/i, '').slice(0, 10);
@@ -1284,10 +1294,17 @@ function counts(){
   let un = 0; const sec = {un:[0,0], tot:[0,0]};
   S.plots.forEach(p => {
     if (p.ex) return;
-    const k = secOf(p), hasK = k === 0 || k === 1;
-    if (hasK) sec.tot[k] += weight(p);
-    if (!p.owners.length) { un += weight(p); if (hasK) sec.un[k] += weight(p); return; }
-    p.owners.forEach((ci, k) => { if (!c[ci]) return; if (p.from && p.from[k] != null) c[ci].inh += weight(p) / p.owners.length; c[ci].n += weight(p) / p.owners.length; if (hasK) c[ci].s[k] += weight(p) / p.owners.length; if (p.owners.length > 1) c[ci].shared++; else c[ci].full++; });
+    const w = weight(p);
+    if (!p.owners.length) { un += w; const k = secOf(p); if (k === 0 || k === 1) { sec.tot[k] += w; sec.un[k] += w; } return; }
+    // every owner's part is counted in the section where THAT part lies (a shared plot can straddle the split line)
+    p.owners.forEach((ci, oi) => {
+      const u = w / p.owners.length, k = secOfPart(p, oi);
+      if (k === 0 || k === 1) sec.tot[k] += u;
+      if (!c[ci]) return;
+      if (p.from && p.from[oi] != null) c[ci].inh += u;
+      c[ci].n += u; if (k === 0 || k === 1) c[ci].s[k] += u;
+      if (p.owners.length > 1) c[ci].shared++; else c[ci].full++;
+    });
   });
   return {c, un, sec};
 }
@@ -1836,7 +1853,7 @@ $('#btnCsv').onclick = () => {
   S.plots.forEach(p => {
     if (subset && !p.owners.some(o => sel.has(o))) return;
     const n = p.owners.map(o => S.palette[o] ? S.palette[o].name : '');
-    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.owners.map((_, k) => fOf(p, k)).filter(x => x !== null).map(x => S.palette[x].name).join(' + '), p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', secOf(p) === 0 || secOf(p) === 1 ? secName(secOf(p)) : '']);
+    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.owners.map((_, k) => fOf(p, k)).filter(x => x !== null).map(x => S.palette[x].name).join(' + '), p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', (() => { const a = secOfPart(p, 0), b = p.owners.length > 1 ? secOfPart(p, 1) : a, nm = k => (k === 0 || k === 1) ? secName(k) : ''; return a === b ? nm(a) : nm(a) + ' / ' + nm(b); })()]);
   });
   const SL = !!S.split.line;
   rows.push([]); rows.push(['Magac','Loo calaamadiyey','Blocks dhan','Intuu leeyahay','Farqi'].concat(SL ? [secName(0), secName(1)] : []));
@@ -2348,18 +2365,18 @@ function parseGeo(d){
   plots.forEach(p => delete p._blk);
   return {plots, blockPolys, attrBlocks, fullA, boundary: boundaryItem ? boundaryItem.pts : null, W, H, tx, heirs, stats: {plots: plots.length, blocks: attrBlocks ? attrBlocks.length : blockPolys.length, boundary: !!boundaryItem, skipped, ignored, owners: heirs.length}};
 }
-async function openGeo(d, name){
+async function openGeo(d, name, sn){
   busy(true); await new Promise(r => setTimeout(r, 20));
   let imp; try { imp = parseGeo(d); } catch(err){ busy(false); alert('GeoJSON: ' + err.message); return; }
   busy(false);
-  if (hasWork()) {
+  if (hasWork() && !sn) {
     const c = await ask('Fur GeoJSON', `"${name}" ayaa beddelaya mashruuca hadda furan.`, [['save','Kaydi kan hadda, kadib fur','primary'], ['open','Fur (ha kaydin)'], ['cancel','Jooji','ghost']]);
     if (c === 'cancel') return; if (c === 'save') $('#btnJson').click();
-  } else if (S.plots.length) {
+  } else if (S.plots.length && !sn) {
     const c = await ask('Fur GeoJSON', `"${name}" ayaa beddelaya khariirada hadda furan.`, [['ok','Fur','primary'], ['cancel','Jooji','ghost']]);
     if (c === 'cancel') return;
   }
-  resetProject(!imp.heirs.length && S.palette.length > 0);
+  resetProject(!sn && !imp.heirs.length && S.palette.length > 0);
   S.fileName = name; S.pageNum = 1; S.W = imp.W; S.H = imp.H; S.geoTx = imp.tx; S.boundary = imp.boundary;
   S.plots = imp.plots;
   if (imp.heirs.length) { S.palette = imp.heirs; S.active = Math.max(0, imp.heirs.findIndex(h => !h.dead)); }
@@ -2377,7 +2394,7 @@ async function openGeo(d, name){
   $('#title').value = name.replace(/\.(geo)?json$/i, ''); $('#subtitle').value = '';
   $('#bg').removeAttribute('href'); $('#empty').style.display = 'none'; $('#pageRow').hidden = true;
   S.undo = []; S.redo = []; updateUndoUI();
-  fit(); renderAll(); enableUI(); updateProjName(); gotoTab('t2'); save();
+  S._fromSplash = sn; fit(); renderAll(); enableUI(); updateProjName(); gotoTab('t2'); save();
   afterLoad();
   const st = imp.stats;
   toast(`GeoJSON: ${st.plots} plot · ${S.blocks.length} block · xuduud ${st.boundary ? 'waa la helay' : 'lama helin'}${st.owners ? ' · ' + st.owners + ' dhaxle' : ''}`);
@@ -2408,7 +2425,7 @@ $('#btnGeo').onclick = () => {
   const dsum = [...dm.entries()].map(([d, rec]) => `${nm(d)} → ` + Object.entries(rec).filter(([r]) => !subset || sel.has(+r)).map(([r, u]) => `${nm(+r)} ${fmt(u)}`).join(', ')).filter(x => !/→ $/.test(x)).join(' | ');
   if (bpts.length > 2) feats.push(feat(bpts, {layer:'boundary', name: $('#title').value || 'Xuduud', source: S.geoTx ? 'GeoJSON' : 'PDF', plot_count: live.filter(({p}) => !p.ex).length, block_count: S.blocks.length, assigned: live.filter(({p}) => p.owners.length).length, unassigned: gs.un, total_units: +[...gs.by.values()].reduce((s, v) => s + v, 0).toFixed(2), owners_summary: gs.text, deceased_summary: dsum || null, hull_boundary: !(S.boundary && S.boundary.length > 2)}));
   // blocks
-  const secN = p => { const k = secOf(p); return k === 0 || k === 1 ? secName(k) : null; };
+  const secN = (p, oi = 0) => { const k = secOfPart(p, oi); return k === 0 || k === 1 ? secName(k) : null; };
   S.blocks.forEach(b => {
     const mem = b.members.filter(i => !subset || S.plots[i].owners.some(o => sel.has(o))).map(i => S.plots[i]);
     if (!mem.length) return;
@@ -2422,7 +2439,7 @@ $('#btnGeo').onclick = () => {
     feats.push(feat(p.pts, {...(p.props || {}), layer:'plot', id: p.id, ...(p.no !== undefined ? {plot_no: p.no} : {}), block: blockLabel(b), plot_type: p.half ? 'half' : 'full',
       status: p.ex ? 'excluded' : p.owners.length > 1 ? 'shared' : p.owners.length ? 'assigned' : 'unassigned',
       owner1: p.owners.length ? nm(p.owners[0]) : null, owner2: p.owners.length > 1 ? nm(p.owners[1]) : null, owners: p.owners.map(nm).join(' + ') || null,
-      share: p.ex ? 0 : +sh.toFixed(3), section: secN(p),
+      share: p.ex ? 0 : +sh.toFixed(3), section: secN(p, 0), section2: p.owners.length > 1 ? secN(p, 1) : null,
       color: p.owners.length ? S.palette[p.owners[0]].color : null, color2: p.owners.length > 1 ? S.palette[p.owners[1]].color : null,
       inherited_from1: f1 !== null ? nm(f1) : null, inherited_from2: f2 !== null ? nm(f2) : null,
       inherited_from1_color: f1 !== null ? S.palette[f1].color : null, inherited_from2_color: f2 !== null ? S.palette[f2].color : null}));
@@ -2433,10 +2450,18 @@ $('#btnGeo').onclick = () => {
 
 /* ---------------- boot ---------------- */
 /* ---------------- splash / Kayd ---------------- */
-let pendingHeirs = 0;
-function afterLoad(){ if (pendingHeirs > 0 && !S.palette.length) setHeirCount(pendingHeirs); pendingHeirs = 0; hideSplash(); }
+let pendingHeirs = 0, pendingName = '', splashNew = false;
+function afterLoad(){
+  const fs = !!S._fromSplash; S._fromSplash = false;
+  if (!S.plots.length) { pendingHeirs = 0; pendingName = ''; alert('Plots lama helin. PDF-ku waa inuu ahaadaa vector (QGIS, AutoCAD …), ma aha sawir ama scan. Haddii uu vector yahay, tab-ka Fayl ka dooro koox kale (Engine-ka aqoonsiga).'); showSplash(); return; }
+  if (pendingHeirs > 0 && !S.palette.length) setHeirCount(pendingHeirs);
+  if (pendingName) $('#title').value = pendingName;
+  pendingHeirs = 0; pendingName = '';
+  hideSplash(); updateProjName(); save();
+  if (fs) { gotoTab('t2'); if (S.pdf && S.pdf.numPages > 1) toast(`PDF-ku wuxuu leeyahay ${S.pdf.numPages} bog – bog 1 ayaa la furay (bogga ka beddel tab-ka Fayl)`); }
+}
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'hadda' : m < 60 ? m + ' daqiiqo ka hor' : m < 1440 ? Math.round(m / 60) + ' saac ka hor' : new Date(t).toLocaleDateString(); };
-function hideSplash(){ $('#splash').hidden = true; pendingHeirs = 0; }
+function hideSplash(){ $('#splash').hidden = true; pendingHeirs = 0; pendingName = ''; splashNew = false; }
 function openSlot(id){
   let d; try { d = JSON.parse(localStorage.getItem('midabeeye-s-' + id)); } catch(e){}
   if (!d || !Array.isArray(d.plots)) { toast('Kaydkan lama furi karo'); return; }
@@ -2467,13 +2492,15 @@ function showSplash(){
     };
     list.appendChild(r);
   });
+  $('#spName').value = '';
   $('#spClose').hidden = !S.plots.length; $('#splash').hidden = false;
 }
 $('#spClose').onclick = hideSplash;
 $('#spMinus').onclick = () => { $('#spN').value = Math.max(0, (+$('#spN').value || 0) - 1); };
 $('#spPlus').onclick = () => { $('#spN').value = Math.min(60, (+$('#spN').value || 0) + 1); };
-$('#spOpen').onclick = () => { pendingHeirs = Math.max(0, Math.min(60, Math.floor(+$('#spN').value || 0))); fileIn.click(); };
-$('#spJson').onclick = () => { pendingHeirs = 0; fileIn.click(); };
+$('#spOpen').onclick = () => { pendingHeirs = Math.max(0, Math.min(60, Math.floor(+$('#spN').value || 0))); pendingName = $('#spName').value.trim(); splashNew = true; fileIn.click(); };
+$('#spJson').onclick = () => { pendingHeirs = 0; pendingName = ''; splashNew = true; fileIn.click(); };
+fileIn.addEventListener('cancel', () => { splashNew = false; });
 $('#btnOpenMap').onclick = showSplash; $('#btnNew').onclick = showSplash; $('#btnEmptyOpen').onclick = showSplash;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { doSave(); touchT(); }

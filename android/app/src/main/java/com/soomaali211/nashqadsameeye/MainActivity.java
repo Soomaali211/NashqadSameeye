@@ -90,9 +90,9 @@ public class MainActivity extends Activity {
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
                 i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                        "application/pdf", "application/json", "text/plain", "application/octet-stream"});
+                        "application/pdf", "application/json", "application/geo+json", "application/vnd.geo+json", "text/plain", "application/octet-stream"});
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Dooro PDF ama mashruuc .json"), REQ_FILE);
+                    startActivityForResult(Intent.createChooser(i, "Dooro PDF, GeoJSON ama mashruuc .json"), REQ_FILE);
                 } catch (ActivityNotFoundException e) {
                     fileCallback = null;
                     toast("Lama helin app faylasha lagu doorto");
