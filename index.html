@@ -218,6 +218,11 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
   background:#fff;border-radius:28px;box-shadow:var(--sh-2);z-index:3;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 .quick[hidden]{display:none}
+.vbar{position:absolute;left:10px;right:64px;bottom:62px;display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none}.vbar[hidden]{display:none}.vbar>*{pointer-events:auto}
+.vseg{display:flex;background:#fff;border-radius:18px;box-shadow:var(--sh-2);overflow:hidden}.vseg[hidden]{display:none}.vseg button{border:0;background:none;height:34px;padding:0 12px;font-size:12px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis}.vseg button.on{background:var(--accent);color:#fff}
+.vbtn{border:0;height:34px;padding:0 14px;border-radius:17px;background:#fff;box-shadow:var(--sh-2);font-size:12px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap}.vbtn.on{background:var(--accent);color:#fff}
+.vpop{position:absolute;left:10px;right:64px;bottom:102px;z-index:5;background:#fff;border-radius:14px;box-shadow:var(--sh-2);padding:10px;max-height:42vh;overflow:auto}.vpop[hidden]{display:none}.vpop .vrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.vpop .vrow:last-child{margin-bottom:0}
+.vchip{width:36px;height:36px;border-radius:50%;border:0;padding:0;cursor:pointer;font-size:11px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);opacity:.3}.vchip.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}.vpop .vact{border:0;border-radius:16px;height:32px;padding:0 12px;background:#eceff1;font-size:12px;font-weight:700;color:#37474f;cursor:pointer}
 .lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.lvlblk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.lvlfab{width:44px;height:44px;right:10px;bottom:12px;font-size:9px;flex-direction:column;gap:0;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.1}.lvlfab.lvlblk{background:#37474f}.lvlfab svg{width:16px;height:16px;fill:#fff}
 .qs{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;transition:transform .12s}
 .qs.sm{font-size:9.5px}.qs.xs{font-size:8px}
@@ -560,6 +565,8 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
   </div>
   <button class="fab lvlfab" id="lvlFab" type="button"><svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg><span id="lvlTxt">Plot</span></button>
   <div class="quick" id="quick" role="listbox" aria-label="Dooro midabka" hidden></div>
+  <div class="vbar" id="vbar" hidden><div class="vseg" id="vSec" hidden><button type="button" data-sec="-1">Labada</button><button type="button" data-sec="0">Hore</button><button type="button" data-sec="1">Dambe</button></div><button class="vbtn" id="vHeirs" type="button">Midabada: Dhamaan</button></div>
+  <div class="vpop" id="vPop" hidden></div>
   <div id="snack" role="status"><span></span><button type="button"></button></div>
   <div id="splash" hidden><div class="sp-head"><b>MIDABLE</b><span>Midabeeyaha Plots-ka</span><button id="spClose" type="button" aria-label="Xir" hidden>×</button></div>
  <div class="sp-body">
@@ -595,7 +602,7 @@ const S = {
   pdf:null, fileName:'', pageNum:1, W:0, H:0, bgURL:'',
   polys:[], groups:[], plots:[], palette:JSON.parse(JSON.stringify(DEFAULT_PALETTE)),
   active:0, tool:'paint', level:'plot', blocks:[], blockSrc:'', undo:[], redo:[], vb:null,
-  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#00796B','#E65100'], flip:false, poly:null}, cutDraft:[], secLimit:-1
+  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#00796B','#E65100'], flip:false, poly:null}, cutDraft:[], secLimit:-1, shown:null
 };
 
 /* ---------------- tabs ---------------- */
@@ -635,6 +642,7 @@ function ask(title, text, buttons, showKeep, body){
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') { const last = $('#mActs').lastChild; last && last.click(); } });
 const hasWork = () => S.plots.some(p => p.owners.length || p.ex) || !!S.split.line;
 function resetProject(keepPalette){
+  S.shown = null; S.secLimit = -1;
   S.pdf = null; S.fileName = ''; S.pageNum = 1; S.W = 0; S.H = 0; S.bgURL = '';
   S.polys = []; S.groups = []; S.plots = []; S.blocks = []; S.blockSrc = '';
   S.undo = []; S.redo = []; S.vb = null;
@@ -1062,13 +1070,21 @@ function parts(p){
   if (p.owners.length === 2) { const hv = halves(p); if (hv) return p.owners.map((o, k) => ({pts: hv[k], o, f: f(k), k})); }
   return p.owners.length ? [{pts: p.pts, o: p.owners[0], f: f(0), k: 0}] : [];
 }
+const shownOK = i => !S.shown || S.shown.includes(i);
+function plotOut(p){
+  const L = S.secLimit;
+  if (!S.split.line || L < 0 || p.ex) return false;
+  if (p.owners.length) return !p.owners.some((_, oi) => secOfPart(p, oi) === L);
+  return secOf(p) !== L;
+}
 function renderPlot(i){
   const p = S.plots[i];
   let g = gPlots.querySelector(`[data-i="${i}"]`);
   if (!g) { g = document.createElementNS(SVGNS, 'g'); g.dataset.i = i; gPlots.appendChild(g); }
   g.innerHTML = '';
   const focus = $('#optFocus').checked;
-  const vis = ci => !focus || ci === S.active;
+  const vis = ci => (!focus || ci === S.active) && shownOK(ci);
+  g.style.opacity = plotOut(p) ? '.08' : '';
   const shape = (pts, fill, cls='plot') => { const e = document.createElementNS(SVGNS,'polygon'); e.setAttribute('points', ptsStr(pts)); e.setAttribute('class', cls); if (fill) e.setAttribute('fill', fill); g.appendChild(e); return e; };
   const paintPart = (pt, none) => {
     const on = vis(pt.o), base = pt.f !== null && S.palette[pt.f] ? colorOf(pt.f) : colorOf(pt.o);
@@ -1103,7 +1119,7 @@ function renderLabels(){
   if (!$('#optLabels').checked) return;
   const frag = document.createDocumentFragment();
   S.plots.forEach(p => {
-    if (p.ex) return;
+    if (p.ex || plotOut(p)) return;
     const t = document.createElementNS(SVGNS,'text');
     t.setAttribute('x', p.cx); t.setAttribute('y', p.cy); t.setAttribute('class','lbl');
     t.setAttribute('font-size', Math.max(1.5, Math.sqrt(p.area)*0.32).toFixed(2));
@@ -1281,7 +1297,7 @@ $('#btnCutClear').onclick = () => { if (S.cutDraft.length) { S.cutDraft = []; re
 $('#btnSecSwap').onclick = () => { if (!S.split.line) return; const before = {line: S.split.line, flip: S.split.flip}; S.split.flip = !S.split.flip;
   S.plots.forEach(p => { if (p.secOv === 0 || p.secOv === 1) p.secOv = 1 - p.secOv; });
   computeSections(); pushUndo([{split: true, swapOv: true, before: JSON.parse(JSON.stringify(before)), after: JSON.parse(JSON.stringify({line: S.split.line, flip: S.split.flip}))}]); renderAll(); save(); };
-$$('#secLimit button').forEach(b => b.onclick = () => { S.secLimit = +b.dataset.sec; renderSecPanel(); updateChip(); });
+$$('#secLimit button').forEach(b => b.onclick = () => { S.secLimit = +b.dataset.sec; renderSecPanel(); renderAll(); updateChip(); });
 [['#secNameA',0],['#secNameB',1]].forEach(([sel,k]) => $(sel).onchange = () => { S.split.names[k] = $(sel).value || (k ? 'Qaybta 2' : 'Qaybta 1'); renderAll(); save(); });
 [['#secColA',0],['#secColB',1]].forEach(([sel,k]) => { $(sel).oninput = () => { S.split.colors[k] = $(sel).value; renderAll(); }; $(sel).onchange = save; });
 $('#optSecTint').onchange = () => { renderAll(); save(); };
@@ -1343,24 +1359,65 @@ function renderPalette(){
   $('#assignedTotal').textContent = fmt(tot);
   updateChip(); renderSecPanel(); renderHeirUI(); renderExList();
 }
+function viewSec(){ return S.split.line && S.secLimit >= 0 ? S.secLimit : -1; }
 function renderQuick(){
   const q = $('#quick'); if (!q) return;
   q.hidden = !S.palette.length; if (!S.palette.length) { q.innerHTML = ''; return; }
-  const sl = q.scrollLeft; q.innerHTML = ''; const cc = counts().c;
+  const sl = q.scrollLeft; q.innerHTML = ''; const cc = counts().c, vs = viewSec();
   S.palette.forEach((pc, i) => {
+    if (!shownOK(i)) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'qs' + (i === S.active ? ' on' : '');
     b.style.backgroundColor = pc.color; b.style.color = textColor(pc.color); b.setAttribute('role','option'); b.setAttribute('aria-selected', i === S.active);
-    const t = fmt(cc[i] ? cc[i].n : 0); b.textContent = t; if (t.length > 4) b.classList.add('xs'); else if (t.length > 3) b.classList.add('sm');
+    const t = fmt(cc[i] ? (vs >= 0 ? cc[i].s[vs] : cc[i].n) : 0); b.textContent = t; if (t.length > 4) b.classList.add('xs'); else if (t.length > 3) b.classList.add('sm');
     if (pc.dead) b.classList.add('dead');
-    b.title = pc.name + ' · ' + t + ' plot' + (pc.dead ? ' (marxuum)' : '');
+    b.title = pc.name + ' · ' + t + ' plot' + (vs >= 0 ? ' · ' + secName(vs) : '') + (pc.dead ? ' (marxuum)' : '');
     b.onclick = () => { if (['erase','pan','exclude','half'].includes(S.tool)) setTool('paint'); setActive(i, true); };
     q.appendChild(b);
   });
   q.scrollLeft = sl;
   const on = q.querySelector('.on'); if (on) { const l = on.offsetLeft, r = l + on.offsetWidth; if (l < q.scrollLeft + 8) q.scrollLeft = l - 8; else if (r > q.scrollLeft + q.clientWidth - 8) q.scrollLeft = r - q.clientWidth + 8; }
 }
+/* screen view: one section only (Hore / Dambe) + which heir colours are shown */
+function renderView(){
+  const vb = $('#vbar'); if (!vb) return;
+  vb.hidden = !S.palette.length; if (vb.hidden) { $('#vPop').hidden = true; return; }
+  const sg = $('#vSec'), has = !!S.split.line; sg.hidden = !has;
+  if (!has) S.secLimit = -1;
+  sg.querySelectorAll('button').forEach(b => { const k = +b.dataset.sec; b.textContent = k < 0 ? 'Labada' : secName(k); b.classList.toggle('on', k === S.secLimit); });
+  const hb = $('#vHeirs'), n = S.shown ? S.shown.length : S.palette.length;
+  hb.textContent = S.shown ? 'Midabada: ' + n + '/' + S.palette.length : 'Midabada: Dhamaan'; hb.classList.toggle('on', !!S.shown);
+  if (!$('#vPop').hidden) renderVPop();
+}
+function renderVPop(){
+  const p = $('#vPop'); p.innerHTML = '';
+  const row = document.createElement('div'); row.className = 'vrow';
+  S.palette.forEach((pc, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip' + (shownOK(i) ? ' on' : '');
+    b.style.backgroundColor = pc.color; b.style.color = textColor(pc.color); b.textContent = i + 1; b.title = pc.name;
+    b.onclick = () => {
+      let cur = S.shown ? S.shown.slice() : S.palette.map((_, k) => k);
+      cur = cur.includes(i) ? cur.filter(k => k !== i) : cur.concat(i).sort((a, c) => a - c);
+      if (!cur.length) return;
+      setShown(cur.length === S.palette.length ? null : cur);
+    };
+    row.appendChild(b);
+  });
+  p.appendChild(row);
+  const r2 = document.createElement('div'); r2.className = 'vrow';
+  const all = document.createElement('button'); all.type = 'button'; all.className = 'vact'; all.textContent = 'Dhamaan'; all.onclick = () => setShown(null);
+  const one = document.createElement('button'); one.type = 'button'; one.className = 'vact'; one.textContent = 'Kan la doortay kaliya'; one.onclick = () => setShown([S.active]);
+  r2.appendChild(all); r2.appendChild(one); p.appendChild(r2);
+}
+function setShown(arr){
+  S.shown = arr;
+  if (arr && !arr.includes(S.active)) S.active = arr[0];
+  renderAll(); updateChip();
+}
+$('#vHeirs').onclick = e => { e.stopPropagation(); const p = $('#vPop'); p.hidden = !p.hidden; if (!p.hidden) renderVPop(); };
+document.addEventListener('pointerdown', e => { const p = $('#vPop'); if (p && !p.hidden && !p.contains(e.target) && e.target.id !== 'vHeirs') p.hidden = true; });
+$$('#vSec button').forEach(b => b.onclick = () => { S.secLimit = +b.dataset.sec; renderSecPanel(); renderAll(); updateChip(); });
 function updateChip(){
-  renderQuick();
+  renderQuick(); renderView();
   const lf = $('#lvlFab'); if (lf) { lf.classList.toggle('lvlblk', S.level === 'block'); $('#lvlTxt').textContent = S.level === 'block' ? 'Block' : 'Plot'; lf.title = 'Rinji: ' + (S.level === 'block' ? 'block dhan' : 'plot kasta') + ' – taabo si aad u beddesho'; }
   const pc = S.palette[S.active];
   $('#activeSw').style.background = pc ? pc.color : 'transparent';
@@ -1379,6 +1436,7 @@ function remapIdx(p, fn){
   if (p.owners.length < 2) p.axis = null;
 }
 function removeColor(i){
+  S.shown = null;
   const used = S.plots.some(p => p.owners.includes(i));
   if (used && !confirm(`"${S.palette[i].name}" plots ayuu leeyahay. Ma tirtirtaa? Plots-kiisu way bannaanaanayaan.`)) return;
   S.palette.splice(i, 1);
@@ -1441,6 +1499,7 @@ function genColors(n, existing){
 
 /* set how many heirs exist; every new one gets its own colour */
 function setHeirCount(n){
+  S.shown = null;
   n = Math.max(0, Math.min(60, Math.floor(+n || 0)));
   const cur = S.palette.length;
   if (n === cur) { renderHeirUI(); return; }
@@ -1809,6 +1868,7 @@ function doSave(){
 }
 const touchT = () => { try { if (S.plots.length) localStorage.setItem('midabeeye-t', String(Date.now())); } catch(e){} };
 function loadProject(d, silent){
+  S.shown = null; S.secLimit = -1;
   if (!d || !Array.isArray(d.plots)) { if (!silent) alert('Faylkani mashruuc maaha.'); return; }
   S.W = d.W; S.H = d.H; S.fileName = d.fileName || ''; S.pageNum = d.page || 1;
   S.palette = d.palette && d.palette.length ? d.palette : S.palette;
