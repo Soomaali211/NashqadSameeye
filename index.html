@@ -1041,12 +1041,13 @@ function textColor(hex){
 /* hatch (deceased heir): base = deceased colour, 45° stripes = colour of the heir who received it */
 let HS = 2;
 function hatchStep(){ const m = median(S.plots.map(p => p.area).filter(a => a > 0)); return Math.max(0.5, Math.min(60, Math.sqrt(m || 100) * 0.22)); }
-function hatchRef(color){
-  const id = 'hp' + color.replace('#','') + '_' + String(HS).replace('.','_');
+function hatchRef(color, w){
+  w = w || 0.5;
+  const id = 'hp' + color.replace('#','') + '_' + String(HS).replace('.','_') + '_' + String(w).replace('.','');
   if (!document.getElementById(id)) {
     const defs = svg.querySelector('defs'), pt = document.createElementNS(SVGNS,'pattern');
     pt.id = id; pt.setAttribute('width', HS); pt.setAttribute('height', HS); pt.setAttribute('patternUnits','userSpaceOnUse'); pt.setAttribute('patternTransform','rotate(45)'); pt.dataset.hp = '1';
-    const ln = document.createElementNS(SVGNS,'line'); ln.setAttribute('x1', HS/2); ln.setAttribute('x2', HS/2); ln.setAttribute('y1', 0); ln.setAttribute('y2', HS); ln.setAttribute('stroke', color); ln.setAttribute('stroke-width', HS*0.5);
+    const ln = document.createElementNS(SVGNS,'line'); ln.setAttribute('x1', HS/2); ln.setAttribute('x2', HS/2); ln.setAttribute('y1', 0); ln.setAttribute('y2', HS); ln.setAttribute('stroke', color); ln.setAttribute('stroke-width', HS*w);
     pt.appendChild(ln); defs.appendChild(pt);
   }
   return 'url(#' + id + ')';
@@ -1071,8 +1072,8 @@ function hatchSegs(pts, step){
 /* what each owner of a plot gets painted with: [{pts, o (owner idx), f (deceased idx | null)}] */
 function parts(p){
   const f = k => (p.from && p.from[k] !== null && p.from[k] !== undefined) ? p.from[k] : null;
-  if (p.owners.length === 2) { const hv = halves(p); if (hv) return p.owners.map((o, k) => ({pts: hv[k], o, f: f(k), k, st: stripeOf(p, k)})); }
-  return p.owners.length ? [{pts: p.pts, o: p.owners[0], f: f(0), k: 0, st: stripeOf(p, 0)}] : [];
+  if (p.owners.length === 2) { const hv = halves(p); if (hv) return p.owners.map((o, k) => ({pts: hv[k], o, f: f(k), k, st: stripeOf(p, k), sw: stripeW(p, k)})); }
+  return p.owners.length ? [{pts: p.pts, o: p.owners[0], f: f(0), k: 0, st: stripeOf(p, 0), sw: stripeW(p, 0)}] : [];
 }
 const shownOK = i => !S.shown || S.shown.includes(i);
 function plotOut(p){
@@ -1093,7 +1094,7 @@ function renderPlot(i){
   const paintPart = (pt, none) => {
     const on = vis(pt.o), base = pt.f !== null && S.palette[pt.f] ? colorOf(pt.f) : colorOf(pt.o);
     const e = shape(pt.pts, on ? base : '#f6f7f9'); e.dataset.o = pt.k;
-    if (pt.st && on) { const h = shape(pt.pts, hatchRef(pt.st), 'hatch'); h.dataset.h = pt.k; }
+    if (pt.st && on) { const h = shape(pt.pts, hatchRef(pt.st, pt.sw), 'hatch'); h.dataset.h = pt.k; }
   };
   if (p.ex) { shape(p.pts, null, 'plot ex'); }
   else if (p.owners.length === 2) {
@@ -1976,7 +1977,7 @@ $('#btnPng').onclick = async () => {
       const f = fOf(p, k), on = !subset || sel.has(o);
       pathOf(ctx, pts); ctx.fillStyle = on ? colorOf(f !== null ? f : o) : '#f6f7f9'; ctx.fill();
       const stc = stripeOf(p, k);
-      if (on && stc) { ctx.save(); pathOf(ctx, pts); ctx.clip(); ctx.strokeStyle = stc; ctx.lineWidth = HS * 0.5; ctx.beginPath(); hatchSegs(pts, HS).forEach(([x1,y1,x2,y2]) => { ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); }); ctx.stroke(); ctx.restore(); }
+      if (on && stc) { ctx.save(); pathOf(ctx, pts); ctx.clip(); ctx.strokeStyle = stc; ctx.lineWidth = HS * stripeW(p, k); ctx.beginPath(); hatchSegs(pts, HS).forEach(([x1,y1,x2,y2]) => { ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); }); ctx.stroke(); ctx.restore(); }
     };
     if (hv) p.owners.forEach((o,k) => fillPart(hv[k], o, k));
     else if (p.owners.length) fillPart(p.pts, p.owners[0], 0);
@@ -2050,9 +2051,9 @@ async function buildPdf(){
   }
   const order = live.slice().sort((a,b) => a.id - b.id);
   const anyInh = S.plots.some(p => !p.ex && p.from && p.from.some(x => x != null));
-  function stripes(pts, color){
+  function stripes(pts, color, w){
     const segs = hatchSegs(pts, HS); if (!segs.length) return;
-    doc.setDrawColor(...rgb(color)); doc.setLineWidth(Math.max(0.2, HS * 0.5 * sc));
+    doc.setDrawColor(...rgb(color)); doc.setLineWidth(Math.max(0.2, HS * (w || 0.5) * sc));
     segs.forEach(([x1,y1,x2,y2]) => { const a = T([x1,y1]), b = T([x2,y2]); doc.line(a[0], a[1], b[0], b[1]); });
   }
   function drawMap(hl, numIdx){
@@ -2064,7 +2065,7 @@ async function buildPdf(){
       const on = o => hl === null || hl.has(o);
       if (p.owners.length === 2 && halves(p)) {
         const hv = halves(p);
-        p.owners.forEach((o,k) => { const f = fOf(p, k); poly(hv[k], on(o) ? colorOf(f !== null ? f : o) : '#f6f7f9', null); const stc = stripeOf(p, k); if (stc && on(o)) stripes(hv[k], stc); });
+        p.owners.forEach((o,k) => { const f = fOf(p, k); poly(hv[k], on(o) ? colorOf(f !== null ? f : o) : '#f6f7f9', null); const stc = stripeOf(p, k); if (stc && on(o)) stripes(hv[k], stc, stripeW(p, k)); });
         const any = p.owners.some(on);
         poly(p.pts, null, any ? '#55606e' : '#7d8794', 0.35);
         if (any) hv.forEach(h => poly(h, null, '#111827', 0.6, [1.2,0.8]));
@@ -2074,7 +2075,7 @@ async function buildPdf(){
         const f0 = fOf(p, 0);
         poly(p.pts, v ? colorOf(f0 !== null ? f0 : o) : '#f6f7f9', v ? '#55606e' : '#7d8794', 0.35);
         const st0 = stripeOf(p, 0);
-        if (st0 && v) { stripes(p.pts, st0); poly(p.pts, null, '#55606e', 0.35); }
+        if (st0 && v) { stripes(p.pts, st0, stripeW(p, 0)); poly(p.pts, null, '#55606e', 0.35); }
         if (num !== null && p.owners.includes(num)) numbered.push({p});
       } else {
         poly(p.pts, bgData ? null : '#ffffff', hl === null ? '#7d8794' : '#8a94a1', 0.35);
@@ -2298,6 +2299,7 @@ async function askSubs(i){
 
 /* ---------------- deceased heir (marxuum): plots go to living heirs, shown as 45° stripes ---------------- */
 const fOf = (p, k) => (p.from && p.from[k] !== null && p.from[k] !== undefined && S.palette[p.from[k]]) ? p.from[k] : null;
+const stripeW = (p, k) => fOf(p, k) !== null ? 0.5 : 0.26;
 function stripeOf(p, k){
   const o = p.owners[k]; if (o === undefined) return null;
   if (fOf(p, k) !== null) return colorOf(o);
