@@ -462,7 +462,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
 
     <h3>Lakabyada</h3>
     <div class="card" style="padding:0 12px">
-      <label class="chk" style="display:flex;gap:10px;align-items:center"><span style="flex:none">Xoogga xariiqyada hoosaadka</span><input type="range" id="optStripe" min="8" max="60" value="26" style="flex:1;min-width:0"><output id="optStripeV" style="flex:none;width:34px;text-align:right">26</output></label>
+      <div class="chk" style="display:flex;gap:10px;align-items:center"><span style="flex:1">Xoogga xariiqyada hoosaadka</span><button type="button" class="btn small" id="stripeMinus" aria-label="Yaree">−</button><output id="optStripeV" style="flex:none;width:30px;text-align:center;font-weight:700">26</output><input type="hidden" id="optStripe" value="26"><button type="button" class="btn small" id="stripePlus" aria-label="Kordhi">+</button></div>
       <label class="chk"><input type="checkbox" id="optBg" checked> Tus sawirka asalka (PDF)</label>
       <label class="chk"><input type="checkbox" id="optLabels"> Tus lambarka plot kasta</label>
       <label class="chk"><input type="checkbox" id="optBlocks" checked> Tus xadka block-yada</label>
@@ -525,6 +525,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
       <label class="chk"><input type="checkbox" id="exEach" checked> Bog gaar ah midab kasta (lambaro leh)</label>
       <label class="chk"><input type="checkbox" id="exTable" checked> Bog isbarbardhig (Loo calaamadiyey vs Intuu leeyahay)</label>
       <label class="chk"><input type="checkbox" id="exBlocks" checked> Ku sawir xadka block-yada</label>
+      <label class="chk"><input type="checkbox" id="exSubs" checked> Ku dar liiska hoosaadyada (magac + tirada plots)</label>
       <p class="note" style="margin:8px 0">PDF-ku waa <b>vector saafi ah</b> (xuduud, blocks, plots, midab iyo qoraal – sawir raster ma jiro), tayo sare ayuu leeyahay marka la weyneeyo.</p>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="btnPdf" disabled>⬇ Soo deji PDF</button></div>
@@ -1185,8 +1186,9 @@ function renderAll(){
   $('#bg').style.display = $('#optBg').checked && S.bgURL ? '' : 'none';
 }
 ['#optBg','#optLabels','#optFocus','#optBlocks','#optBlockLabels'].forEach(s => $(s).onchange = renderAll);
-$('#optStripe').oninput = () => { $('#optStripeV').textContent = $('#optStripe').value; renderAll(); };
-$('#optStripe').onchange = () => save();
+function setStripe(v){ v = Math.max(8, Math.min(60, v)); $('#optStripe').value = v; $('#optStripeV').textContent = v; renderAll(); save(); }
+$('#stripeMinus').onclick = () => setStripe((+$('#optStripe').value || 26) - 4);
+$('#stripePlus').onclick = () => setStripe((+$('#optStripe').value || 26) + 4);
 $('#optHalfCount').onchange = () => { renderPalette(); save(); };
 
 /* ---------------- sections (split line) ---------------- */
@@ -1967,12 +1969,51 @@ $('#btnSvg').onclick = () => {
   const hb = clone.querySelector('#hoverBlk'); if (hb) hb.remove();
   clone.insertBefore(st, clone.firstChild);
   const bg = clone.querySelector('#bg'); if (!$('#optBg').checked || !S.bgURL) bg.remove();
+  if ($('#exSubs').checked) { const u = Math.max(S.W, S.H) * 0.013, lg = legendShapes(u, 0, 0); if (lg) { const ox = u, oy = S.H - lg.h - u, g = document.createElementNS(SVGNS, 'g'); g.setAttribute('id', 'subLegend'); const e2 = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    g.innerHTML = lg.ops.map(o => o.k === 'rect' ? `<rect x="${o.x+ox}" y="${o.y+oy}" width="${o.w}" height="${o.h}" fill="${o.fill || 'none'}" fill-opacity="${o.a || 1}" stroke="${o.stroke || 'none'}" stroke-width="${o.lw || 0}"/>` : o.k === 'line' ? `<line x1="${o.x1+ox}" y1="${o.y1+oy}" x2="${o.x2+ox}" y2="${o.y2+oy}" stroke="${o.color}" stroke-width="${o.lw}"/>` : `<text x="${o.x+ox}" y="${o.y+oy}" font-family="sans-serif" font-size="${o.size}" font-weight="${o.bold ? 700 : 400}" fill="${o.color}" text-anchor="${o.right ? 'end' : 'start'}" dominant-baseline="central">${e2(o.t)}</text>`).join('');
+    clone.appendChild(g); } }
   { const u = Math.max(S.W, S.H) * 0.035, cx = S.W - u * 1.3, y0 = u * 1.9, k = u / 30;
     const g = document.createElementNS(SVGNS, 'g'); g.setAttribute('id', 'northArrow');
     g.innerHTML = `<rect x="${cx-16*k}" y="${y0-24*k}" width="${32*k}" height="${60*k}" fill="#fff" fill-opacity=".85"/><polygon points="${cx},${y0} ${cx},${y0+22*k} ${cx-7*k},${y0+30*k}" fill="#1f2937" stroke="#1f2937" stroke-width="${.6*k}"/><polygon points="${cx},${y0} ${cx},${y0+22*k} ${cx+7*k},${y0+30*k}" fill="#fff" stroke="#1f2937" stroke-width="${.6*k}"/><text x="${cx}" y="${y0-6*k}" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="${12*k}" fill="#1f2937">N</text>`;
     clone.appendChild(g); }
   download(new Blob([new XMLSerializer().serializeToString(clone)], {type:'image/svg+xml'}), baseName() + '.svg');
 };
+
+/* legend of sub-colours (hoosaad): name + plot count, for exports */
+function subLegend(){
+  const sel = new Set(exSel()), subset = exSubset(), out = [];
+  S.palette.forEach((pc, i) => {
+    if (!pc.subs || !pc.subs.length || (subset && !sel.has(i))) return;
+    const c = subCounts(i), items = pc.subs.map((x, k) => ({name: x.name, color: x.color, n: c.out[k]}));
+    if (c.none) items.push({name: 'Midab kaliya', color: null, n: c.none});
+    out.push({name: pc.name, color: pc.color, n: items.reduce((t, x) => t + x.n, 0), items});
+  });
+  return out;
+}
+/* shapes in map units for PNG/SVG: rect / line / text */
+function legendShapes(u, x0, y0){
+  const L = subLegend(); if (!L.length) return null;
+  const rh = u * 1.7, sw = u * 2.2, sh = u * 1.2, pad = u * 0.9, ops = [];
+  let rows = 1; L.forEach(g => rows += 1 + g.items.length);
+  const maxc = Math.max(...L.flatMap(g => [g.name.length + 6, ...g.items.map(x => x.name.length + 7)]), 14);
+  const w = pad * 2 + sw + u * 0.8 + maxc * u * 0.62, h = pad * 2 + rows * rh;
+  ops.push({k:'rect', x:x0, y:y0, w, h, fill:'#ffffff', a:.92, stroke:'#374151', lw:u*0.08});
+  let y = y0 + pad + rh * 0.5;
+  ops.push({k:'text', x:x0 + pad, y, t:'Hoosaadyada', bold:true, size:u*1.05, color:'#111827'}); y += rh;
+  L.forEach(g => {
+    ops.push({k:'rect', x:x0 + pad, y:y - sh/2, w:sw, h:sh, fill:g.color, stroke:'#374151', lw:u*0.06});
+    ops.push({k:'text', x:x0 + pad + sw + u*0.5, y, t:g.name, bold:true, size:u, color:'#111827'});
+    ops.push({k:'text', x:x0 + w - pad, y, t:String(fmt(g.n)), bold:true, size:u, color:'#111827', right:true}); y += rh;
+    g.items.forEach(it => {
+      ops.push({k:'rect', x:x0 + pad, y:y - sh/2, w:sw, h:sh, fill:g.color, stroke:null});
+      if (it.color) hatchSegs([[x0+pad, y-sh/2],[x0+pad+sw, y-sh/2],[x0+pad+sw, y+sh/2],[x0+pad, y+sh/2]], u*0.55).forEach(([x1,y1,x2,y2]) => ops.push({k:'line', x1, y1, x2, y2, color:it.color, lw:u*0.2}));
+      ops.push({k:'rect', x:x0 + pad, y:y - sh/2, w:sw, h:sh, fill:null, stroke:'#374151', lw:u*0.06});
+      ops.push({k:'text', x:x0 + pad + sw + u*0.5, y, t:it.name, bold:false, size:u*0.95, color:'#111827'});
+      ops.push({k:'text', x:x0 + w - pad, y, t:String(fmt(it.n)), bold:false, size:u*0.95, color:'#111827', right:true}); y += rh;
+    });
+  });
+  return {ops, w, h};
+}
 function drawCanvas(scale, highlight){
   const cv = document.createElement('canvas'); cv.width = Math.ceil(S.W*scale); cv.height = Math.ceil(S.H*scale);
   const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.scale(scale, scale);
@@ -2010,6 +2051,12 @@ $('#btnPng').onclick = async () => {
     if ($('#optSecTint').checked) { const fa = median(S.plots.map(p => p.area)) || 1; [0,1].forEach(k => { const L = secLabelPos(k); if (!L) return;
       ctx.font = `800 ${Math.sqrt(fa)*0.85}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = Math.sqrt(fa)*0.18; ctx.strokeStyle = '#fff'; ctx.strokeText(secName(k).toUpperCase(), L[0], L[1]); ctx.fillStyle = S.split.colors[k]; ctx.fillText(secName(k).toUpperCase(), L[0], L[1]); }); }
   }
+  if ($('#exSubs').checked) { const u = Math.max(S.W, S.H) * 0.013, lg = legendShapes(u, 0, 0); if (lg) { const ox = u, oy = S.H - lg.h - u;
+    lg.ops.forEach(o => {
+      if (o.k === 'rect') { ctx.globalAlpha = o.a || 1; if (o.fill) { ctx.fillStyle = o.fill; ctx.fillRect(o.x + ox, o.y + oy, o.w, o.h); } ctx.globalAlpha = 1; if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw; ctx.strokeRect(o.x + ox, o.y + oy, o.w, o.h); } }
+      else if (o.k === 'line') { ctx.strokeStyle = o.color; ctx.lineWidth = o.lw; ctx.beginPath(); ctx.moveTo(o.x1 + ox, o.y1 + oy); ctx.lineTo(o.x2 + ox, o.y2 + oy); ctx.stroke(); }
+      else { ctx.fillStyle = o.color; ctx.font = (o.bold ? 'bold ' : '') + o.size + 'px sans-serif'; ctx.textAlign = o.right ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText(o.t, o.x + ox, o.y + oy); }
+    }); ctx.textAlign = 'center'; } }
   { const u = Math.max(S.W, S.H) * 0.035, cx = S.W - u * 1.3, y0 = u * 1.9, k = u / 30;
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(cx - 16*k, y0 - 24*k, 32*k, 60*k);
     ctx.lineWidth = .6*k; ctx.strokeStyle = '#1f2937'; ctx.lineJoin = 'miter';
@@ -2204,6 +2251,22 @@ async function buildPdf(){
           doc.text(ls, SX+13, y); y += ls.length * 9.5 + 2;
         });
       }
+      const SLg = $('#exSubs').checked ? subLegend() : [];
+      if (SLg.length) {
+        y += 24; doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39); doc.text('Hoosaadyada (liid-liid 45\u00b0)', SX, y); y += 12;
+        SLg.forEach(g => {
+          if (y > PH - 40) return;
+          doc.setFillColor(...rgb(g.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-6, 9, 7, 'FD');
+          doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.text(String(g.name).slice(0, 24), SX+13, y); doc.text(fmt(g.n), PW-18, y, {align:'right'}); y += 11;
+          g.items.forEach(it => {
+            if (y > PH - 30) return;
+            doc.setFillColor(...rgb(g.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX+8, y-6, 14, 7, 'FD');
+            if (it.color) { doc.setDrawColor(...rgb(it.color)); doc.setLineWidth(1); hatchSegs([[SX+8,y-6],[SX+22,y-6],[SX+22,y+1],[SX+8,y+1]], 2.2).forEach(([x1,y1,x2,y2]) => doc.line(x1,y1,x2,y2)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX+8, y-6, 14, 7, 'S'); }
+            doc.setFont('helvetica','normal'); doc.text(String(it.name).slice(0, 26), SX+27, y); doc.text(fmt(it.n), PW-18, y, {align:'right'}); y += 10;
+          });
+          y += 3;
+        });
+      }
     } else if (pg === 'table') {
       doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(17,24,39); doc.text('Isbarbardhigga Tirada', 40, 50);
       doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(75,85,99);
@@ -2246,7 +2309,7 @@ async function buildPdf(){
       rows.push(['Wadar', fmt(c[i].n)]);
       if (!isNaN(t)) rows.push(['Intuu leeyahay', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
       rows.forEach(([a,b]) => { doc.setDrawColor(229,231,235); doc.line(SX, y-10, PW-18, y-10); doc.setFont('helvetica', a==='Wadar'?'bold':'normal'); doc.text(a, SX, y); doc.text(b, PW-18, y, {align:'right'}); y += 16; });
-      if (pc.subs && pc.subs.length) {
+      if ($('#exSubs').checked && pc.subs && pc.subs.length) {
         const sc2 = subCounts(i); y += 4; doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(17,24,39); doc.text('Hoosaadyada (liid-liid 45\u00b0)', SX, y); y += 14;
         const subRows = pc.subs.map((x, k) => [x, sc2.out[k]]).concat(sc2.none ? [[{name:'Midab kaliya', color:null}, sc2.none]] : []);
         subRows.forEach(([x, n]) => {
