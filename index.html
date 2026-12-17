@@ -1999,7 +1999,7 @@ function legendShapes(u, x0, y0){
   const w = pad * 2 + sw + u * 0.8 + maxc * u * 0.62, h = pad * 2 + rows * rh;
   ops.push({k:'rect', x:x0, y:y0, w, h, fill:'#ffffff', a:.92, stroke:'#374151', lw:u*0.08});
   let y = y0 + pad + rh * 0.5;
-  ops.push({k:'text', x:x0 + pad, y, t:'Hoosaadyada', bold:true, size:u*1.05, color:'#111827'}); y += rh;
+  ops.push({k:'text', x:x0 + pad, y, t:'Faahfaahinta Midabka', bold:true, size:u*1.05, color:'#111827'}); y += rh;
   L.forEach(g => {
     ops.push({k:'rect', x:x0 + pad, y:y - sh/2, w:sw, h:sh, fill:g.color, stroke:'#374151', lw:u*0.06});
     ops.push({k:'text', x:x0 + pad + sw + u*0.5, y, t:g.name, bold:true, size:u, color:'#111827'});
@@ -2253,7 +2253,7 @@ async function buildPdf(){
       }
       const SLg = $('#exSubs').checked ? subLegend() : [];
       if (SLg.length) {
-        y += 24; doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39); doc.text('Hoosaadyada (liid-liid 45\u00b0)', SX, y); y += 12;
+        y += 24; doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(17,24,39); doc.text('Faahfaahinta Midabka', SX, y); y += 12;
         SLg.forEach(g => {
           if (y > PH - 40) return;
           doc.setFillColor(...rgb(g.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-6, 9, 7, 'FD');
@@ -2310,7 +2310,7 @@ async function buildPdf(){
       if (!isNaN(t)) rows.push(['Intuu leeyahay', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
       rows.forEach(([a,b]) => { doc.setDrawColor(229,231,235); doc.line(SX, y-10, PW-18, y-10); doc.setFont('helvetica', a==='Wadar'?'bold':'normal'); doc.text(a, SX, y); doc.text(b, PW-18, y, {align:'right'}); y += 16; });
       if ($('#exSubs').checked && pc.subs && pc.subs.length) {
-        const sc2 = subCounts(i); y += 4; doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(17,24,39); doc.text('Hoosaadyada (liid-liid 45\u00b0)', SX, y); y += 14;
+        const sc2 = subCounts(i); y += 4; doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(17,24,39); doc.text('Faahfaahinta Midabka', SX, y); y += 14;
         const subRows = pc.subs.map((x, k) => [x, sc2.out[k]]).concat(sc2.none ? [[{name:'Midab kaliya', color:null}, sc2.none]] : []);
         subRows.forEach(([x, n]) => {
           doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-8, 16, 10, 'FD');
