@@ -221,7 +221,10 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
 .vbar{position:absolute;left:10px;right:64px;bottom:62px;display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none}.vbar[hidden]{display:none}.vbar>*{pointer-events:auto}
 .vseg{display:flex;background:#fff;border-radius:18px;box-shadow:var(--sh-2);overflow:hidden}.vseg[hidden]{display:none}.vseg button{border:0;background:none;height:34px;padding:0 12px;font-size:12px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis}.vseg button.on{background:var(--accent);color:#fff}
 .vbtn{border:0;height:34px;padding:0 14px;border-radius:17px;background:#fff;box-shadow:var(--sh-2);font-size:12px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap}.vbtn.on{background:var(--accent);color:#fff}
-.vpop{position:absolute;left:10px;right:64px;bottom:102px;z-index:5;background:#fff;border-radius:14px;box-shadow:var(--sh-2);padding:10px;max-height:42vh;overflow:auto}.vpop[hidden]{display:none}.vpop .vrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.vpop .vrow:last-child{margin-bottom:0}
+.subbar{position:absolute;left:10px;right:64px;bottom:100px;display:flex;gap:6px;align-items:center;overflow-x:auto;z-index:3;padding:2px;pointer-events:none}.subbar::-webkit-scrollbar{display:none}.subbar[hidden]{display:none}.subbar>*{pointer-events:auto}
+.subchip{flex:none;height:30px;border:0;border-radius:15px;background:#fff;box-shadow:var(--sh-2);padding:0 10px 0 4px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap}.subchip.on{background:var(--accent);color:#fff}.subchip.add{padding:0 12px}.subchip i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);display:block}.subchip small{opacity:.8;font-size:10px;font-weight:700}
+.sub-row{display:flex;gap:8px;align-items:center;margin:6px 0}.sub-row input[type=text]{flex:1;min-width:0;height:36px;border:1px solid #cfd8dc;border-radius:8px;padding:0 10px;font-size:14px}.sub-row input[type=color]{width:40px;height:36px;border:0;padding:0;background:none}.sub-row button{border:0;background:#eceff1;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
+.vpop{position:absolute;left:10px;right:64px;bottom:142px;z-index:5;background:#fff;border-radius:14px;box-shadow:var(--sh-2);padding:10px;max-height:42vh;overflow:auto}.vpop[hidden]{display:none}.vpop .vrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.vpop .vrow:last-child{margin-bottom:0}
 .vchip{width:36px;height:36px;border-radius:50%;border:0;padding:0;cursor:pointer;font-size:11px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);opacity:.3}.vchip.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}.vpop .vact{border:0;border-radius:16px;height:32px;padding:0 12px;background:#eceff1;font-size:12px;font-weight:700;color:#37474f;cursor:pointer}
 .lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.lvlblk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.lvlfab{width:44px;height:44px;right:10px;bottom:12px;font-size:9px;flex-direction:column;gap:0;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.1}.lvlfab.lvlblk{background:#37474f}.lvlfab svg{width:16px;height:16px;fill:#fff}
 .qs{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;transition:transform .12s}
@@ -566,6 +569,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
   <button class="fab lvlfab" id="lvlFab" type="button"><svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg><span id="lvlTxt">Plot</span></button>
   <div class="quick" id="quick" role="listbox" aria-label="Dooro midabka" hidden></div>
   <div class="vbar" id="vbar" hidden><div class="vseg" id="vSec" hidden><button type="button" data-sec="-1">Labada</button><button type="button" data-sec="0">Hore</button><button type="button" data-sec="1">Dambe</button></div><button class="vbtn" id="vHeirs" type="button">Midabada: Dhamaan</button></div>
+  <div class="subbar" id="subbar" hidden></div>
   <div class="vpop" id="vPop" hidden></div>
   <div id="snack" role="status"><span></span><button type="button"></button></div>
   <div id="splash" hidden><div class="sp-head"><b>MIDABLE</b><span>Midabeeyaha Plots-ka</span><button id="spClose" type="button" aria-label="Xir" hidden>×</button></div>
@@ -602,7 +606,7 @@ const S = {
   pdf:null, fileName:'', pageNum:1, W:0, H:0, bgURL:'',
   polys:[], groups:[], plots:[], palette:JSON.parse(JSON.stringify(DEFAULT_PALETTE)),
   active:0, tool:'paint', level:'plot', blocks:[], blockSrc:'', undo:[], redo:[], vb:null,
-  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#00796B','#E65100'], flip:false, poly:null}, cutDraft:[], secLimit:-1, shown:null
+  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#00796B','#E65100'], flip:false, poly:null}, cutDraft:[], secLimit:-1, shown:null, activeSub:null
 };
 
 /* ---------------- tabs ---------------- */
@@ -1067,8 +1071,8 @@ function hatchSegs(pts, step){
 /* what each owner of a plot gets painted with: [{pts, o (owner idx), f (deceased idx | null)}] */
 function parts(p){
   const f = k => (p.from && p.from[k] !== null && p.from[k] !== undefined) ? p.from[k] : null;
-  if (p.owners.length === 2) { const hv = halves(p); if (hv) return p.owners.map((o, k) => ({pts: hv[k], o, f: f(k), k})); }
-  return p.owners.length ? [{pts: p.pts, o: p.owners[0], f: f(0), k: 0}] : [];
+  if (p.owners.length === 2) { const hv = halves(p); if (hv) return p.owners.map((o, k) => ({pts: hv[k], o, f: f(k), k, st: stripeOf(p, k)})); }
+  return p.owners.length ? [{pts: p.pts, o: p.owners[0], f: f(0), k: 0, st: stripeOf(p, 0)}] : [];
 }
 const shownOK = i => !S.shown || S.shown.includes(i);
 function plotOut(p){
@@ -1089,7 +1093,7 @@ function renderPlot(i){
   const paintPart = (pt, none) => {
     const on = vis(pt.o), base = pt.f !== null && S.palette[pt.f] ? colorOf(pt.f) : colorOf(pt.o);
     const e = shape(pt.pts, on ? base : '#f6f7f9'); e.dataset.o = pt.k;
-    if (pt.f !== null && S.palette[pt.f] && on) { const h = shape(pt.pts, hatchRef(colorOf(pt.o)), 'hatch'); h.dataset.h = pt.k; }
+    if (pt.st && on) { const h = shape(pt.pts, hatchRef(pt.st), 'hatch'); h.dataset.h = pt.k; }
   };
   if (p.ex) { shape(p.pts, null, 'plot ex'); }
   else if (p.owners.length === 2) {
@@ -1410,14 +1414,14 @@ function renderVPop(){
 }
 function setShown(arr){
   S.shown = arr;
-  if (arr && !arr.includes(S.active)) S.active = arr[0];
+  if (arr && !arr.includes(S.active)) { S.active = arr[0]; S.activeSub = null; }
   renderAll(); updateChip();
 }
 $('#vHeirs').onclick = e => { e.stopPropagation(); const p = $('#vPop'); p.hidden = !p.hidden; if (!p.hidden) renderVPop(); };
 document.addEventListener('pointerdown', e => { const p = $('#vPop'); if (p && !p.hidden && !p.contains(e.target) && e.target.id !== 'vHeirs') p.hidden = true; });
 $$('#vSec button').forEach(b => b.onclick = () => { S.secLimit = +b.dataset.sec; renderSecPanel(); renderAll(); updateChip(); });
 function updateChip(){
-  renderQuick(); renderView();
+  renderQuick(); renderView(); renderSub();
   const lf = $('#lvlFab'); if (lf) { lf.classList.toggle('lvlblk', S.level === 'block'); $('#lvlTxt').textContent = S.level === 'block' ? 'Block' : 'Plot'; lf.title = 'Rinji: ' + (S.level === 'block' ? 'block dhan' : 'plot kasta') + ' – taabo si aad u beddesho'; }
   const pc = S.palette[S.active];
   $('#activeSw').style.background = pc ? pc.color : 'transparent';
@@ -1425,6 +1429,7 @@ function updateChip(){
   $('#activeName').textContent = (pc ? pc.name : 'Dhaxle ma jiro') + ' · ' + toolName + (S.level === 'block' && ['paint','erase','exclude','sec'].includes(S.tool) ? ' · Block dhan' : '') + (S.split.line && S.secLimit >= 0 && ['paint','erase','share'].includes(S.tool) ? ' · ' + secName(S.secLimit) : '');
 }
 function setActive(i, quiet){
+  if (i !== S.active) S.activeSub = null;
   S.active = i;
   if (!quiet) renderPalette(); else { $$('#palBody tr').forEach((tr, k) => tr.classList.toggle('active', k === i)); updateChip(); }
   if ($('#optFocus').checked) renderAll();
@@ -1433,6 +1438,7 @@ function remapIdx(p, fn){
   const own = [], frm = [];
   p.owners.forEach((o, k) => { const n = fn(o); if (n < 0) return; own.push(n); if (p.from) { const f = p.from[k]; const m = f == null ? -1 : fn(f); frm.push(m < 0 ? null : m); } });
   p.owners = own; p.from = p.from && frm.some(x => x !== null) ? frm : null;
+  if (p.sub) { const m = {}; Object.keys(p.sub).forEach(k => { const n = fn(+k); if (n >= 0) m[n] = p.sub[k]; }); p.sub = Object.keys(m).length ? m : null; }
   if (p.owners.length < 2) p.axis = null;
 }
 function removeColor(i){
@@ -1607,7 +1613,12 @@ function setTool(t){
   if (t !== 'cut' && S.cutDraft.length) { if (S.cutDraft.length >= 2) finishCut(); else { S.cutDraft = []; renderSections(); } }
   updateChip(); renderSecPanel();
 }
-const snap = p => ({owners: p.owners.slice(), from: p.from ? p.from.slice() : null, axis: p.axis, half: p.half, ex: p.ex, secOv: p.secOv ?? null});
+function setSub(p, a){
+  const pc = S.palette[a], s = S.activeSub, ok = s !== null && pc && pc.subs && pc.subs[s] && a === S.active;
+  const m = {...(p.sub || {})}; if (ok) m[a] = s; else delete m[a];
+  p.sub = Object.keys(m).length ? m : null;
+}
+const snap = p => ({sub: p.sub ? {...p.sub} : null, owners: p.owners.slice(), from: p.from ? p.from.slice() : null, axis: p.axis, half: p.half, ex: p.ex, secOv: p.secOv ?? null});
 let action = null;
 function applyTool(i, dragging, secTo){
   const p = S.plots[i]; if (!p) return;
@@ -1617,8 +1628,8 @@ function applyTool(i, dragging, secTo){
   const a = S.active;
   switch (S.tool) {
     case 'sec': { if (!S.split.line || p.ex) return; if (dragging) return; const to = secTo === 0 || secTo === 1 ? secTo : 1 - secOf(p); p.secOv = to === p.secAuto ? null : to; break; }
-    case 'paint': if (!S.palette.length) { noHeirHint(); return; } if (S.palette[a] && S.palette[a].dead) { deadHint(a); return; } if (p.ex) return; p.owners = [a]; p.from = null; p.axis = null; break;
-    case 'erase': if (p.ex) return; p.owners = []; p.from = null; p.axis = null; break;
+    case 'paint': if (!S.palette.length) { noHeirHint(); return; } if (S.palette[a] && S.palette[a].dead) { deadHint(a); return; } if (p.ex) return; p.owners = [a]; p.from = null; p.axis = null; p.sub = null; setSub(p, a); break;
+    case 'erase': if (p.ex) return; p.owners = []; p.from = null; p.axis = null; p.sub = null; break;
     case 'share':
       if (!S.palette.length) { noHeirHint(); return; }
       if (S.palette[a] && S.palette[a].dead) { deadHint(a); return; }
@@ -1632,9 +1643,11 @@ function applyTool(i, dragging, secTo){
       } else { p.owners = [p.owners[0], a]; p.from = p.from ? [p.from[0], null] : null; }
       break;
     case 'half': if (dragging && action && action.done.size) return; p.half = !p.half; break;
-    case 'exclude': p.ex = !p.ex; if (p.ex) { p.owners = []; p.from = null; } break;
+    case 'exclude': p.ex = !p.ex; if (p.ex) { p.owners = []; p.from = null; p.sub = null; } break;
     default: return;
   }
+  if (S.tool === 'share' && !before.owners.includes(a) && p.owners.includes(a)) setSub(p, a);
+  if (p.sub) { Object.keys(p.sub).forEach(k => { if (!p.owners.includes(+k)) delete p.sub[k]; }); if (!Object.keys(p.sub).length) p.sub = null; }
   if (action) { action.done.add(i); action.list.push({i, before, after: snap(p)}); }
   renderPlot(i);
 }
@@ -1827,7 +1840,7 @@ function projectData(){
   return {app:'midabeeye-plots', version:1, fileName:S.fileName, page:S.pageNum, W:S.W, H:S.H,
     halfCount: $('#optHalfCount').checked, level: S.level, title: $('#title').value, subtitle: $('#subtitle').value,
     palette:S.palette, geoTx:S.geoTx || null, boundary:S.boundary || null, outline:(S.outline || []).map(q => ({pts:q.pts, fill:q.fill, stroke:q.stroke})),
-    plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, from:p.from || null, axis:p.axis, ex:p.ex, block:p.block, secOv:p.secOv ?? null, props:p.props, no:p.no})),
+    plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, from:p.from || null, sub:p.sub || null, axis:p.axis, ex:p.ex, block:p.block, secOv:p.secOv ?? null, props:p.props, no:p.no})),
     split:{line:S.split.line, names:S.split.names, colors:S.split.colors, flip:S.split.flip, tint: $('#optSecTint').checked},
     blocks:S.blocks.map(b => ({id:b.id, label:b.label, poly:b.poly, members:b.members, src:b.src}))};
 }
@@ -1874,7 +1887,7 @@ function loadProject(d, silent){
   S.palette = d.palette && d.palette.length ? d.palette : S.palette;
   S.geoTx = d.geoTx || null; S.boundary = d.boundary || null; S.outline = Array.isArray(d.outline) ? d.outline : []; S.saveId = d.saveId || null;
   (d.palette || []).forEach(pc => { if (pc && /^gr[ae]y$/i.test(String(pc.name).trim())) pc.name = 'Calaamadin'; });
-  S.plots = d.plots.map(p => ({...p, ...geom(p.pts), owners: p.owners || [], from: p.from || null, axis: p.axis ?? null, ex: !!p.ex, half: !!p.half, block: p.block ?? null}));
+  S.plots = d.plots.map(p => ({...p, ...geom(p.pts), owners: p.owners || [], from: p.from || null, sub: p.sub || null, axis: p.axis ?? null, ex: !!p.ex, half: !!p.half, block: p.block ?? null}));
   if (Array.isArray(d.blocks) && d.blocks.length) {
     S.blocks = d.blocks.map(b => { const xs = b.members.map(i => S.plots[i].cx), ys = b.members.map(i => S.plots[i].cy); return {...b, cx: xs.reduce((s,v)=>s+v,0)/xs.length, cy: ys.reduce((s,v)=>s+v,0)/ys.length}; });
     const nPdf = S.blocks.filter(b => b.src === 'pdf').length; S.blockSrc = nPdf ? `${nPdf} PDF · ${S.blocks.length - nPdf} auto` : 'auto';
@@ -1909,11 +1922,11 @@ $('#btnJson').onclick = () => download(new Blob([JSON.stringify(projectData())],
 $('#btnCsv').onclick = () => {
   if (!exGuard()) return;
   const sel = new Set(exSel()), subset = exSubset();
-  const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Laga dhaxlay (marxuum)','Qayb','Xaalad','Qaybta khariirada']];
+  const rows = [['Plot','Block','Nooc','Mulkiile 1','Mulkiile 2','Laga dhaxlay (marxuum)','Qayb','Xaalad','Qaybta khariirada','Hoosaad 1','Hoosaad 2']];
   S.plots.forEach(p => {
     if (subset && !p.owners.some(o => sel.has(o))) return;
     const n = p.owners.map(o => S.palette[o] ? S.palette[o].name : '');
-    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.owners.map((_, k) => fOf(p, k)).filter(x => x !== null).map(x => S.palette[x].name).join(' + '), p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', (() => { const a = secOfPart(p, 0), b = p.owners.length > 1 ? secOfPart(p, 1) : a, nm = k => (k === 0 || k === 1) ? secName(k) : ''; return a === b ? nm(a) : nm(a) + ' / ' + nm(b); })()]);
+    rows.push([p.id, p.block !== null && p.block !== undefined && S.blocks[p.block] ? 'B' + S.blocks[p.block].id : '', p.half ? 'Nus' : 'Buuxa', n[0]||'', n[1]||'', p.owners.map((_, k) => fOf(p, k)).filter(x => x !== null).map(x => S.palette[x].name).join(' + '), p.ex ? 0 : fmt(weight(p)/(p.owners.length||1)), p.ex ? 'Ka saaran' : p.owners.length ? (p.owners.length>1?'La wadaago':'La qoray') : 'Aan la qorin', (() => { const a = secOfPart(p, 0), b = p.owners.length > 1 ? secOfPart(p, 1) : a, nm = k => (k === 0 || k === 1) ? secName(k) : ''; return a === b ? nm(a) : nm(a) + ' / ' + nm(b); })(), subName(p, 0) || '', subName(p, 1) || '']);
   });
   const SL = !!S.split.line;
   rows.push([]); rows.push(['Magac','Loo calaamadiyey','Blocks dhan','Intuu leeyahay','Farqi'].concat(SL ? [secName(0), secName(1)] : []));
@@ -1962,7 +1975,8 @@ $('#btnPng').onclick = async () => {
     const fillPart = (pts, o, k) => {
       const f = fOf(p, k), on = !subset || sel.has(o);
       pathOf(ctx, pts); ctx.fillStyle = on ? colorOf(f !== null ? f : o) : '#f6f7f9'; ctx.fill();
-      if (on && f !== null) { ctx.save(); pathOf(ctx, pts); ctx.clip(); ctx.strokeStyle = colorOf(o); ctx.lineWidth = HS * 0.5; ctx.beginPath(); hatchSegs(pts, HS).forEach(([x1,y1,x2,y2]) => { ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); }); ctx.stroke(); ctx.restore(); }
+      const stc = stripeOf(p, k);
+      if (on && stc) { ctx.save(); pathOf(ctx, pts); ctx.clip(); ctx.strokeStyle = stc; ctx.lineWidth = HS * 0.5; ctx.beginPath(); hatchSegs(pts, HS).forEach(([x1,y1,x2,y2]) => { ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); }); ctx.stroke(); ctx.restore(); }
     };
     if (hv) p.owners.forEach((o,k) => fillPart(hv[k], o, k));
     else if (p.owners.length) fillPart(p.pts, p.owners[0], 0);
@@ -2050,7 +2064,7 @@ async function buildPdf(){
       const on = o => hl === null || hl.has(o);
       if (p.owners.length === 2 && halves(p)) {
         const hv = halves(p);
-        p.owners.forEach((o,k) => { const f = fOf(p, k); poly(hv[k], on(o) ? colorOf(f !== null ? f : o) : '#f6f7f9', null); if (f !== null && on(o)) stripes(hv[k], colorOf(o)); });
+        p.owners.forEach((o,k) => { const f = fOf(p, k); poly(hv[k], on(o) ? colorOf(f !== null ? f : o) : '#f6f7f9', null); const stc = stripeOf(p, k); if (stc && on(o)) stripes(hv[k], stc); });
         const any = p.owners.some(on);
         poly(p.pts, null, any ? '#55606e' : '#7d8794', 0.35);
         if (any) hv.forEach(h => poly(h, null, '#111827', 0.6, [1.2,0.8]));
@@ -2059,7 +2073,8 @@ async function buildPdf(){
         const o = p.owners[0], v = on(o);
         const f0 = fOf(p, 0);
         poly(p.pts, v ? colorOf(f0 !== null ? f0 : o) : '#f6f7f9', v ? '#55606e' : '#7d8794', 0.35);
-        if (f0 !== null && v) { stripes(p.pts, colorOf(o)); poly(p.pts, null, '#55606e', 0.35); }
+        const st0 = stripeOf(p, 0);
+        if (st0 && v) { stripes(p.pts, st0); poly(p.pts, null, '#55606e', 0.35); }
         if (num !== null && p.owners.includes(num)) numbered.push({p});
       } else {
         poly(p.pts, bgData ? null : '#ffffff', hl === null ? '#7d8794' : '#8a94a1', 0.35);
@@ -2215,6 +2230,16 @@ async function buildPdf(){
       rows.push(['Wadar', fmt(c[i].n)]);
       if (!isNaN(t)) rows.push(['Intuu leeyahay', fmt(t)], ['Farqi', (c[i].n - t === 0 ? '0' : (c[i].n-t > 0 ? '+' : '-') + fmt(Math.abs(c[i].n - t)))]);
       rows.forEach(([a,b]) => { doc.setDrawColor(229,231,235); doc.line(SX, y-10, PW-18, y-10); doc.setFont('helvetica', a==='Wadar'?'bold':'normal'); doc.text(a, SX, y); doc.text(b, PW-18, y, {align:'right'}); y += 16; });
+      if (pc.subs && pc.subs.length) {
+        const sc2 = subCounts(i); y += 4; doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(17,24,39); doc.text('Hoosaadyada (liid-liid 45\u00b0)', SX, y); y += 14;
+        const subRows = pc.subs.map((x, k) => [x, sc2.out[k]]).concat(sc2.none ? [[{name:'Midab kaliya', color:null}, sc2.none]] : []);
+        subRows.forEach(([x, n]) => {
+          doc.setFillColor(...rgb(pc.color)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-8, 16, 10, 'FD');
+          if (x.color) { doc.setDrawColor(...rgb(x.color)); doc.setLineWidth(1.2); hatchSegs([[SX,y-8],[SX+16,y-8],[SX+16,y+2],[SX,y+2]], 2.4).forEach(([x1,y1,x2,y2]) => doc.line(x1,y1,x2,y2)); doc.setDrawColor(55,65,81); doc.setLineWidth(0.4); doc.rect(SX, y-8, 16, 10, 'S'); }
+          doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(17,24,39); doc.text(String(x.name).slice(0, 26), SX+24, y); doc.text(fmt(n), PW-18, y, {align:'right'}); y += 15;
+        });
+        y += 2;
+      }
       const shared = numbered.map((it, k) => ({k:k+1, it})).filter(x => x.it.half);
       if (shared.length) {
         y += 6; doc.setFont('helvetica','bold'); doc.text('Plots la wada leeyahay', SX, y); y += 13; doc.setFont('helvetica','normal'); doc.setFontSize(8);
@@ -2228,8 +2253,58 @@ async function buildPdf(){
   doc.save(baseName() + '.pdf');
 }
 
+
+/* ---------------- sub-colours (hoosaad): same background colour, 45° stripes in a different colour per name ---------------- */
+function subCounts(ci){
+  const pc = S.palette[ci], out = ((pc && pc.subs) || []).map(() => 0); let none = 0;
+  S.plots.forEach(p => { if (p.ex) return; p.owners.forEach(o => { if (o !== ci) return; const u = weight(p) / p.owners.length, s = p.sub ? p.sub[o] : null; if (s !== null && s !== undefined && out[s] !== undefined) out[s] += u; else none += u; }); });
+  return {out, none};
+}
+const subGrad = (bg, st) => `repeating-linear-gradient(135deg,${st} 0 3px,${bg} 3px 7px)`;
+function renderSub(){
+  const sb = $('#subbar'); if (!sb) return;
+  const pc = S.palette[S.active]; sb.hidden = !pc; if (!pc) return;
+  sb.innerHTML = '';
+  const cnt = subCounts(S.active), subs = pc.subs || [];
+  const mk = (cls, html, fn, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'subchip ' + cls; b.innerHTML = html; b.title = title || ''; b.onclick = fn; sb.appendChild(b); return b; };
+  if (subs.length) mk(S.activeSub === null ? 'on' : '', `<i style="background:${pc.color}"></i>Midab kaliya <small>${fmt(cnt.none)}</small>`, () => { S.activeSub = null; renderSub(); }, 'Rinji midabka oo hoosaad la\'aan');
+  subs.forEach((sub, si) => mk(S.activeSub === si ? 'on' : '', `<i style="background:${subGrad(pc.color, sub.color)}"></i>${esc(sub.name)} <small>${fmt(cnt.out[si])}</small>`, () => { S.activeSub = si; if (['erase','pan','exclude','half'].includes(S.tool)) setTool('paint'); renderSub(); }, sub.name));
+  mk('add', subs.length ? '✎ Hoosaad' : '＋ Hoosaad (liid-liid 45°)', () => askSubs(S.active), 'Ku dar / wax ka beddel hoosaadka ' + pc.name);
+}
+async function askSubs(i){
+  const pc = S.palette[i]; if (!pc) return;
+  const body = document.createElement('div'), rows = [];
+  const addRow = (sub, orig) => {
+    const el = document.createElement('div'); el.className = 'sub-row';
+    el.innerHTML = `<input type="color" value="${sub.color}"><input type="text" placeholder="Magac" value="${esc(sub.name)}"><button type="button" aria-label="Tirtir">×</button>`;
+    const r = {el, orig, col: el.children[0], name: el.children[1]};
+    el.children[2].onclick = () => { el.remove(); rows.splice(rows.indexOf(r), 1); };
+    rows.push(r); body.insertBefore(el, add);
+  };
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'btn'; add.textContent = '＋ Ku dar magac';
+  body.appendChild(add);
+  add.onclick = () => { const [c] = genColors(1, [pc.color].concat(rows.map(r => r.col.value))); addRow({name: '', color: c}, -1); rows[rows.length - 1].name.focus(); };
+  (pc.subs || []).forEach((sub, k) => addRow(sub, k));
+  if (!rows.length) { const [c] = genColors(1, [pc.color]); addRow({name: '', color: c}, -1); }
+  const c = await ask('Hoosaad: ' + pc.name, `Midabka ${pc.name} isma beddelayo (waa background-ka). Magac kasta wuxuu helayaa midab liid-liid ah (45°) oo isaga u gaar ah, si kooxda loo kala saaro. Marka aad rinjiyeyso, dooro magaca safka hoose.`, [['save','Kaydi','primary'], ['cancel','Jooji','ghost']], false, body);
+  if (c !== 'save') return;
+  const list = rows.map((r, k) => ({orig: r.orig, name: r.name.value.trim() || 'Hoosaad ' + (k + 1), color: r.col.value}));
+  const map = new Map(); list.forEach((x, n) => { if (x.orig >= 0) map.set(x.orig, n); });
+  S.plots.forEach(p => { if (!p.sub || p.sub[i] === undefined) return; const n = map.get(p.sub[i]); if (n === undefined) delete p.sub[i]; else p.sub[i] = n; if (!Object.keys(p.sub).length) p.sub = null; });
+  if (list.length) pc.subs = list.map(x => ({name: x.name, color: x.color})); else delete pc.subs;
+  if (S.activeSub !== null && !(pc.subs && pc.subs[S.activeSub])) S.activeSub = null;
+  renderAll(); save();
+}
+
 /* ---------------- deceased heir (marxuum): plots go to living heirs, shown as 45° stripes ---------------- */
 const fOf = (p, k) => (p.from && p.from[k] !== null && p.from[k] !== undefined && S.palette[p.from[k]]) ? p.from[k] : null;
+function stripeOf(p, k){
+  const o = p.owners[k]; if (o === undefined) return null;
+  if (fOf(p, k) !== null) return colorOf(o);
+  const pc = S.palette[o], s = p.sub ? p.sub[o] : null;
+  return pc && pc.subs && s !== null && s !== undefined && pc.subs[s] ? pc.subs[s].color : null;
+}
+const subName = (p, k) => { const o = p.owners[k], pc = S.palette[o], s = p.sub ? p.sub[o] : null; return pc && pc.subs && s !== null && s !== undefined && pc.subs[s] ? pc.subs[s].name : null; };
 const nameOf = i => S.palette[i] ? S.palette[i].name + (S.palette[i].dead ? ' (marxuum)' : '') : '';
 function deadHint(a){ toast(`${S.palette[a].name} waa marxuum – dooro dhaxle nool`); }
 /* deceased index -> {recipient index: plots received} */
@@ -2517,6 +2592,7 @@ $('#btnGeo').onclick = () => {
       owner1: p.owners.length ? nm(p.owners[0]) : null, owner2: p.owners.length > 1 ? nm(p.owners[1]) : null, owners: p.owners.map(nm).join(' + ') || null,
       share: p.ex ? 0 : +sh.toFixed(3), section: secN(p, 0), section2: p.owners.length > 1 ? secN(p, 1) : null,
       color: p.owners.length ? S.palette[p.owners[0]].color : null, color2: p.owners.length > 1 ? S.palette[p.owners[1]].color : null,
+      sub1: subName(p, 0), sub2: p.owners.length > 1 ? subName(p, 1) : null, sub1_color: stripeOf(p, 0), sub2_color: p.owners.length > 1 ? stripeOf(p, 1) : null,
       inherited_from1: f1 !== null ? nm(f1) : null, inherited_from2: f2 !== null ? nm(f2) : null,
       inherited_from1_color: f1 !== null ? S.palette[f1].color : null, inherited_from2_color: f2 !== null ? S.palette[f2].color : null}));
   });
