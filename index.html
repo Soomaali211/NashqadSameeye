@@ -222,9 +222,10 @@ table.pal input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.2
 .vseg{display:flex;background:#fff;border-radius:18px;box-shadow:var(--sh-2);overflow:hidden}.vseg[hidden]{display:none}.vseg button{border:0;background:none;height:34px;padding:0 12px;font-size:12px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis}.vseg button.on{background:var(--accent);color:#fff}
 .vbtn{border:0;height:34px;padding:0 14px;border-radius:17px;background:#fff;box-shadow:var(--sh-2);font-size:12px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap}.vbtn.on{background:var(--accent);color:#fff}
 .subbar{position:absolute;left:10px;right:64px;bottom:100px;display:flex;gap:6px;align-items:center;overflow-x:auto;z-index:3;padding:2px;pointer-events:none}.subbar::-webkit-scrollbar{display:none}.subbar[hidden]{display:none}.subbar>*{pointer-events:auto}
+.qs.qs-ui{background-image:none!important;box-shadow:0 0 0 1px rgba(0,0,0,.2);font-size:16px}.qs.qs-sub{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);text-shadow:0 0 3px #fff,0 0 3px #fff}.qs.hs::after{content:'';position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #90a4ae;background-image:repeating-linear-gradient(135deg,#607d8b 0 2px,#fff 2px 4px)}
 .subchip{flex:none;height:30px;border:0;border-radius:15px;background:#fff;box-shadow:var(--sh-2);padding:0 10px 0 4px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#37474f;cursor:pointer;white-space:nowrap}.subchip.on{background:var(--accent);color:#fff}.subchip.add{padding:0 12px}.subchip i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);display:block}.subchip small{opacity:.8;font-size:10px;font-weight:700}
 .sub-row{display:flex;gap:8px;align-items:center;margin:6px 0}.sub-row input[type=text]{flex:1;min-width:0;height:36px;border:1px solid #cfd8dc;border-radius:8px;padding:0 10px;font-size:14px}.sub-row input[type=color]{width:40px;height:36px;border:0;padding:0;background:none}.sub-row button{border:0;background:#eceff1;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
-.vpop{position:absolute;left:10px;right:64px;bottom:142px;z-index:5;background:#fff;border-radius:14px;box-shadow:var(--sh-2);padding:10px;max-height:42vh;overflow:auto}.vpop[hidden]{display:none}.vpop .vrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.vpop .vrow:last-child{margin-bottom:0}
+.vpop{position:absolute;left:10px;right:64px;bottom:102px;z-index:5;background:#fff;border-radius:14px;box-shadow:var(--sh-2);padding:10px;max-height:42vh;overflow:auto}.vpop[hidden]{display:none}.vpop .vrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.vpop .vrow:last-child{margin-bottom:0}
 .vchip{width:36px;height:36px;border-radius:50%;border:0;padding:0;cursor:pointer;font-size:11px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);opacity:.3}.vchip.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}.vpop .vact{border:0;border-radius:16px;height:32px;padding:0 12px;background:#eceff1;font-size:12px;font-weight:700;color:#37474f;cursor:pointer}
 .lvlsw{position:sticky;left:0;z-index:2;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.lvlsw.lvlblk{background:#37474f}.lvlsw svg{width:16px;height:16px;fill:#fff}.lvlfab{width:44px;height:44px;right:10px;bottom:12px;font-size:9px;flex-direction:column;gap:0;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.1}.lvlfab.lvlblk{background:#37474f}.lvlfab svg{width:16px;height:16px;fill:#fff}
 .qs{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;transition:transform .12s}
@@ -461,6 +462,7 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
 
     <h3>Lakabyada</h3>
     <div class="card" style="padding:0 12px">
+      <label class="chk" style="display:flex;gap:10px;align-items:center"><span style="flex:none">Xoogga xariiqyada hoosaadka</span><input type="range" id="optStripe" min="8" max="60" value="26" style="flex:1;min-width:0"><output id="optStripeV" style="flex:none;width:34px;text-align:right">26</output></label>
       <label class="chk"><input type="checkbox" id="optBg" checked> Tus sawirka asalka (PDF)</label>
       <label class="chk"><input type="checkbox" id="optLabels"> Tus lambarka plot kasta</label>
       <label class="chk"><input type="checkbox" id="optBlocks" checked> Tus xadka block-yada</label>
@@ -569,7 +571,6 @@ table.sectab tr.tot td{font-weight:500;border-top:2px solid var(--line-2)}
   <button class="fab lvlfab" id="lvlFab" type="button"><svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg><span id="lvlTxt">Plot</span></button>
   <div class="quick" id="quick" role="listbox" aria-label="Dooro midabka" hidden></div>
   <div class="vbar" id="vbar" hidden><div class="vseg" id="vSec" hidden><button type="button" data-sec="-1">Labada</button><button type="button" data-sec="0">Hore</button><button type="button" data-sec="1">Dambe</button></div><button class="vbtn" id="vHeirs" type="button">Midabada: Dhamaan</button></div>
-  <div class="subbar" id="subbar" hidden></div>
   <div class="vpop" id="vPop" hidden></div>
   <div id="snack" role="status"><span></span><button type="button"></button></div>
   <div id="splash" hidden><div class="sp-head"><b>MIDABLE</b><span>Midabeeyaha Plots-ka</span><button id="spClose" type="button" aria-label="Xir" hidden>×</button></div>
@@ -606,7 +607,7 @@ const S = {
   pdf:null, fileName:'', pageNum:1, W:0, H:0, bgURL:'',
   polys:[], groups:[], plots:[], palette:JSON.parse(JSON.stringify(DEFAULT_PALETTE)),
   active:0, tool:'paint', level:'plot', blocks:[], blockSrc:'', undo:[], redo:[], vb:null,
-  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#00796B','#E65100'], flip:false, poly:null}, cutDraft:[], secLimit:-1, shown:null, activeSub:null
+  split:{line:null, names:['Qaybta Hore','Qaybta Dambe'], colors:['#00796B','#E65100'], flip:false, poly:null}, cutDraft:[], secLimit:-1, shown:null, activeSub:null, subMode:false
 };
 
 /* ---------------- tabs ---------------- */
@@ -1184,6 +1185,8 @@ function renderAll(){
   $('#bg').style.display = $('#optBg').checked && S.bgURL ? '' : 'none';
 }
 ['#optBg','#optLabels','#optFocus','#optBlocks','#optBlockLabels'].forEach(s => $(s).onchange = renderAll);
+$('#optStripe').oninput = () => { $('#optStripeV').textContent = $('#optStripe').value; renderAll(); };
+$('#optStripe').onchange = () => save();
 $('#optHalfCount').onchange = () => { renderPalette(); save(); };
 
 /* ---------------- sections (split line) ---------------- */
@@ -1369,14 +1372,25 @@ function renderQuick(){
   const q = $('#quick'); if (!q) return;
   q.hidden = !S.palette.length; if (!S.palette.length) { q.innerHTML = ''; return; }
   const sl = q.scrollLeft; q.innerHTML = ''; const cc = counts().c, vs = viewSec();
+  const apc = S.palette[S.active];
+  if (S.subMode && apc) {
+    const cnt = subCounts(S.active), subs = apc.subs || [];
+    const circ = (bg, txt, on, fn, title, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'qs' + (on ? ' on' : '') + (cls ? ' ' + cls : ''); b.style.background = bg; b.style.color = textColor(apc.color); const t = String(txt); b.textContent = t; if (t.length > 4) b.classList.add('xs'); else if (t.length > 3) b.classList.add('sm'); b.title = title; b.onclick = fn; q.appendChild(b); return b; };
+    circ('#37474f', '‹', false, () => { S.subMode = false; S.activeSub = null; renderQuick(); updateChip(); }, 'Dib ugu noqo midabada', 'qs-ui').style.color = '#fff';
+    circ(apc.color, fmt(cnt.none), S.activeSub === null, () => { S.activeSub = null; renderQuick(); }, apc.name + ' – hoosaad la\'aan');
+    subs.forEach((sub, si) => { const b = circ(subGrad(apc.color, sub.color), fmt(cnt.out[si]), S.activeSub === si, () => { S.activeSub = si; if (['erase','pan','exclude','half'].includes(S.tool)) setTool('paint'); renderQuick(); }, sub.name + ' · ' + fmt(cnt.out[si]) + ' plot'); b.classList.add('qs-sub'); b.style.color = '#111'; });
+    circ('#fff', subs.length ? '✎' : '＋', false, () => askSubs(S.active), 'Ku dar / wax ka beddel hoosaadka', 'qs-ui').style.color = '#37474f';
+    q.scrollLeft = 0; return;
+  }
   S.palette.forEach((pc, i) => {
     if (!shownOK(i)) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'qs' + (i === S.active ? ' on' : '');
     b.style.backgroundColor = pc.color; b.style.color = textColor(pc.color); b.setAttribute('role','option'); b.setAttribute('aria-selected', i === S.active);
     const t = fmt(cc[i] ? (vs >= 0 ? cc[i].s[vs] : cc[i].n) : 0); b.textContent = t; if (t.length > 4) b.classList.add('xs'); else if (t.length > 3) b.classList.add('sm');
     if (pc.dead) b.classList.add('dead');
+    if (i === S.active && pc.subs && pc.subs.length) b.classList.add('hs');
     b.title = pc.name + ' · ' + t + ' plot' + (vs >= 0 ? ' · ' + secName(vs) : '') + (pc.dead ? ' (marxuum)' : '');
-    b.onclick = () => { if (['erase','pan','exclude','half'].includes(S.tool)) setTool('paint'); setActive(i, true); };
+    b.onclick = () => { if (i === S.active && !pc.dead && ['paint','share'].includes(S.tool)) { S.subMode = true; S.activeSub = null; renderQuick(); return; } if (['erase','pan','exclude','half'].includes(S.tool)) setTool('paint'); setActive(i, true); };
     q.appendChild(b);
   });
   q.scrollLeft = sl;
@@ -1415,7 +1429,7 @@ function renderVPop(){
 }
 function setShown(arr){
   S.shown = arr;
-  if (arr && !arr.includes(S.active)) { S.active = arr[0]; S.activeSub = null; }
+  if (arr && !arr.includes(S.active)) { S.active = arr[0]; S.activeSub = null; S.subMode = false; }
   renderAll(); updateChip();
 }
 $('#vHeirs').onclick = e => { e.stopPropagation(); const p = $('#vPop'); p.hidden = !p.hidden; if (!p.hidden) renderVPop(); };
@@ -1430,7 +1444,7 @@ function updateChip(){
   $('#activeName').textContent = (pc ? pc.name : 'Dhaxle ma jiro') + ' · ' + toolName + (S.level === 'block' && ['paint','erase','exclude','sec'].includes(S.tool) ? ' · Block dhan' : '') + (S.split.line && S.secLimit >= 0 && ['paint','erase','share'].includes(S.tool) ? ' · ' + secName(S.secLimit) : '');
 }
 function setActive(i, quiet){
-  if (i !== S.active) S.activeSub = null;
+  if (i !== S.active) { S.activeSub = null; S.subMode = false; }
   S.active = i;
   if (!quiet) renderPalette(); else { $$('#palBody tr').forEach((tr, k) => tr.classList.toggle('active', k === i)); updateChip(); }
   if ($('#optFocus').checked) renderAll();
@@ -1842,7 +1856,7 @@ function projectData(){
     halfCount: $('#optHalfCount').checked, level: S.level, title: $('#title').value, subtitle: $('#subtitle').value,
     palette:S.palette, geoTx:S.geoTx || null, boundary:S.boundary || null, outline:(S.outline || []).map(q => ({pts:q.pts, fill:q.fill, stroke:q.stroke})),
     plots:S.plots.map(p => ({id:p.id, pts:p.pts, half:p.half, filled:!!p.filled, owners:p.owners, from:p.from || null, sub:p.sub || null, axis:p.axis, ex:p.ex, block:p.block, secOv:p.secOv ?? null, props:p.props, no:p.no})),
-    split:{line:S.split.line, names:S.split.names, colors:S.split.colors, flip:S.split.flip, tint: $('#optSecTint').checked},
+    split:{line:S.split.line, names:S.split.names, colors:S.split.colors, flip:S.split.flip, tint: $('#optSecTint').checked}, stripe: +$('#optStripe').value,
     blocks:S.blocks.map(b => ({id:b.id, label:b.label, poly:b.poly, members:b.members, src:b.src}))};
 }
 let saveT = null;
@@ -1898,6 +1912,7 @@ function loadProject(d, silent){
   if (d.split && Array.isArray(d.split.names)) S.split.names = d.split.names.slice(0, 2);
   if (d.split && Array.isArray(d.split.colors)) S.split.colors = d.split.colors.slice(0, 2);
   if (d.split && d.split.tint === false) $('#optSecTint').checked = false;
+  $('#optStripe').value = d.stripe || 26; $('#optStripeV').textContent = $('#optStripe').value;
   syncSecInputs();
   $('#optHalfCount').checked = d.halfCount !== false;
   if (d.level) { S.level = d.level; $$('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === S.level)); }
@@ -2262,16 +2277,7 @@ function subCounts(ci){
   return {out, none};
 }
 const subGrad = (bg, st) => `repeating-linear-gradient(135deg,${st} 0 3px,${bg} 3px 7px)`;
-function renderSub(){
-  const sb = $('#subbar'); if (!sb) return;
-  const pc = S.palette[S.active]; sb.hidden = !pc; if (!pc) return;
-  sb.innerHTML = '';
-  const cnt = subCounts(S.active), subs = pc.subs || [];
-  const mk = (cls, html, fn, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'subchip ' + cls; b.innerHTML = html; b.title = title || ''; b.onclick = fn; sb.appendChild(b); return b; };
-  if (subs.length) mk(S.activeSub === null ? 'on' : '', `<i style="background:${pc.color}"></i>Midab kaliya <small>${fmt(cnt.none)}</small>`, () => { S.activeSub = null; renderSub(); }, 'Rinji midabka oo hoosaad la\'aan');
-  subs.forEach((sub, si) => mk(S.activeSub === si ? 'on' : '', `<i style="background:${subGrad(pc.color, sub.color)}"></i>${esc(sub.name)} <small>${fmt(cnt.out[si])}</small>`, () => { S.activeSub = si; if (['erase','pan','exclude','half'].includes(S.tool)) setTool('paint'); renderSub(); }, sub.name));
-  mk('add', subs.length ? '✎ Hoosaad' : '＋ Hoosaad (liid-liid 45°)', () => askSubs(S.active), 'Ku dar / wax ka beddel hoosaadka ' + pc.name);
-}
+function renderSub(){}
 async function askSubs(i){
   const pc = S.palette[i]; if (!pc) return;
   const body = document.createElement('div'), rows = [];
@@ -2294,12 +2300,12 @@ async function askSubs(i){
   S.plots.forEach(p => { if (!p.sub || p.sub[i] === undefined) return; const n = map.get(p.sub[i]); if (n === undefined) delete p.sub[i]; else p.sub[i] = n; if (!Object.keys(p.sub).length) p.sub = null; });
   if (list.length) pc.subs = list.map(x => ({name: x.name, color: x.color})); else delete pc.subs;
   if (S.activeSub !== null && !(pc.subs && pc.subs[S.activeSub])) S.activeSub = null;
-  renderAll(); save();
+  renderAll(); renderQuick(); save();
 }
 
 /* ---------------- deceased heir (marxuum): plots go to living heirs, shown as 45° stripes ---------------- */
 const fOf = (p, k) => (p.from && p.from[k] !== null && p.from[k] !== undefined && S.palette[p.from[k]]) ? p.from[k] : null;
-const stripeW = (p, k) => fOf(p, k) !== null ? 0.5 : 0.26;
+const stripeW = (p, k) => fOf(p, k) !== null ? 0.5 : (parseInt($('#optStripe').value, 10) || 26) / 100;
 function stripeOf(p, k){
   const o = p.owners[k]; if (o === undefined) return null;
   if (fOf(p, k) !== null) return colorOf(o);
